@@ -9,3 +9,7 @@ title: 🔀 UP6.4. Creación y administración de bases de datos y tablas con PH
 | d) Se han creado bases de datos y tablas en el gestor utilizando el lenguaje de guiones. | Práctico | 15% |
 
 ### 1. Introducción
+
+<!-- 
+
+-->

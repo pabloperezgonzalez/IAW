@@ -11,365 +11,307 @@ title: 🚀 UP5.7. Persistencia de información mediante sesiones y cookies - CE
 ### 1. Introducción
 <!-- 
 
-# UP5.7. Persistencia de información entre documentos Web mediante PHP
+
+# UP5.7. Mecanismos para asegurar la persistencia de la información entre documentos web relacionados mediante PHP
 
 ## 1. Introducción a la persistencia de información en aplicaciones web
 
-En una aplicación web, un usuario puede navegar por diferentes documentos o páginas mientras realiza una actividad. Por ejemplo, en una tienda informática puede consultar productos, añadirlos a un carrito, modificar las cantidades y finalmente confirmar un pedido.
+Cuando un usuario navega por una aplicación web, puede acceder a diferentes documentos y realizar distintas operaciones.
 
-Para que la aplicación funcione correctamente, es necesario que determinados datos se mantengan disponibles durante la navegación.
+Por ejemplo, una aplicación puede estar formada por varias páginas:
 
-Imaginemos el siguiente proceso:
+- `inicio.php`: página principal.
+- `preferencias.php`: configuración de las preferencias del usuario.
+- `perfil.php`: información personal.
+- `resumen.php`: resumen de los datos introducidos.
+- `procesar.php`: documento encargado de procesar determinadas operaciones.
 
-1. El usuario accede a `index.php`.
-2. Consulta los productos disponibles en `productos.php`.
-3. Añade un producto al carrito desde `anadir_carrito.php`.
-4. Consulta su carrito en `carrito.php`.
-5. Modifica las cantidades desde `actualizar_carrito.php`.
-6. Confirma el pedido desde `confirmar_pedido.php`.
+Uno de los problemas de las aplicaciones web es que el protocolo HTTP no conserva automáticamente la información entre distintas peticiones.
 
-En este proceso intervienen varios documentos PHP. Sin embargo, necesitamos que todos ellos puedan acceder a la información que se ha ido generando durante la navegación.
+Esto significa que, cuando un usuario accede a otro documento PHP, el servidor no conoce necesariamente los datos que había introducido anteriormente.
 
-### El problema: HTTP es un protocolo sin estado
+### 1.1. El protocolo HTTP no mantiene el estado
 
-El protocolo HTTP es *stateless*, es decir, no mantiene automáticamente la información de una petición a otra.
+HTTP es un protocolo sin estado (*stateless*).
 
-Cuando un navegador solicita una página, el servidor procesa la petición y devuelve una respuesta. Cuando posteriormente solicita otro documento, el servidor recibe una nueva petición independiente.
-
-Por tanto, PHP no conserva automáticamente las variables creadas durante la ejecución de un documento cuando el usuario accede a otro.
+Cada petición HTTP se procesa de manera independiente. El servidor no conserva automáticamente la información de una petición anterior para utilizarla en la siguiente.
 
 Por ejemplo:
 
-```php
-<?php
+1. El usuario accede a `inicio.php`.
+2. Introduce su nombre.
+3. Envía el formulario a `perfil.php`.
+4. Accede posteriormente a `resumen.php`.
 
-$usuario = "Carlos";
+Si no establecemos ningún mecanismo de persistencia, `resumen.php` no tendrá automáticamente acceso al nombre introducido anteriormente.
 
-echo "Bienvenido, " . $usuario;
+### 1.2. ¿Qué es la persistencia de información?
 
-?>
+La persistencia consiste en conservar información para que pueda recuperarse y utilizarse posteriormente.
+
+En las aplicaciones web podemos necesitar conservar:
+
+- Datos introducidos en formularios.
+- Preferencias de navegación.
+- Información de una operación en curso.
+- Datos de identificación del usuario.
+- Elementos seleccionados.
+- Información necesaria para continuar un proceso.
+
+### 1.3. Mecanismos disponibles en PHP
+
+PHP permite establecer diferentes mecanismos para conservar información entre documentos web:
+
+| Mecanismo | Funcionamiento | Duración habitual |
+|---|---|---|
+| Parámetros GET | Transmiten datos mediante la URL | Una petición y las URL donde se incluyan |
+| Formularios POST | Transmiten datos en el cuerpo de una petición | Una petición |
+| Campos ocultos | Incluyen datos en formularios | Hasta que se envía el formulario |
+| Cookies | Guardan pequeños datos en el navegador | Según su caducidad |
+| Sesiones PHP | Conservan información en el servidor asociada a una sesión | Mientras la sesión siga vigente |
+| Bases de datos | Almacenan información de forma persistente | Hasta que se modifique o elimine |
+
+En esta unidad estudiaremos estos mecanismos y aprenderemos a utilizarlos desde diferentes documentos PHP.
+
+## 2. Persistencia mediante parámetros GET
+
+El método GET permite transmitir información entre documentos web utilizando parámetros incluidos en la URL.
+
+Es uno de los mecanismos más sencillos para compartir información entre páginas.
+
+### 2.1. Transmisión de información mediante GET
+
+Podemos incluir parámetros en una dirección web utilizando el símbolo `?`.
+
+Por ejemplo:
+
+```text
+http://servidor/destino.php?nombre=Ana&ciudad=Valencia
 ```
 
-Si el usuario accede posteriormente a otro documento PHP, la variable `$usuario` no estará disponible automáticamente.
+En este caso, estamos transmitiendo dos parámetros:
 
-### ¿Qué es la persistencia de información?
+- `nombre`, cuyo valor es `Ana`.
+- `ciudad`, cuyo valor es `Valencia`.
 
-La persistencia consiste en utilizar mecanismos que permiten conservar determinados datos y recuperarlos en diferentes peticiones o documentos web.
+Los parámetros se separan mediante el carácter `&`.
 
-En PHP podemos utilizar diferentes mecanismos:
+### 2.2. Envío de información desde un documento PHP
 
-- **Variables de sesión:** permiten almacenar información asociada a un usuario durante su navegación.
-- **Cookies:** permiten almacenar pequeños datos en el navegador del usuario.
-- **Parámetros GET:** permiten transmitir información mediante la URL.
-- **Campos ocultos:** permiten enviar información entre formularios.
-- **Archivos:** permiten guardar información en el servidor para recuperarla posteriormente.
-- **Bases de datos:** permiten almacenar información de forma estructurada y duradera.
-
-Cada mecanismo tiene unas características y unas condiciones de uso diferentes. A lo largo de esta unidad aprenderemos a utilizarlos y a seleccionar el más adecuado según las necesidades de la aplicación.
-
-## 2. Variables de sesión en PHP
-
-Las sesiones son uno de los mecanismos más utilizados para mantener información de un usuario entre diferentes documentos web.
-
-Una sesión permite almacenar datos en el servidor y recuperarlos desde diferentes páginas mientras se mantenga activa.
-
-Por ejemplo, podemos utilizar sesiones para guardar:
-
-- El nombre del usuario que ha iniciado sesión.
-- El identificador de un usuario.
-- Los productos de un carrito de compra.
-- Las preferencias de navegación.
-- Los permisos asociados al usuario.
-- El idioma seleccionado.
-
-### Iniciar una sesión
-
-Para trabajar con sesiones en PHP utilizamos la función `session_start()`.
-
-Esta función inicia una nueva sesión o recupera una sesión existente.
+Podemos crear un enlace desde `inicio.php` hacia `destino.php`:
 
 ```php
 <?php
 
-session_start();
+$nombre = "Ana";
+$ciudad = "Valencia";
 
-echo "Sesión iniciada correctamente.";
+$url = "destino.php?nombre=" . urlencode($nombre);
+$url .= "&ciudad=" . urlencode($ciudad);
 
 ?>
+
+<a href="<?= htmlspecialchars($url, ENT_QUOTES, "UTF-8") ?>">
+    Consultar información
+</a>
 ```
 
-Es importante tener en cuenta que `session_start()` debe ejecutarse antes de enviar contenido al navegador. Por tanto, debe aparecer antes de cualquier salida HTML, espacios o texto que puedan provocar el envío de cabeceras HTTP.
+La función `urlencode()` permite codificar los valores para que puedan transmitirse correctamente en una URL.
 
-### Almacenar información en una sesión
+### 2.3. Recuperación de información en otro documento
 
-PHP proporciona el array superglobal `$_SESSION` para guardar información asociada a la sesión actual.
+En `destino.php` podemos recuperar los parámetros mediante `$_GET`.
 
 ```php
 <?php
 
-session_start();
-
-$_SESSION["usuario"] = "Carlos";
-$_SESSION["curso"] = "2 ASIR";
-$_SESSION["rol"] = "administrador";
-
-echo "Datos almacenados en la sesión.";
+$nombre = $_GET["nombre"] ?? "";
+$ciudad = $_GET["ciudad"] ?? "";
 
 ?>
+
+<h1>Información recibida</h1>
+
+<p>
+    Nombre:
+    <?= htmlspecialchars($nombre, ENT_QUOTES, "UTF-8") ?>
+</p>
+
+<p>
+    Ciudad:
+    <?= htmlspecialchars($ciudad, ENT_QUOTES, "UTF-8") ?>
+</p>
 ```
 
-Los datos almacenados en `$_SESSION` estarán disponibles desde otros documentos PHP que recuperen la misma sesión.
+La variable superglobal `$_GET` contiene los parámetros recibidos mediante el método GET.
 
-### Recuperar información de una sesión
+### 2.4. Ventajas e inconvenientes
 
-En otro documento PHP podemos recuperar los datos almacenados:
+**Ventajas:**
+
+- Es sencillo de implementar.
+- Permite compartir información mediante enlaces.
+- Las URL pueden guardarse en favoritos.
+- Facilita la creación de páginas de consulta y filtros.
+
+**Inconvenientes:**
+
+- Los datos aparecen en la URL.
+- La longitud de la URL está limitada.
+- No es adecuado para transmitir contraseñas o información sensible.
+- Los valores pueden modificarse fácilmente.
+
+Por tanto, GET debe utilizarse principalmente para transmitir información de consulta y no para operaciones que modifiquen datos importantes.
+
+## 3. Persistencia mediante formularios POST y campos ocultos
+
+El método POST permite transmitir información entre documentos web utilizando el cuerpo de una petición HTTP.
+
+Es especialmente útil cuando necesitamos enviar información introducida por el usuario.
+
+### 3.1. Envío de información mediante POST
+
+Creamos un formulario en `datos.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Datos personales</title>
+</head>
+
+<body>
+
+    <h1>Introducción de datos</h1>
+
+    <form action="recibir.php" method="post">
+
+        <label for="nombre">Nombre:</label>
+
+        <input type="text" id="nombre" name="nombre" required>
+
+        <br><br>
+
+        <label for="ciudad">Ciudad:</label>
+
+        <input type="text" id="ciudad" name="ciudad" required>
+
+        <br><br>
+
+        <button type="submit">Enviar</button>
+
+    </form>
+
+</body>
+
+</html>
+```
+
+Cuando el usuario envía el formulario, los datos se transmiten a `recibir.php`.
+
+### 3.2. Recuperación de los datos
+
+En `recibir.php` podemos recuperar la información mediante `$_POST`.
 
 ```php
 <?php
 
-session_start();
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-echo "Usuario: " . htmlspecialchars($_SESSION["usuario"] ?? "Invitado");
+    $nombre = $_POST["nombre"] ?? "";
+    $ciudad = $_POST["ciudad"] ?? "";
 
-echo "<br>";
+    echo "Nombre: " . htmlspecialchars($nombre, ENT_QUOTES, "UTF-8");
 
-echo "Curso: " . htmlspecialchars($_SESSION["curso"] ?? "No indicado");
+    echo "<br>";
 
-?>
-```
-
-En este ejemplo, el segundo documento puede acceder a los valores definidos en el primero sin necesidad de volver a solicitarlos al usuario.
-
-### Comprobar si existe una variable de sesión
-
-Podemos utilizar `isset()` para comprobar si una variable está definida:
-
-```php
-<?php
-
-session_start();
-
-if (isset($_SESSION["usuario"])) {
-
-    echo "El usuario tiene una sesión iniciada.";
+    echo "Ciudad: " . htmlspecialchars($ciudad, ENT_QUOTES, "UTF-8");
 
 } else {
 
-    echo "No hay ningún usuario identificado.";
+    echo "Petición no válida";
 
 }
 
-?>
 ```
 
-**Importante:** debemos ejecutar `session_start()` en todos los documentos PHP que necesiten consultar o modificar la información de la sesión.
+Debemos comprobar siempre que la petición utiliza el método esperado y validar los datos recibidos.
 
-## 3. Gestión de sesiones: modificación, eliminación y finalización
+### 3.3. Limitación de POST
 
-Además de almacenar y recuperar datos, las sesiones permiten modificar la información y eliminar aquellos valores que ya no necesitamos.
+Los datos enviados mediante POST no se conservan automáticamente cuando el usuario accede a otro documento.
 
-### Modificar variables de sesión
+Por ejemplo, si `recibir.php` recibe un nombre y posteriormente el usuario accede a `resumen.php`, este último documento no tendrá automáticamente acceso a los datos anteriores.
 
-Podemos cambiar el valor de una variable simplemente asignándole un nuevo contenido.
+Para mantenerlos podemos utilizar otros mecanismos, como sesiones, cookies o almacenamiento en bases de datos.
 
-```php
-<?php
+### 3.4. Campos ocultos
 
-session_start();
-
-$_SESSION["usuario"] = "Ana";
-$_SESSION["rol"] = "administrador";
-
-echo "Datos de sesión actualizados.";
-
-?>
-```
-
-Si anteriormente existía una variable `usuario` con otro valor, ahora contendrá «Ana».
-
-### Eliminar una variable de sesión
-
-Para eliminar una variable concreta utilizamos `unset()`:
-
-```php
-<?php
-
-session_start();
-
-unset($_SESSION["usuario"]);
-
-echo "Se ha eliminado el usuario de la sesión.";
-
-?>
-```
-
-El resto de las variables de sesión continuarán disponibles.
-
-### Destruir una sesión
-
-Cuando un usuario cierra sesión, normalmente queremos eliminar toda la información asociada a ella.
-
-Podemos utilizar `session_unset()` y `session_destroy()`:
-
-```php
-<?php
-
-session_start();
-
-session_unset();
-
-session_destroy();
-
-echo "La sesión se ha cerrado correctamente.";
-
-?>
-```
-
-Las funciones tienen finalidades diferentes:
-
-| Función | Finalidad |
-|:--|:--|
-| `session_start()` | Inicia o recupera una sesión |
-| `session_unset()` | Elimina las variables de sesión |
-| `unset($_SESSION["dato"])` | Elimina una variable concreta |
-| `session_destroy()` | Destruye los datos asociados a la sesión en el servidor |
-
-Para una operación de cierre de sesión, también es conveniente eliminar la cookie que contiene el identificador de sesión del navegador.
+Los campos ocultos permiten transportar información de un formulario a otro documento sin mostrarla visualmente.
 
 Ejemplo:
 
-```php
-<?php
+```html
+<form action="resumen.php" method="post">
 
-session_start();
+    <input type="hidden" name="nombre" value="Ana">
 
-$_SESSION = [];
+    <input type="hidden" name="ciudad" value="Valencia">
 
-if (ini_get("session.use_cookies")) {
+    <button type="submit">Continuar</button>
 
-    $parametros = session_get_cookie_params();
-
-    setcookie(
-        session_name(),
-        "",
-        [
-            "expires" => time() - 3600,
-            "path" => $parametros["path"],
-            "domain" => $parametros["domain"],
-            "secure" => $parametros["secure"],
-            "httponly" => $parametros["httponly"],
-            "samesite" => $parametros["samesite"]
-        ]
-    );
-
-}
-
-session_destroy();
-
-header("Location: index.php");
-
-exit;
-
-?>
+</form>
 ```
 
-La función `header()` permite enviar una cabecera HTTP para redirigir al usuario a otro documento. Debe ejecutarse antes de enviar contenido al navegador.
-
-La instrucción `exit` detiene la ejecución del documento después de realizar la redirección.
-
-### Ejemplo de navegación entre documentos
-
-Podemos utilizar una estructura sencilla de tres archivos:
-
-**Archivo `index.php`:**
+En `resumen.php` podemos recuperar los datos:
 
 ```php
 <?php
 
-session_start();
+$nombre = $_POST["nombre"] ?? "";
+$ciudad = $_POST["ciudad"] ?? "";
 
-$_SESSION["usuario"] = "Carlos";
+echo htmlspecialchars($nombre, ENT_QUOTES, "UTF-8");
 
-?>
+echo "<br>";
 
-<h1>Página principal</h1>
+echo htmlspecialchars($ciudad, ENT_QUOTES, "UTF-8");
 
-<p>Bienvenido, <?php echo htmlspecialchars($_SESSION["usuario"]); ?></p>
-
-<a href="perfil.php">Consultar perfil</a>
 ```
 
-**Archivo `perfil.php`:**
+Los campos ocultos son útiles para transportar información entre pasos de un formulario.
 
-```php
-<?php
+**Importante:** que un campo sea oculto no significa que sea seguro. El usuario puede modificar su valor desde el navegador. Nunca debemos confiar en un campo oculto para determinar permisos, precios, identidades o información que deba ser validada por el servidor.
 
-session_start();
+## 4. Persistencia mediante cookies
 
-?>
+Las cookies son pequeños datos que una aplicación web puede almacenar en el navegador del usuario.
 
-<h1>Perfil de usuario</h1>
+Cuando el navegador realiza nuevas peticiones al mismo sitio, puede enviar las cookies correspondientes al servidor.
 
-<?php
+PHP permite crear, consultar y eliminar cookies.
 
-if (isset($_SESSION["usuario"])) {
+### 4.1. ¿Para qué sirven las cookies?
 
-    echo "Usuario: " . htmlspecialchars($_SESSION["usuario"]);
+Las cookies pueden utilizarse para conservar información entre diferentes documentos web.
 
-} else {
+Algunos ejemplos son:
 
-    echo "No se ha identificado ningún usuario.";
-
-}
-
-?>
-
-<br>
-
-<a href="index.php">Volver al inicio</a>
-```
-
-**Archivo `cerrar_sesion.php`:**
-
-```php
-<?php
-
-session_start();
-
-$_SESSION = [];
-
-session_destroy();
-
-header("Location: index.php");
-
-exit;
-
-?>
-```
-
-Los tres documentos trabajan con la misma sesión, por lo que pueden compartir la información almacenada en ella.
-
-## 4. Cookies: almacenamiento de información en el navegador
-
-Las cookies son pequeños fragmentos de información que una aplicación web puede almacenar en el navegador del usuario.
-
-A diferencia de las sesiones, cuyos datos se almacenan principalmente en el servidor, las cookies guardan directamente información en el equipo del usuario.
-
-El navegador puede enviar automáticamente las cookies correspondientes al servidor en las siguientes peticiones que realice al mismo sitio, siempre que se cumplan sus condiciones de dominio, ruta y seguridad.
-
-Podemos utilizar cookies para almacenar:
-
-- Preferencias de idioma.
-- Configuración visual.
+- Idioma preferido.
+- Tema visual seleccionado.
 - Preferencias de navegación.
-- Información sobre el consentimiento de cookies.
-- Identificadores utilizados para reconocer una sesión.
+- Identificadores de sesión.
+- Configuraciones sencillas del usuario.
 
-No debemos almacenar contraseñas, datos bancarios ni información confidencial directamente en cookies.
+No son apropiadas para almacenar grandes cantidades de información ni datos sensibles sin las protecciones adecuadas.
 
-### Crear una cookie mediante PHP
+### 4.2. Crear una cookie mediante PHP
 
 Para crear una cookie utilizamos la función `setcookie()`.
+
+Ejemplo en `guardar_preferencia.php`:
 
 ```php
 <?php
@@ -378,7 +320,7 @@ setcookie(
     "idioma",
     "es",
     [
-        "expires" => time() + 3600,
+        "expires" => time() + 86400 * 30,
         "path" => "/",
         "secure" => true,
         "httponly" => true,
@@ -386,61 +328,63 @@ setcookie(
     ]
 );
 
-echo "Cookie creada.";
+header("Location: preferencias.php");
 
-?>
+exit;
+
 ```
 
 En este ejemplo:
 
 - `idioma`: nombre de la cookie.
 - `es`: valor almacenado.
-- `expires`: fecha de caducidad expresada como marca de tiempo Unix.
+- `expires`: fecha de caducidad expresada mediante una marca temporal.
 - `path`: rutas del sitio a las que se enviará la cookie.
-- `secure`: indica que solo se enviará mediante conexiones HTTPS.
-- `httponly`: impide que JavaScript acceda directamente a la cookie.
-- `samesite`: establece restricciones para el envío de cookies en peticiones entre sitios.
+- `secure`: indica que solo debe enviarse mediante HTTPS.
+- `httponly`: impide que JavaScript pueda acceder directamente a la cookie.
+- `samesite`: establece restricciones sobre el envío de la cookie en peticiones desde otros sitios.
 
-**Importante:** si utilizamos `secure => true`, debemos acceder a la aplicación mediante HTTPS para que el navegador envíe la cookie.
+**Nota:** el ejemplo utiliza `secure => true`, por lo que requiere HTTPS. En un entorno local de pruebas que utilice HTTP puede establecerse temporalmente en `false`, pero no debe mantenerse así en una aplicación publicada que utilice HTTPS.
 
-En un entorno local de desarrollo que utilice HTTP, esta opción puede impedir que la cookie se envíe. En ese caso, debemos adaptar la configuración al entorno, sin desactivar esta protección en producción.
+### 4.3. Recuperar una cookie
 
-### Recuperar una cookie
+En otro documento PHP podemos consultar su valor mediante `$_COOKIE`.
 
-Para recuperar una cookie utilizamos el array superglobal `$_COOKIE`.
+Documento `preferencias.php`:
 
 ```php
 <?php
 
-if (isset($_COOKIE["idioma"])) {
-
-    $idioma = $_COOKIE["idioma"];
-
-    echo "Idioma seleccionado: " . htmlspecialchars($idioma);
-
-} else {
-
-    echo "No se ha seleccionado ningún idioma.";
-
-}
+$idioma = $_COOKIE["idioma"] ?? "no definido";
 
 ?>
+
+<h1>Preferencias</h1>
+
+<p>
+    Idioma seleccionado:
+    <?= htmlspecialchars($idioma, ENT_QUOTES, "UTF-8") ?>
+</p>
 ```
 
-Hay que recordar que las cookies se envían en peticiones HTTP posteriores. Por tanto, después de crear una cookie mediante `setcookie()`, no debemos esperar que aparezca inmediatamente en `$_COOKIE` durante esa misma petición.
+La variable superglobal `$_COOKIE` contiene las cookies recibidas en la petición actual.
 
-### Modificar una cookie
+Hay que tener en cuenta que, después de crear una cookie mediante `setcookie()`, normalmente no estará disponible en `$_COOKIE` hasta la siguiente petición del navegador.
 
-Para modificar una cookie simplemente volvemos a utilizar `setcookie()` con el mismo nombre y una nueva configuración.
+### 4.4. Modificar una cookie
+
+Para modificar una cookie podemos volver a utilizar `setcookie()` con el mismo nombre y ruta.
+
+Por ejemplo:
 
 ```php
 <?php
 
 setcookie(
     "idioma",
-    "en",
+    "val",
     [
-        "expires" => time() + 3600,
+        "expires" => time() + 86400 * 30,
         "path" => "/",
         "secure" => true,
         "httponly" => true,
@@ -448,14 +392,17 @@ setcookie(
     ]
 );
 
-?>
+header("Location: preferencias.php");
+
+exit;
+
 ```
 
-El navegador recibirá una nueva instrucción para almacenar el valor actualizado.
+En este caso, estamos cambiando el idioma almacenado a valenciano.
 
-### Eliminar una cookie
+### 4.5. Eliminar una cookie
 
-Para eliminar una cookie debemos establecer una fecha de caducidad anterior a la actual, manteniendo las mismas opciones de ruta y dominio utilizadas al crearla.
+Para eliminar una cookie podemos establecer su caducidad en el pasado.
 
 ```php
 <?php
@@ -472,645 +419,195 @@ setcookie(
     ]
 );
 
-?>
+header("Location: preferencias.php");
+
+exit;
+
 ```
 
-### Diferencias entre sesiones y cookies
+Es importante utilizar los mismos atributos de identificación, especialmente el nombre y la ruta, que se utilizaron al crearla.
 
-| Característica | Sesiones | Cookies |
-|:--|:--|:--|
-| Lugar de almacenamiento | Servidor | Navegador |
-| Acceso desde PHP | `$_SESSION` | `$_COOKIE` |
-| Duración | Según configuración y gestión de la sesión | Hasta su caducidad o eliminación |
-| Información enviada | Identificador de sesión, normalmente mediante cookie | Se envían las cookies correspondientes |
-| Capacidad | Adecuada para almacenar más información | Limitada, normalmente unos pocos KB por cookie |
-| Seguridad | Los datos permanecen en el servidor | El usuario puede consultar y modificar su contenido |
-| Uso habitual | Autenticación y carrito de compra | Preferencias y configuración |
+### 4.6. Características y limitaciones de las cookies
 
-## 5. Transmisión de información mediante URL y formularios
+| Característica | Descripción |
+|---|---|
+| Almacenamiento | En el navegador |
+| Tamaño | Reducido, habitualmente unos pocos KB por cookie |
+| Caducidad | Puede establecerse una fecha |
+| Envío | El navegador las incluye en las peticiones correspondientes |
+| Modificación | El usuario puede modificar o eliminar cookies no protegidas |
+| Seguridad | Depende de los atributos y del uso que se haga de ellas |
 
-Aunque las sesiones y las cookies son mecanismos muy habituales, también podemos transmitir información entre documentos web utilizando parámetros GET y campos ocultos de formularios.
+Nunca debemos almacenar directamente contraseñas, datos bancarios o información privada en cookies.
 
-Estos mecanismos permiten trasladar datos de una página a otra sin necesidad de utilizar directamente una sesión.
+## 5. Persistencia mediante sesiones PHP
 
-### 5.1. Parámetros GET
+Las sesiones permiten conservar información en el servidor y compartirla entre diferentes documentos PHP.
 
-El método GET permite enviar información mediante la dirección URL.
+Son uno de los mecanismos más utilizados para mantener el estado de una aplicación web.
 
-Por ejemplo:
+### 5.1. ¿Qué es una sesión?
 
-```text
-producto.php?id=25&categoria=hardware
-```
+Una sesión es un espacio de almacenamiento asociado a un usuario o navegador.
 
-El documento `producto.php` puede recuperar los datos mediante `$_GET`:
+Cuando se inicia una sesión, PHP utiliza normalmente una cookie para identificarla mediante un identificador de sesión.
+
+El navegador envía ese identificador en las siguientes peticiones y PHP lo utiliza para recuperar los datos almacenados en el servidor.
+
+De esta forma, distintos documentos PHP pueden acceder a la misma información de sesión.
+
+### 5.2. Iniciar una sesión
+
+Para iniciar o recuperar una sesión utilizamos:
 
 ```php
 <?php
 
-$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+session_start();
 
-$categoria = $_GET["categoria"] ?? "";
-
-if ($id !== false && $id !== null && $id > 0) {
-
-    echo "Identificador: " . $id;
-
-    echo "<br>";
-
-    echo "Categoría: " . htmlspecialchars($categoria);
-
-} else {
-
-    echo "Identificador no válido.";
-
-}
-
-?>
 ```
 
-Este mecanismo es especialmente útil para:
+Esta instrucción debe ejecutarse antes de enviar contenido al navegador, porque puede necesitar enviar cabeceras HTTP.
 
-- Consultar fichas de productos.
-- Realizar búsquedas.
-- Aplicar filtros.
-- Navegar por páginas de resultados.
-- Compartir enlaces con información de consulta.
+Debe incluirse en todos los documentos PHP que necesiten acceder a los datos de la sesión.
 
-No debemos enviar contraseñas ni información confidencial mediante GET, porque los parámetros aparecen en la URL.
+### 5.3. Guardar información en una sesión
 
-### 5.2. Campos ocultos
+Una vez iniciada, podemos almacenar información en el array superglobal `$_SESSION`.
 
-Los formularios HTML permiten utilizar campos ocultos mediante `input type="hidden"`.
+Documento `guardar.php`:
 
-Estos campos no aparecen visualmente en el formulario, pero sus valores se envían al servidor cuando el usuario lo envía.
+```php
+<?php
+
+session_start();
+
+$_SESSION["nombre"] = "Ana";
+
+$_SESSION["ciudad"] = "Valencia";
+
+$_SESSION["idioma"] = "es";
+
+echo "Información guardada en la sesión";
+
+```
+
+Los datos quedan almacenados en el servidor asociados a la sesión actual.
+
+### 5.4. Recuperar información en otro documento
+
+Desde otro documento PHP podemos acceder a los mismos datos.
+
+Documento `consultar.php`:
+
+```php
+<?php
+
+session_start();
+
+$nombre = $_SESSION["nombre"] ?? "Desconocido";
+
+$ciudad = $_SESSION["ciudad"] ?? "No indicada";
+
+?>
+
+<h1>Información de la sesión</h1>
+
+<p>
+    Nombre:
+    <?= htmlspecialchars($nombre, ENT_QUOTES, "UTF-8") ?>
+</p>
+
+<p>
+    Ciudad:
+    <?= htmlspecialchars($ciudad, ENT_QUOTES, "UTF-8") ?>
+</p>
+```
+
+Aunque el usuario haya cambiado de documento, los datos siguen disponibles porque ambos documentos utilizan la misma sesión.
+
+### 5.5. Modificar información de la sesión
+
+Podemos actualizar los valores almacenados.
+
+Documento `modificar.php`:
+
+```php
+<?php
+
+session_start();
+
+$_SESSION["ciudad"] = "Alicante";
+
+echo "Ciudad modificada correctamente";
+
+```
+
+El cambio estará disponible en los siguientes documentos que accedan a esa sesión.
+
+### 5.6. Eliminar una variable de sesión
+
+Si queremos eliminar un dato concreto utilizamos `unset()`.
+
+```php
+<?php
+
+session_start();
+
+unset($_SESSION["ciudad"]);
+
+echo "La ciudad se ha eliminado de la sesión";
+
+```
+
+El resto de variables de sesión continuarán disponibles.
+
+### 5.7. Destruir una sesión
+
+Cuando queremos finalizar una sesión podemos utilizar `session_destroy()`.
+
+```php
+<?php
+
+session_start();
+
+$_SESSION = [];
+
+session_destroy();
+
+echo "Sesión finalizada";
+
+```
+
+`session_destroy()` elimina los datos de la sesión en el servidor, pero no elimina por sí sola la cookie del navegador.
+
+En aplicaciones reales también debemos invalidar la cookie de sesión utilizando los parámetros correspondientes y teniendo en cuenta su configuración.
+
+### 5.8. Diferencias entre cookies y sesiones
+
+| Característica | Cookies | Sesiones |
+|---|---|---|
+| Almacenamiento principal | Navegador | Servidor |
+| Capacidad | Reducida | Depende de los recursos del servidor |
+| Identificación | Por nombre y dominio/ruta | Mediante un identificador de sesión |
+| Duración | Según caducidad | Según configuración y actividad |
+| Acceso desde PHP | `$_COOKIE` | `$_SESSION` |
+| Seguridad | El usuario puede modificar su contenido | El usuario no accede directamente a los datos almacenados en el servidor |
+
+Las sesiones suelen ser más apropiadas para conservar información temporal y sensible, aunque también requieren medidas de seguridad.
+
+## 6. Configuración y seguridad de las sesiones
+
+El uso de sesiones permite mantener información entre diferentes documentos, pero debemos configurarlas y utilizarlas correctamente.
+
+### 6.1. Configurar los parámetros de la cookie de sesión
+
+Antes de llamar a `session_start()`, podemos establecer los parámetros de seguridad de la cookie de sesión.
 
 Ejemplo:
 
-```html
-<form action="procesar.php" method="post">
-
-    <input type="hidden" name="id_producto" value="25">
-
-    <label for="cantidad">Cantidad:</label>
-    <input type="number" id="cantidad" name="cantidad" min="1">
-
-    <button type="submit">Añadir al carrito</button>
-
-</form>
-```
-
-En `procesar.php` podemos recuperar los valores:
-
 ```php
 <?php
-
-$idProducto = $_POST["id_producto"] ?? "";
-
-$cantidad = $_POST["cantidad"] ?? "";
-
-echo "Producto: " . htmlspecialchars($idProducto);
-
-echo "<br>";
-
-echo "Cantidad: " . htmlspecialchars($cantidad);
-
-?>
-```
-
-Los campos ocultos permiten trasladar información entre documentos, pero no son un mecanismo seguro para almacenar datos importantes.
-
-El usuario puede inspeccionar el código HTML y modificar el valor de un campo oculto antes de enviar el formulario.
-
-Por tanto, el servidor debe comprobar siempre que los datos recibidos son válidos y que el usuario tiene permiso para realizar la operación solicitada.
-
-### 5.3. Comparación de mecanismos
-
-| Mecanismo | Dónde se almacena o transmite | Persistencia | Uso habitual |
-|:--|:--|:--|:--|
-| GET | URL | Durante la navegación mediante enlaces | Búsquedas y consultas |
-| POST | Cuerpo de la petición | En el envío del formulario | Envío de datos |
-| Campo oculto | Formulario HTML | Hasta que se envía el formulario | Transmitir identificadores |
-| Sesión | Servidor | Entre peticiones mientras se mantenga activa | Carritos y usuarios |
-| Cookie | Navegador | Hasta su caducidad o eliminación | Preferencias |
-
-GET, POST y los campos ocultos permiten transportar información, pero no garantizan por sí mismos que esta se conserve de forma segura durante toda una navegación. Para ello debemos seleccionar mecanismos de persistencia adecuados.
-
-## 6. Persistencia de información mediante archivos y bases de datos
-
-Las sesiones y las cookies permiten conservar información durante la navegación, pero no siempre son suficientes.
-
-En muchas aplicaciones necesitamos guardar datos de forma duradera, de manera que sigan disponibles aunque el usuario cierre el navegador o finalice su sesión.
-
-Para ello podemos utilizar archivos o bases de datos.
-
-### 6.1. Persistencia mediante archivos
-
-PHP permite crear, leer y modificar archivos en el servidor.
-
-Por ejemplo, podemos guardar los datos de un producto en un archivo de texto:
-
-```php
-<?php
-
-$producto = [
-    "nombre" => "Teclado mecánico",
-    "precio" => 49.95,
-    "unidades" => 12
-];
-
-$contenido = json_encode(
-    $producto,
-    JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
-);
-
-file_put_contents("producto.json", $contenido);
-
-echo "Producto guardado correctamente.";
-
-?>
-```
-
-En este ejemplo:
-
-- `json_encode()` convierte un array PHP en una cadena JSON.
-- `file_put_contents()` guarda el contenido en un archivo del servidor.
-
-Para recuperar la información utilizamos `file_get_contents()` y `json_decode()`:
-
-```php
-<?php
-
-$contenido = file_get_contents("producto.json");
-
-$producto = json_decode($contenido, true);
-
-echo "Producto: " . htmlspecialchars($producto["nombre"]);
-
-echo "<br>";
-
-echo "Precio: " . number_format($producto["precio"], 2);
-
-?>
-```
-
-Los archivos permiten guardar información de forma sencilla, aunque debemos controlar los permisos, las rutas y el acceso concurrente cuando varios usuarios pueden modificar los mismos datos.
-
-### 6.2. Persistencia mediante bases de datos
-
-En aplicaciones web profesionales, las bases de datos son uno de los mecanismos principales para conservar información.
-
-Podemos almacenar:
-
-- Usuarios.
-- Productos.
-- Pedidos.
-- Categorías.
-- Comentarios.
-- Historial de operaciones.
-
-PHP puede conectarse a bases de datos como MySQL o MariaDB mediante PDO o MySQLi.
-
-Por ejemplo, utilizando PDO:
-
-```php
-<?php
-
-$conexion = new PDO(
-    "mysql:host=localhost;dbname=tienda;charset=utf8mb4",
-    "usuario",
-    "contraseña"
-);
-
-$conexion->setAttribute(
-    PDO::ATTR_ERRMODE,
-    PDO::ERRMODE_EXCEPTION
-);
-
-echo "Conexión establecida correctamente.";
-
-?>
-```
-
-Una vez establecida la conexión, podemos insertar información utilizando consultas preparadas:
-
-```php
-<?php
-
-$consulta = $conexion->prepare(
-    "INSERT INTO productos (nombre, precio) VALUES (:nombre, :precio)"
-);
-
-$consulta->execute([
-    ":nombre" => "Monitor",
-    ":precio" => 149.95
-]);
-
-echo "Producto almacenado correctamente.";
-
-?>
-```
-
-También podemos recuperar información:
-
-```php
-<?php
-
-$consulta = $conexion->prepare(
-    "SELECT nombre, precio FROM productos WHERE id = :id"
-);
-
-$consulta->execute([
-    ":id" => 1
-]);
-
-$producto = $consulta->fetch(PDO::FETCH_ASSOC);
-
-if ($producto) {
-
-    echo htmlspecialchars($producto["nombre"]);
-
-    echo " - ";
-
-    echo number_format($producto["precio"], 2) . " €";
-
-} else {
-
-    echo "Producto no encontrado.";
-
-}
-
-?>
-```
-
-### 6.3. Diferencias entre archivos y bases de datos
-
-| Característica | Archivos | Bases de datos |
-|:--|:--|:--|
-| Organización | Ficheros | Tablas y registros |
-| Consultas complejas | Más limitadas | Permiten consultas SQL |
-| Relaciones entre datos | Deben gestionarse mediante programación | Permiten establecer relaciones |
-| Acceso concurrente | Requiere medidas específicas | Disponen de mecanismos de concurrencia |
-| Uso habitual | Configuración y datos sencillos | Aplicaciones con información estructurada |
-
-### 6.4. ¿Qué mecanismo debemos utilizar?
-
-La elección depende de la información que necesitamos conservar:
-
-- Para mantener el usuario identificado durante la navegación, utilizaremos sesiones.
-- Para recordar preferencias del navegador, utilizaremos cookies.
-- Para transmitir identificadores entre documentos, podemos utilizar GET o campos ocultos.
-- Para almacenar información sencilla en el servidor, podemos utilizar archivos.
-- Para conservar información estructurada y compartida entre usuarios, utilizaremos bases de datos.
-
-Es habitual combinar varios mecanismos en una misma aplicación.
-
-Por ejemplo, una tienda informática puede utilizar sesiones para el carrito, cookies para las preferencias de idioma y una base de datos para almacenar productos y pedidos.
-
-## 7. Compartir información entre documentos web: aplicación práctica con sesiones
-
-Vamos a desarrollar un ejemplo completo para comprender cómo diferentes documentos PHP pueden compartir información mediante sesiones.
-
-El escenario será una pequeña tienda informática que permite añadir productos a un carrito de compra.
-
-### Estructura de archivos
-
-```text
-tienda/
-│
-├── index.php
-├── anadir.php
-├── carrito.php
-├── eliminar.php
-└── finalizar.php
-```
-
-Todos los documentos trabajarán con la misma sesión.
-
-### 7.1. Página principal: `index.php`
-
-En esta página mostraremos los productos disponibles y permitiremos añadirlos al carrito.
-
-```php
-<?php
-
-session_start();
-
-$productos = [
-    1 => [
-        "nombre" => "Teclado",
-        "precio" => 25.50
-    ],
-    2 => [
-        "nombre" => "Ratón",
-        "precio" => 15.00
-    ],
-    3 => [
-        "nombre" => "Monitor",
-        "precio" => 149.95
-    ]
-];
-
-?>
-
-<h1>Tienda informática</h1>
-
-<h2>Productos disponibles</h2>
-
-<?php foreach ($productos as $id => $producto): ?>
-
-    <h3><?= htmlspecialchars($producto["nombre"]) ?></h3>
-
-    <p>Precio: <?= number_format($producto["precio"], 2) ?> €</p>
-
-    <form action="anadir.php" method="post">
-
-        <input type="hidden" name="id" value="<?= $id ?>">
-
-        <label for="cantidad-<?= $id ?>">Cantidad:</label>
-
-        <input
-            type="number"
-            id="cantidad-<?= $id ?>"
-            name="cantidad"
-            value="1"
-            min="1"
-            max="10"
-            required
-        >
-
-        <button type="submit">Añadir al carrito</button>
-
-    </form>
-
-<?php endforeach; ?>
-
-<a href="carrito.php">Consultar carrito</a>
-```
-
-### 7.2. Añadir productos: `anadir.php`
-
-Este documento recibe los datos del formulario, comprueba su validez y almacena la información en la sesión.
-
-```php
-<?php
-
-session_start();
-
-$productos = [
-    1 => [
-        "nombre" => "Teclado",
-        "precio" => 25.50
-    ],
-    2 => [
-        "nombre" => "Ratón",
-        "precio" => 15.00
-    ],
-    3 => [
-        "nombre" => "Monitor",
-        "precio" => 149.95
-    ]
-];
-
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-
-    exit("Método de petición no permitido.");
-
-}
-
-$id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
-
-$cantidad = filter_input(INPUT_POST, "cantidad", FILTER_VALIDATE_INT);
-
-if (
-    $id === false ||
-    $id === null ||
-    !isset($productos[$id]) ||
-    $cantidad === false ||
-    $cantidad === null ||
-    $cantidad < 1 ||
-    $cantidad > 10
-) {
-
-    exit("Los datos recibidos no son válidos.");
-
-}
-
-if (!isset($_SESSION["carrito"])) {
-
-    $_SESSION["carrito"] = [];
-
-}
-
-if (!isset($_SESSION["carrito"][$id])) {
-
-    $_SESSION["carrito"][$id] = 0;
-
-}
-
-$_SESSION["carrito"][$id] += $cantidad;
-
-header("Location: carrito.php");
-
-exit;
-
-?>
-```
-
-Observa que los precios y nombres se recuperan de la información almacenada en el servidor, no del formulario.
-
-Esto evita confiar en valores que el usuario podría manipular.
-
-### 7.3. Consultar el carrito: `carrito.php`
-
-Este documento recupera los productos almacenados en la sesión y calcula el importe total.
-
-```php
-<?php
-
-session_start();
-
-$productos = [
-    1 => [
-        "nombre" => "Teclado",
-        "precio" => 25.50
-    ],
-    2 => [
-        "nombre" => "Ratón",
-        "precio" => 15.00
-    ],
-    3 => [
-        "nombre" => "Monitor",
-        "precio" => 149.95
-    ]
-];
-
-$carrito = $_SESSION["carrito"] ?? [];
-
-$total = 0;
-
-?>
-
-<h1>Mi carrito</h1>
-
-<?php if (empty($carrito)): ?>
-
-    <p>El carrito está vacío.</p>
-
-<?php else: ?>
-
-    <?php foreach ($carrito as $id => $cantidad): ?>
-
-        <?php
-
-        if (!isset($productos[$id])) {
-            continue;
-        }
-
-        $producto = $productos[$id];
-
-        $subtotal = $producto["precio"] * $cantidad;
-
-        $total += $subtotal;
-
-        ?>
-
-        <p>
-            <?= htmlspecialchars($producto["nombre"]) ?>
-            - Cantidad: <?= $cantidad ?>
-            - Subtotal: <?= number_format($subtotal, 2) ?> €
-        </p>
-
-        <form action="eliminar.php" method="post">
-
-            <input type="hidden" name="id" value="<?= $id ?>">
-
-            <button type="submit">Eliminar producto</button>
-
-        </form>
-
-    <?php endforeach; ?>
-
-    <h2>Total: <?= number_format($total, 2) ?> €</h2>
-
-    <a href="finalizar.php">Finalizar compra</a>
-
-<?php endif; ?>
-
-<br>
-
-<a href="index.php">Volver a la tienda</a>
-```
-
-### 7.4. Eliminar productos: `eliminar.php`
-
-Este documento permite eliminar un producto del carrito.
-
-```php
-<?php
-
-session_start();
-
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-
-    exit("Método de petición no permitido.");
-
-}
-
-$id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
-
-if (
-    $id === false ||
-    $id === null ||
-    !isset($_SESSION["carrito"][$id])
-) {
-
-    exit("Producto no válido.");
-
-}
-
-unset($_SESSION["carrito"][$id]);
-
-header("Location: carrito.php");
-
-exit;
-
-?>
-```
-
-### 7.5. Finalizar compra: `finalizar.php`
-
-Cuando el usuario confirma la compra, podemos mostrar un resumen y vaciar el carrito.
-
-```php
-<?php
-
-session_start();
-
-if (empty($_SESSION["carrito"])) {
-
-    exit("No hay productos en el carrito.");
-
-}
-
-$carrito = $_SESSION["carrito"];
-
-$_SESSION["carrito"] = [];
-
-?>
-
-<h1>Compra finalizada</h1>
-
-<p>Se ha procesado la compra correctamente.</p>
-
-<p>Se han eliminado los productos del carrito.</p>
-
-<a href="index.php">Volver a la tienda</a>
-```
-
-### ¿Qué hemos aprendido?
-
-En esta aplicación:
-
-1. `index.php` muestra los productos.
-2. `anadir.php` recibe los datos y modifica la sesión.
-3. `carrito.php` recupera la información almacenada.
-4. `eliminar.php` modifica la información de la sesión.
-5. `finalizar.php` elimina el contenido del carrito.
-
-La información se mantiene entre diferentes documentos porque todos acceden a la misma sesión.
-
-Este ejemplo utiliza un array definido en los documentos para representar los productos disponibles. En una aplicación real, los productos y los pedidos deberían almacenarse en una base de datos.
-
-## 8. Seguridad y buenas prácticas en los mecanismos de persistencia
-
-La persistencia de información implica riesgos de seguridad, especialmente cuando almacenamos datos relacionados con usuarios, permisos, pedidos o información personal.
-
-Por este motivo, debemos aplicar medidas de protección en todos los mecanismos utilizados.
-
-### 8.1. Protección de sesiones
-
-Las sesiones suelen utilizar un identificador que permite relacionar las peticiones del navegador con los datos almacenados en el servidor.
-
-Si un atacante consigue obtener ese identificador, podría intentar suplantar al usuario.
-
-Para reducir estos riesgos, debemos:
-
-- Utilizar HTTPS.
-- Activar `session.use_strict_mode`.
-- Utilizar cookies de sesión con las opciones `HttpOnly` y `Secure`.
-- Configurar `SameSite` adecuadamente.
-- Regenerar el identificador de sesión después de iniciar sesión o cambiar los privilegios del usuario.
-- Destruir la sesión cuando el usuario cierre sesión.
-- Evitar mostrar o registrar identificadores de sesión.
-- Establecer tiempos de inactividad razonables para las sesiones.
-
-Ejemplo de configuración básica antes de iniciar la sesión:
-
-```php
-<?php
-
-ini_set("session.use_strict_mode", "1");
 
 session_set_cookie_params([
     "lifetime" => 0,
@@ -1122,629 +619,1158 @@ session_set_cookie_params([
 
 session_start();
 
-?>
 ```
 
-La opción `lifetime => 0` indica que la cookie de sesión se mantiene normalmente hasta que se cierra el navegador. Esto no significa que la sesión del servidor sea necesariamente ilimitada.
+En este ejemplo:
 
-Después de comprobar correctamente las credenciales de un usuario, debemos regenerar el identificador de sesión:
+- `lifetime`: duración de la cookie. El valor `0` indica que es una cookie de sesión del navegador.
+- `path`: rutas en las que se enviará.
+- `secure`: exige HTTPS.
+- `httponly`: impide el acceso directo desde JavaScript.
+- `samesite`: ayuda a reducir determinados ataques CSRF.
+
+Los parámetros deben configurarse antes de iniciar la sesión.
+
+### 6.2. Regenerar el identificador de sesión
+
+Cuando un usuario inicia sesión correctamente en una aplicación, debemos regenerar el identificador de sesión.
+
+Esto ayuda a prevenir ataques de fijación de sesión (*Session Fixation*).
+
+Ejemplo:
 
 ```php
 <?php
 
+session_start();
+
+// Después de comprobar correctamente las credenciales:
+
 session_regenerate_id(true);
 
-?>
+$_SESSION["autenticado"] = true;
+
 ```
 
-Esta medida ayuda a prevenir ataques de fijación de sesión (*Session Fixation*).
+La regeneración debe realizarse después de verificar las credenciales del usuario.
 
-### 8.2. Protección de cookies
+### 6.3. Evitar almacenar información innecesaria
 
-Las cookies se almacenan en el navegador y el usuario puede consultar o modificar sus valores.
+No debemos guardar en `$_SESSION` información que no sea necesaria.
 
-Por tanto:
+Por ejemplo, es razonable almacenar:
 
-- No debemos guardar contraseñas en cookies.
-- No debemos almacenar permisos o roles confiando en su contenido.
-- No debemos confiar en identificadores enviados por el navegador sin validarlos.
-- Debemos utilizar `HttpOnly` cuando no sea necesario acceder a la cookie desde JavaScript.
-- Debemos utilizar `Secure` para transmitirlas únicamente mediante HTTPS.
-- Debemos configurar `SameSite` para reducir determinados ataques CSRF.
-- Debemos establecer una duración adecuada.
+```php
+$_SESSION["usuario_id"] = 25;
+$_SESSION["nombre"] = "Ana";
+$_SESSION["rol"] = "usuario";
+```
 
-Una cookie que almacena el idioma seleccionado puede ser una solución apropiada. Sin embargo, una cookie que almacene directamente el valor `rol=administrador` no es una forma segura de controlar los permisos.
+No es recomendable almacenar:
 
-### 8.3. Protección de información transmitida entre documentos
+- Contraseñas en texto plano.
+- Datos bancarios completos.
+- Información personal innecesaria.
+- Grandes cantidades de información que puedan recuperarse desde una base de datos.
 
-Los datos enviados mediante GET, POST o campos ocultos pueden ser manipulados.
+### 6.4. Controlar el tiempo de inactividad
 
-Debemos:
+Podemos registrar la última actividad del usuario y comprobar cuánto tiempo ha pasado desde entonces.
 
-- Validar los datos recibidos.
-- Comprobar que los identificadores existen.
-- Verificar que el usuario tiene permiso para realizar cada operación.
-- No confiar en precios, cantidades o roles enviados por el navegador.
-- Utilizar consultas preparadas cuando trabajemos con bases de datos.
-- Escapar los datos cuando los mostremos en HTML.
+Ejemplo:
 
-### 8.4. Protección frente a ataques CSRF
+```php
+<?php
 
-Cuando una aplicación permite modificar información, debemos comprobar que las peticiones proceden de formularios legítimos.
+session_start();
 
-Una técnica habitual es utilizar tokens CSRF almacenados en la sesión y enviados mediante campos ocultos.
+$tiempoMaximo = 1800;
 
-El servidor debe comprobar el token antes de realizar operaciones sensibles.
+if (isset($_SESSION["ultima_actividad"])) {
 
-### 8.5. Seguridad en archivos y bases de datos
+    $inactividad = time() - $_SESSION["ultima_actividad"];
 
-Si utilizamos archivos:
+    if ($inactividad > $tiempoMaximo) {
 
-- Debemos limitar los directorios a los que puede acceder la aplicación.
-- Debemos establecer permisos adecuados.
-- Debemos evitar guardar información sensible en ubicaciones públicas.
-- Debemos controlar las operaciones de lectura y escritura.
+        $_SESSION = [];
 
-Si utilizamos bases de datos:
+        session_destroy();
 
-- Debemos utilizar consultas preparadas.
-- Debemos proteger las credenciales de conexión.
-- Debemos aplicar permisos mínimos al usuario de la base de datos.
-- Debemos realizar copias de seguridad.
-- Debemos validar la información antes de almacenarla.
+        exit("La sesión ha caducado. Vuelve a iniciar el proceso.");
 
-### 8.6. Comparación de riesgos
+    }
 
-| Mecanismo | Riesgo principal | Medida de protección |
-|:--|:--|:--|
-| Sesiones | Robo o fijación del identificador | HTTPS, regeneración del ID y cookies seguras |
-| Cookies | Manipulación de los valores | No confiar en los datos y utilizar atributos de seguridad |
-| GET | Exposición de información en la URL | No enviar información confidencial |
-| Campos ocultos | Manipulación por parte del usuario | Validar los datos en el servidor |
-| Archivos | Accesos o modificaciones no autorizadas | Permisos y rutas controladas |
-| Bases de datos | Inyección SQL y accesos indebidos | Consultas preparadas y permisos mínimos |
+}
 
-La regla fundamental es que **ningún dato recibido o almacenado en el navegador debe considerarse fiable sin comprobarlo en el servidor**.
+$_SESSION["ultima_actividad"] = time();
 
-## 9. Selección del mecanismo de persistencia y buenas prácticas de programación
+```
 
-En una aplicación web podemos utilizar varios mecanismos de persistencia al mismo tiempo.
+En este ejemplo, se establece un límite de 30 minutos de inactividad.
 
-La elección depende de qué información queremos conservar, durante cuánto tiempo y quién necesita acceder a ella.
+Para una aplicación real, también habría que eliminar la cookie de sesión y gestionar correctamente la redirección o el nuevo acceso.
 
-### 9.1. ¿Qué mecanismo debemos elegir?
+### 6.5. Evitar ataques CSRF
 
-| Necesidad | Mecanismo recomendado | Ejemplo |
-|:--|:--|:--|
-| Mantener identificado al usuario | Sesiones | Inicio de sesión |
-| Conservar un carrito durante la navegación | Sesiones | Carrito de compra |
-| Recordar el idioma del navegador | Cookies | Preferencia de idioma |
-| Compartir un identificador mediante un enlace | GET | Consulta de producto |
-| Enviar información de un formulario | POST | Alta de productos |
-| Transmitir un dato junto con un formulario | Campo oculto | Identificador del producto |
-| Guardar una configuración sencilla | Archivo | Configuración de la aplicación |
-| Almacenar pedidos y usuarios | Base de datos | Tienda informática |
+Las sesiones pueden utilizarse para implementar mecanismos de protección CSRF.
 
-### 9.2. Persistencia temporal y permanente
+Podemos guardar un token aleatorio en la sesión:
 
-Es importante diferenciar entre conservar información durante una navegación y almacenarla de forma duradera.
+```php
+<?php
 
-**Persistencia temporal:**
+session_start();
 
-- Sesiones.
-- Cookies de corta duración.
-- Datos transmitidos entre formularios.
-- Parámetros de URL.
+if (empty($_SESSION["csrf_token"])) {
 
-**Persistencia duradera:**
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 
-- Archivos.
-- Bases de datos.
-- Cookies con una caducidad determinada, aunque no son adecuadas para almacenar información sensible o crítica.
+}
 
-Por ejemplo, un carrito de compra puede mantenerse en una sesión mientras el usuario navega. Si queremos que siga disponible después de cerrar el navegador o iniciar sesión desde otro dispositivo, necesitaremos guardar su contenido en una base de datos.
+```
 
-### 9.3. Separar la presentación y el procesamiento
+En el formulario:
 
-En aplicaciones pequeñas podemos tener el formulario y su procesamiento en el mismo documento. Sin embargo, cuando una aplicación crece, es recomendable organizar el código en diferentes archivos.
+```php
+<input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+>
+```
+
+Al recibir el formulario:
+
+```php
+<?php
+
+session_start();
+
+$token = $_POST["csrf_token"] ?? "";
+
+if (
+    !is_string($token) ||
+    !hash_equals($_SESSION["csrf_token"] ?? "", $token)
+) {
+
+    exit("Solicitud no válida");
+
+}
+
+```
+
+El token debe comprobarse antes de ejecutar cualquier operación que modifique información.
+
+### 6.6. Diferentes usuarios y sesiones
+
+Cada navegador mantiene normalmente su propia cookie de sesión.
+
+Esto significa que dos usuarios que acceden desde navegadores o perfiles diferentes tendrán sesiones independientes.
 
 Por ejemplo:
 
-```text
-tienda/
-│
-├── index.php
-├── productos.php
-├── carrito.php
-├── anadir.php
-├── eliminar.php
-├── finalizar.php
-│
-└── includes/
-    ├── conexion.php
-    ├── funciones.php
-    └── seguridad.php
+- Ana inicia una sesión desde un navegador.
+- Carlos inicia otra sesión desde otro navegador.
+- Cada uno tendrá sus propios datos en `$_SESSION`.
+
+Si dos personas utilizan el mismo perfil del navegador, compartirán la cookie de sesión activa. Por eso, para probar sesiones independientes debemos utilizar perfiles o navegadores separados.
+
+## 7. Persistencia mediante archivos y bases de datos
+
+Las sesiones y cookies permiten conservar información durante la navegación, pero no siempre son suficientes.
+
+En ocasiones necesitamos almacenar datos de forma permanente para recuperarlos incluso después de cerrar el navegador o finalizar la sesión.
+
+Para ello podemos utilizar archivos o sistemas gestores de bases de datos.
+
+### 7.1. Persistencia mediante archivos
+
+PHP permite escribir información en archivos del servidor.
+
+Por ejemplo, podemos guardar un comentario en un archivo de texto.
+
+Documento `guardar_comentario.php`:
+
+```php
+<?php
+
+$comentario = trim($_POST["comentario"] ?? "");
+
+if ($comentario === "") {
+
+    exit("El comentario no puede estar vacío");
+
+}
+
+$ruta = "/var/www/datos/comentarios.txt";
+
+$resultado = file_put_contents(
+    $ruta,
+    $comentario . PHP_EOL,
+    FILE_APPEND | LOCK_EX
+);
+
+if ($resultado === false) {
+
+    echo "No se ha podido guardar el comentario";
+
+} else {
+
+    echo "Comentario guardado correctamente";
+
+}
+
 ```
 
-Esta organización facilita:
+En este ejemplo:
 
-- La reutilización del código.
-- El mantenimiento de la aplicación.
-- La localización de errores.
-- La separación de responsabilidades.
-- La aplicación de medidas de seguridad comunes.
+- `file_put_contents()` escribe información en un archivo.
+- `FILE_APPEND` permite añadir información sin sobrescribir el contenido anterior.
+- `LOCK_EX` solicita un bloqueo exclusivo durante la escritura.
+- `PHP_EOL` añade un salto de línea.
 
-Podemos utilizar `require_once` para incorporar archivos PHP que contienen funciones o configuraciones necesarias.
+El directorio `/var/www/datos/` debe existir y el usuario con el que se ejecuta PHP debe tener los permisos necesarios.
 
-### 9.4. Buenas prácticas con sesiones
+### 7.2. Recuperar información de un archivo
 
-1. Iniciar la sesión únicamente cuando sea necesario.
-2. Ejecutar `session_start()` antes de generar contenido.
-3. Utilizar nombres descriptivos para las variables de sesión.
-4. Comprobar que las variables existen antes de utilizarlas.
-5. No almacenar información innecesaria.
-6. Regenerar el identificador después de autenticar al usuario.
-7. Destruir la sesión cuando se cierre la sesión del usuario.
-8. No confiar en datos recibidos del navegador.
-9. Utilizar HTTPS en producción.
-10. Proteger las operaciones que modifican información mediante controles de seguridad.
+Podemos utilizar `file_get_contents()` para recuperar el contenido.
 
-### 9.5. Buenas prácticas con cookies
+```php
+<?php
 
-1. Utilizar cookies únicamente cuando sean necesarias.
-2. Establecer una fecha de caducidad adecuada.
-3. Limitar su ámbito mediante `path` y `domain`.
-4. Utilizar `Secure` cuando se trabaje con HTTPS.
-5. Utilizar `HttpOnly` cuando no se necesite acceso desde JavaScript.
-6. Configurar `SameSite` según las necesidades de la aplicación.
-7. No almacenar contraseñas ni datos confidenciales.
-8. No confiar en los valores recibidos.
-9. Informar y obtener el consentimiento cuando sea necesario según la normativa aplicable.
-10. Eliminar las cookies que ya no se utilicen.
+$ruta = "/var/www/datos/comentarios.txt";
 
-### 9.6. Documentación y pruebas
+if (file_exists($ruta)) {
 
-Cuando desarrollemos una aplicación que utiliza mecanismos de persistencia, debemos comprobar su funcionamiento.
+    $contenido = file_get_contents($ruta);
 
-Algunas pruebas importantes son:
+    echo nl2br(
+        htmlspecialchars($contenido, ENT_QUOTES, "UTF-8")
+    );
 
-- Comprobar que una variable de sesión está disponible en diferentes documentos.
-- Modificar una variable y comprobar que el nuevo valor se conserva.
-- Eliminar una variable de sesión y comprobar que deja de existir.
-- Cerrar una sesión y comprobar que no se puede seguir utilizando.
-- Crear una cookie y comprobar que aparece en peticiones posteriores.
-- Modificar y eliminar cookies.
-- Manipular parámetros GET y campos ocultos para comprobar las validaciones.
-- Cerrar el navegador y comprobar qué información se conserva.
-- Verificar que los datos almacenados en archivos o bases de datos siguen disponibles.
+} else {
 
-La documentación debe explicar qué mecanismo se ha utilizado, qué información se almacena, cuánto tiempo se conserva y qué medidas de seguridad se han aplicado.
+    echo "Todavía no existen comentarios";
 
-## 10. Actividades propuestas: programación de mecanismos de persistencia con PHP
+}
 
-### Objetivo
+```
 
-Desarrollar aplicaciones web que permitan mantener y recuperar información entre diferentes documentos PHP utilizando sesiones, cookies, parámetros, archivos y bases de datos.
+Es importante guardar los archivos con información privada fuera del directorio público de Apache, para evitar que puedan descargarse directamente mediante una URL.
 
-Todas las actividades utilizarán PHP como lenguaje de guiones del servidor.
+### 7.3. Limitaciones del almacenamiento en archivos
 
-Las actividades serán progresivas y permitirán aplicar los mecanismos estudiados en los apartados anteriores.
+Los archivos pueden resultar útiles para almacenar información sencilla, pero presentan limitaciones:
 
-### Actividad 1. Compartir información entre dos documentos PHP
+- No facilitan la búsqueda de información compleja.
+- No permiten realizar consultas relacionales.
+- Pueden producir problemas de concurrencia si varios usuarios escriben simultáneamente.
+- Requieren controlar manualmente la estructura de los datos.
+- No proporcionan por sí solos mecanismos avanzados de integridad y gestión de usuarios.
 
-**Contenidos:** variables de sesión y array `$_SESSION`.
+Para aplicaciones con muchos datos resulta más adecuado utilizar una base de datos.
 
-Crea dos documentos PHP:
+### 7.4. Persistencia mediante bases de datos
 
-- `index.php`
-- `perfil.php`
+Una base de datos permite almacenar información de forma organizada y recuperarla desde diferentes documentos PHP.
 
-En `index.php`, solicita al usuario su nombre mediante un formulario y almacena el valor recibido en una variable de sesión.
+Por ejemplo, podemos almacenar los datos de solicitudes recibidas mediante un formulario.
 
-En `perfil.php`, recupera la información y muestra un mensaje de bienvenida.
+Una tabla `solicitudes` podría contener:
 
-**Requisitos:**
+| Campo | Tipo | Finalidad |
+|---|---|---|
+| `id` | INT | Identificador único |
+| `nombre` | VARCHAR(100) | Nombre de la persona |
+| `correo` | VARCHAR(150) | Correo electrónico |
+| `mensaje` | TEXT | Contenido de la solicitud |
+| `fecha` | DATETIME | Fecha de registro |
 
-1. Utiliza `session_start()` en ambos documentos.
-2. Utiliza POST para enviar el nombre.
-3. Almacena el nombre en `$_SESSION`.
-4. Recupera el nombre desde `perfil.php`.
-5. Comprueba que la variable existe mediante `isset()`.
-6. Muestra los datos utilizando `htmlspecialchars()`.
-7. Añade un enlace para volver a la página principal.
+PHP puede conectarse a una base de datos mediante PDO y recuperar la información desde diferentes documentos.
 
-### Actividad 2. Modificación y eliminación de variables de sesión
+### 7.5. Diferencias entre los mecanismos de persistencia
 
-**Contenidos:** gestión de sesiones, `unset()` y `session_destroy()`.
+| Mecanismo | Almacenamiento | Persistencia | Uso habitual |
+|---|---|---|---|
+| GET | URL | Mientras se conserve el enlace o la petición | Consultas y filtros |
+| POST | Petición HTTP | Durante el procesamiento de la petición | Envío de formularios |
+| Campos ocultos | Formulario del navegador | Hasta el envío del formulario | Transportar datos entre pasos |
+| Cookies | Navegador | Según caducidad | Preferencias |
+| Sesiones | Servidor | Mientras se mantenga la sesión | Datos temporales del usuario |
+| Archivos | Servidor | Hasta su modificación o eliminación | Información sencilla |
+| Bases de datos | Servidor de bases de datos | Hasta su modificación o eliminación | Información estructurada y permanente |
 
-Amplía la actividad anterior para que el usuario pueda modificar su nombre y eliminar la información almacenada.
+La elección dependerá del tipo de información, del tiempo que necesitemos conservarla y de los requisitos de seguridad.
+
+## 8. Aplicación práctica: formulario multipágina con sesiones PHP
+
+Vamos a desarrollar una pequeña aplicación que permita introducir datos personales en un primer documento y consultarlos desde otros documentos PHP.
+
+El objetivo es comprobar cómo una sesión permite compartir información entre diferentes páginas sin tener que enviarla continuamente mediante formularios.
+
+La aplicación estará formada por:
+
+```text
+/var/www/html/
+│
+├── inicio.php
+├── guardar.php
+├── perfil.php
+├── modificar.php
+├── resumen.php
+└── finalizar.php
+```
+
+### 8.1. Crear el documento de inicio
+
+Creamos el archivo:
+
+```bash
+sudo nano /var/www/html/inicio.php
+```
+
+Contenido:
+
+```php
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Registro de preferencias</title>
+
+</head>
+
+<body>
+
+    <h1>Registro de información personal</h1>
+
+    <form action="guardar.php" method="post">
+
+        <p>
+
+            <label for="nombre">Nombre:</label>
+
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                maxlength="100"
+                required
+            >
+
+        </p>
+
+        <p>
+
+            <label for="ciudad">Ciudad:</label>
+
+            <input
+                type="text"
+                id="ciudad"
+                name="ciudad"
+                maxlength="100"
+                required
+            >
+
+        </p>
+
+        <p>
+
+            <label for="idioma">Idioma preferido:</label>
+
+            <select id="idioma" name="idioma" required>
+
+                <option value="es">Castellano</option>
+
+                <option value="val">Valenciano</option>
+
+                <option value="en">Inglés</option>
+
+            </select>
+
+        </p>
+
+        <button type="submit">Guardar información</button>
+
+    </form>
+
+</body>
+
+</html>
+```
+
+Este documento presenta el formulario que utilizará el usuario para introducir sus datos.
+
+### 8.2. Guardar la información en la sesión
+
+Creamos `guardar.php`:
+
+```bash
+sudo nano /var/www/html/guardar.php
+```
+
+Contenido:
+
+```php
+<?php
+
+session_start();
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
+    http_response_code(405);
+
+    exit("Método no permitido");
+
+}
+
+$nombre = trim($_POST["nombre"] ?? "");
+
+$ciudad = trim($_POST["ciudad"] ?? "");
+
+$idioma = $_POST["idioma"] ?? "";
+
+$idiomasPermitidos = ["es", "val", "en"];
+
+$errores = [];
+
+if ($nombre === "" || strlen($nombre) > 100) {
+
+    $errores[] = "El nombre no es válido";
+
+}
+
+if ($ciudad === "" || strlen($ciudad) > 100) {
+
+    $errores[] = "La ciudad no es válida";
+
+}
+
+if (!is_string($idioma) || !in_array($idioma, $idiomasPermitidos, true)) {
+
+    $errores[] = "El idioma seleccionado no es válido";
+
+}
+
+if (count($errores) > 0) {
+
+    foreach ($errores as $error) {
+
+        echo htmlspecialchars($error, ENT_QUOTES, "UTF-8") . "<br>";
+
+    }
+
+    echo '<a href="inicio.php">Volver</a>';
+
+    exit;
+
+}
+
+$_SESSION["nombre"] = $nombre;
+
+$_SESSION["ciudad"] = $ciudad;
+
+$_SESSION["idioma"] = $idioma;
+
+header("Location: perfil.php");
+
+exit;
+
+```
+
+En este documento:
+
+1. Iniciamos la sesión.
+2. Comprobamos que la petición utiliza POST.
+3. Recuperamos los datos del formulario.
+4. Validamos los valores recibidos.
+5. Guardamos la información en `$_SESSION`.
+6. Redirigimos al usuario a `perfil.php`.
+
+La redirección se realiza mediante `header()` y `exit`, antes de enviar contenido al navegador.
+
+### 8.3. Consultar los datos desde otro documento
+
+Creamos `perfil.php`:
+
+```bash
+sudo nano /var/www/html/perfil.php
+```
+
+Contenido:
+
+```php
+<?php
+
+session_start();
+
+if (!isset($_SESSION["nombre"])) {
+
+    header("Location: inicio.php");
+
+    exit;
+
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Perfil</title>
+
+</head>
+
+<body>
+
+    <h1>Información personal</h1>
+
+    <p>
+        Nombre:
+        <?= htmlspecialchars($_SESSION["nombre"], ENT_QUOTES, "UTF-8") ?>
+    </p>
+
+    <p>
+        Ciudad:
+        <?= htmlspecialchars($_SESSION["ciudad"], ENT_QUOTES, "UTF-8") ?>
+    </p>
+
+    <p>
+        Idioma:
+        <?= htmlspecialchars($_SESSION["idioma"], ENT_QUOTES, "UTF-8") ?>
+    </p>
+
+    <p>
+        <a href="modificar.php">Modificar información</a>
+    </p>
+
+    <p>
+        <a href="resumen.php">Consultar resumen</a>
+    </p>
+
+    <p>
+        <a href="finalizar.php">Finalizar</a>
+    </p>
+
+</body>
+
+</html>
+```
+
+Este documento no necesita recibir nuevamente los datos del formulario.
+
+Simplemente recupera la información almacenada en la sesión.
+
+### 8.4. Modificar los datos almacenados
+
+Creamos `modificar.php`:
+
+```bash
+sudo nano /var/www/html/modificar.php
+```
+
+Contenido:
+
+```php
+<?php
+
+session_start();
+
+if (!isset($_SESSION["nombre"])) {
+
+    header("Location: inicio.php");
+
+    exit;
+
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Modificar información</title>
+
+</head>
+
+<body>
+
+    <h1>Modificar información personal</h1>
+
+    <form action="guardar.php" method="post">
+
+        <p>
+
+            <label for="nombre">Nombre:</label>
+
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                value="<?= htmlspecialchars($_SESSION["nombre"], ENT_QUOTES, "UTF-8") ?>"
+                required
+            >
+
+        </p>
+
+        <p>
+
+            <label for="ciudad">Ciudad:</label>
+
+            <input
+                type="text"
+                id="ciudad"
+                name="ciudad"
+                value="<?= htmlspecialchars($_SESSION["ciudad"], ENT_QUOTES, "UTF-8") ?>"
+                required
+            >
+
+        </p>
+
+        <p>
+
+            <label for="idioma">Idioma:</label>
+
+            <select id="idioma" name="idioma">
+
+                <option value="es" <?= $_SESSION["idioma"] === "es" ? "selected" : "" ?>>
+                    Castellano
+                </option>
+
+                <option value="val" <?= $_SESSION["idioma"] === "val" ? "selected" : "" ?>>
+                    Valenciano
+                </option>
+
+                <option value="en" <?= $_SESSION["idioma"] === "en" ? "selected" : "" ?>>
+                    Inglés
+                </option>
+
+            </select>
+
+        </p>
+
+        <button type="submit">Guardar cambios</button>
+
+    </form>
+
+</body>
+
+</html>
+```
+
+Este documento recupera los valores de la sesión y los muestra como valores iniciales del formulario.
+
+Al enviar los cambios, se vuelve a ejecutar `guardar.php`, que valida y actualiza los datos.
+
+En una aplicación real, las operaciones que modifican información deberían incorporar también protección CSRF.
+
+### 8.5. Consultar un resumen desde otro documento
+
+Creamos `resumen.php`:
+
+```bash
+sudo nano /var/www/html/resumen.php
+```
+
+Contenido:
+
+```php
+<?php
+
+session_start();
+
+if (!isset($_SESSION["nombre"])) {
+
+    header("Location: inicio.php");
+
+    exit;
+
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Resumen</title>
+
+</head>
+
+<body>
+
+    <h1>Resumen de información</h1>
+
+    <p>
+        Nombre:
+        <?= htmlspecialchars($_SESSION["nombre"], ENT_QUOTES, "UTF-8") ?>
+    </p>
+
+    <p>
+        Ciudad:
+        <?= htmlspecialchars($_SESSION["ciudad"], ENT_QUOTES, "UTF-8") ?>
+    </p>
+
+    <p>
+        Idioma:
+        <?= htmlspecialchars($_SESSION["idioma"], ENT_QUOTES, "UTF-8") ?>
+    </p>
+
+    <a href="perfil.php">Volver al perfil</a>
+
+</body>
+
+</html>
+```
+
+Podemos comprobar que `resumen.php` recupera la misma información almacenada anteriormente, aunque no haya recibido ningún formulario.
+
+### 8.6. Finalizar la sesión
+
+Creamos `finalizar.php`:
+
+```bash
+sudo nano /var/www/html/finalizar.php
+```
+
+Contenido:
+
+```php
+<?php
+
+session_start();
+
+$_SESSION = [];
+
+if (ini_get("session.use_cookies")) {
+
+    $parametros = session_get_cookie_params();
+
+    setcookie(
+        session_name(),
+        "",
+        [
+            "expires" => time() - 42000,
+            "path" => $parametros["path"],
+            "domain" => $parametros["domain"],
+            "secure" => $parametros["secure"],
+            "httponly" => $parametros["httponly"],
+            "samesite" => $parametros["samesite"]
+        ]
+    );
+
+}
+
+session_destroy();
+
+header("Location: inicio.php");
+
+exit;
+
+```
+
+Este documento:
+
+1. Inicia o recupera la sesión.
+2. Vacía las variables almacenadas.
+3. Elimina la cookie de sesión.
+4. Destruye los datos de la sesión en el servidor.
+5. Redirige al usuario al formulario inicial.
+
+### 8.7. Comprobar el funcionamiento
+
+Desde el navegador accedemos a:
+
+```text
+http://DIRECCION_IP_DEL_SERVIDOR/inicio.php
+```
+
+Realizamos las siguientes pruebas:
+
+1. Introducir los datos personales.
+2. Enviar el formulario.
+3. Comprobar que aparece el documento `perfil.php`.
+4. Acceder a `resumen.php`.
+5. Comprobar que los datos siguen disponibles.
+6. Volver al perfil.
+7. Modificar la ciudad y el idioma.
+8. Consultar nuevamente el resumen.
+9. Finalizar la sesión.
+10. Intentar acceder directamente a `perfil.php` y comprobar que se vuelve al formulario inicial.
+
+Con esta práctica comprobamos cómo diferentes documentos PHP pueden compartir información utilizando sesiones.
+
+## 9. Buenas prácticas y selección del mecanismo de persistencia
+
+No todos los mecanismos de persistencia son adecuados para cualquier situación.
+
+Debemos elegir el más apropiado según la información que necesitemos conservar.
+
+### 9.1. Elegir GET para consultas
+
+Utilizaremos GET cuando necesitemos transmitir información que no modifique el estado de la aplicación.
+
+Ejemplos:
+
+- Buscar una ciudad.
+- Consultar una noticia.
+- Filtrar resultados.
+- Seleccionar una categoría.
+
+No debemos utilizar GET para enviar contraseñas ni para ejecutar operaciones que modifiquen información.
+
+### 9.2. Elegir POST para enviar información
+
+Utilizaremos POST cuando necesitemos enviar datos mediante formularios.
+
+Ejemplos:
+
+- Enviar un comentario.
+- Registrar una solicitud.
+- Modificar preferencias.
+- Enviar información personal.
+
+POST no proporciona persistencia por sí mismo: para conservar los datos entre documentos debemos almacenarlos en sesiones, archivos o bases de datos.
+
+### 9.3. Elegir cookies para preferencias sencillas
+
+Las cookies son apropiadas para almacenar pequeñas preferencias que pueden permanecer en el navegador.
+
+Ejemplos:
+
+- Idioma.
+- Tema visual.
+- Preferencias de visualización.
+
+Debemos configurar correctamente sus atributos y no guardar información sensible directamente en ellas.
+
+### 9.4. Elegir sesiones para información temporal
+
+Las sesiones son adecuadas cuando necesitamos compartir información entre diferentes documentos PHP durante la navegación.
+
+Ejemplos:
+
+- Datos de un formulario multipágina.
+- Información de un usuario autenticado.
+- Preferencias temporales.
+- Datos de una operación que todavía no ha finalizado.
+
+Debemos iniciar la sesión antes de acceder a `$_SESSION` y proteger correctamente el identificador de sesión.
+
+### 9.5. Elegir archivos para información sencilla
+
+Los archivos pueden utilizarse para almacenar información sencilla que no requiera consultas complejas.
+
+Ejemplos:
+
+- Registros de actividad propios de una aplicación.
+- Configuraciones sencillas.
+- Datos de texto.
+- Información temporal.
+
+Los archivos con información privada deben almacenarse fuera del directorio público de Apache.
+
+### 9.6. Elegir bases de datos para información permanente
+
+Las bases de datos son apropiadas cuando necesitamos conservar información estructurada y consultarla desde diferentes documentos.
+
+Ejemplos:
+
+- Usuarios registrados.
+- Solicitudes recibidas.
+- Comentarios.
+- Historial de operaciones.
+- Datos de configuración compartidos.
+
+En PHP podemos acceder a ellas mediante PDO, utilizando consultas preparadas para los valores recibidos de los usuarios.
+
+### 9.7. Comparación de los mecanismos
+
+| Necesidad | Mecanismo recomendado |
+|---|---|
+| Consultar información mediante una URL | GET |
+| Enviar datos de un formulario | POST |
+| Transportar datos entre pasos de un formulario | Campos ocultos y POST |
+| Recordar el idioma del navegador | Cookie |
+| Compartir información entre documentos PHP | Sesión |
+| Guardar datos sencillos en el servidor | Archivo |
+| Conservar información de forma estructurada y permanente | Base de datos |
+
+### 9.8. Errores habituales que debemos evitar
+
+- Pensar que HTTP conserva automáticamente los datos.
+- Utilizar `$_POST` en otro documento esperando recuperar una petición anterior.
+- Almacenar contraseñas en cookies o sesiones sin necesidad.
+- Utilizar campos ocultos como mecanismo de seguridad.
+- No llamar a `session_start()` antes de acceder a `$_SESSION`.
+- Enviar cabeceras después de haber generado contenido.
+- Mostrar datos recibidos sin utilizar `htmlspecialchars()` cuando se insertan en HTML.
+- Confiar únicamente en las validaciones del navegador.
+- No destruir correctamente una sesión cuando el usuario finaliza su actividad.
+- Guardar archivos privados dentro del directorio público de Apache.
+
+La persistencia debe diseñarse teniendo en cuenta la duración de los datos, su sensibilidad y las necesidades de la aplicación.
+
+## 10. Actividades propuestas
+
+Las siguientes actividades permitirán practicar los diferentes mecanismos de persistencia de información mediante PHP.
+
+Todas se realizarán utilizando Ubuntu Server con Apache y PHP instalados durante la UP1.
+
+Cada actividad deberá desarrollarse mediante documentos PHP independientes y, cuando sea necesario, formularios HTML.
+
+### Actividad 1. Transmisión de datos mediante GET
+
+Crea dos documentos:
+
+- `inicio.php`
+- `destino.php`
+
+Desde `inicio.php`, genera un enlace que transmita los siguientes parámetros:
+
+- Nombre.
+- Ciudad.
+- Edad.
+
+En `destino.php` deberás:
+
+1. Recuperar los parámetros mediante `$_GET`.
+2. Comprobar que existen.
+3. Mostrar los datos recibidos.
+4. Escapar correctamente la información antes de mostrarla.
+5. Comprobar cómo aparecen los parámetros en la URL.
+
+### Actividad 2. Formulario multipágina mediante POST
+
+Crea dos documentos:
+
+- `datos.html`
+- `recibir.php`
+
+El formulario deberá solicitar:
+
+- Nombre.
+- Apellidos.
+- Correo electrónico.
+- Fecha de nacimiento.
+
+Envía la información mediante POST.
+
+En el documento PHP deberás recuperar los datos, comprobar que se han recibido y mostrarlos de forma segura.
+
+### Actividad 3. Transporte de información mediante campos ocultos
+
+Crea un formulario dividido en dos documentos.
+
+En el primero, el usuario deberá introducir:
+
+- Nombre.
+- Ciudad.
+
+Al pulsar continuar, los datos se enviarán a un segundo documento mediante POST.
+
+En el segundo documento:
+
+1. Recupera los datos.
+2. Muéstralos como valores iniciales de un nuevo formulario.
+3. Añade un campo oculto que transporte el nombre.
+4. Permite introducir un teléfono de contacto.
+5. Envía toda la información a un tercer documento.
+
+Comprueba que los datos se mantienen entre los diferentes pasos.
+
+Explica por qué los campos ocultos no deben utilizarse para almacenar información de seguridad.
+
+### Actividad 4. Gestión de cookies
+
+Desarrolla una pequeña aplicación que permita seleccionar el idioma preferido.
 
 Crea los siguientes documentos:
 
-- `index.php`
-- `perfil.php`
+- `preferencias.php`
+- `guardar_idioma.php`
+- `eliminar_idioma.php`
+
+La aplicación deberá:
+
+1. Mostrar un formulario con tres idiomas.
+2. Guardar la preferencia mediante una cookie.
+3. Establecer una duración de 30 días.
+4. Mostrar el idioma seleccionado en `preferencias.php`.
+5. Permitir eliminar la cookie.
+6. Comprobar qué sucede cuando la cookie caduca.
+
+Configura los atributos de seguridad de la cookie y explica la diferencia entre una cookie de sesión y una cookie persistente.
+
+### Actividad 5. Persistencia mediante sesiones
+
+Crea una aplicación con tres documentos:
+
+- `inicio.php`
+- `guardar.php`
+- `resumen.php`
+
+El usuario deberá introducir:
+
+- Nombre.
+- Ciudad.
+- Profesión.
+- Idioma preferido.
+
+El documento `guardar.php` deberá almacenar los datos en `$_SESSION`.
+
+El documento `resumen.php` deberá recuperar y mostrar toda la información sin recibir nuevamente el formulario.
+
+Comprueba que los datos siguen disponibles al navegar entre documentos.
+
+### Actividad 6. Modificación y eliminación de datos de sesión
+
+Continúa la aplicación anterior.
+
+Añade dos documentos:
+
 - `modificar.php`
 - `eliminar.php`
 
-**Requisitos:**
+El primero permitirá modificar la ciudad y la profesión almacenadas en la sesión.
 
-1. Permite consultar el nombre almacenado.
-2. Crea un formulario para modificarlo.
-3. Actualiza la variable de sesión.
-4. Añade una opción para eliminar únicamente el nombre.
-5. Añade otra opción para cerrar completamente la sesión.
-6. Comprueba que después de eliminar la información ya no aparece el nombre.
-7. Muestra mensajes adecuados cuando no exista una sesión activa.
+El segundo deberá eliminar únicamente la profesión, manteniendo el resto de los datos.
 
-### Actividad 3. Recordar el idioma mediante cookies
+Comprueba que los cambios aparecen correctamente en `resumen.php`.
 
-**Contenidos:** creación, recuperación y eliminación de cookies.
+### Actividad 7. Control de acceso mediante sesiones
 
-Desarrolla una pequeña página que permita seleccionar el idioma de una aplicación.
+Crea una pequeña aplicación que simule el acceso a una zona privada.
 
-Los idiomas disponibles serán:
+Utiliza tres documentos:
 
-- Español.
-- Valenciano.
-- Inglés.
+- `acceso.php`
+- `privado.php`
+- `salir.php`
 
-Cuando el usuario seleccione un idioma, PHP deberá almacenarlo en una cookie con una duración de 30 días.
+El documento `acceso.php` deberá mostrar un formulario con un nombre de usuario y una contraseña.
 
-**Requisitos:**
+Para esta actividad puedes utilizar unas credenciales de prueba definidas en PHP, sin necesidad de una base de datos.
 
-1. Crea un formulario para seleccionar el idioma.
-2. Envía la selección mediante POST.
-3. Comprueba que el idioma pertenece a las opciones permitidas.
-4. Crea la cookie mediante `setcookie()`.
-5. Recupera la preferencia mediante `$_COOKIE`.
-6. Muestra el idioma seleccionado.
-7. Añade un botón para eliminar la cookie.
-8. Comprueba que la preferencia continúa disponible en visitas posteriores mientras la cookie siga vigente.
-
-### Actividad 4. Contador de visitas mediante sesiones
-
-**Contenidos:** persistencia de variables y modificación de sesiones.
-
-Crea una aplicación que contabilice cuántas veces ha visitado un usuario una página durante una misma sesión.
-
-Cada vez que el usuario acceda a `contador.php`, se incrementará el valor almacenado.
-
-**Requisitos:**
+Cuando las credenciales sean correctas:
 
 1. Inicia la sesión.
-2. Comprueba si existe la variable `visitas`.
-3. Si no existe, inicialízala a cero.
-4. Incrementa el contador en cada acceso.
-5. Muestra el número de visitas.
-6. Crea un botón para reiniciar el contador.
-7. Comprueba que el contador se mantiene al navegar entre diferentes documentos PHP.
-8. Explica por qué el contador vuelve a empezar al utilizar una sesión nueva.
+2. Regenera el identificador mediante `session_regenerate_id(true)`.
+3. Almacena el nombre del usuario en `$_SESSION`.
+4. Redirige a `privado.php`.
 
-### Actividad 5. Carrito de compra mediante sesiones
+El documento `privado.php` solo permitirá el acceso si existe una sesión autenticada.
 
-**Contenidos:** arrays de sesión y persistencia entre documentos.
+El documento `salir.php` deberá cerrar correctamente la sesión.
 
-Desarrolla un carrito de compra para una tienda informática.
+No almacenes contraseñas en texto plano en una aplicación real. Para un sistema de autenticación real se utilizarían hashes mediante `password_hash()` y verificaciones con `password_verify()`.
 
-La tienda dispondrá de los siguientes productos:
+### Actividad 8. Control de inactividad de una sesión
 
-| Identificador | Producto | Precio |
-|:--|:--|--:|
-| 1 | Teclado | 25,50 € |
-| 2 | Ratón | 15,00 € |
-| 3 | Monitor | 149,95 € |
-| 4 | Impresora | 89,90 € |
-| 5 | Disco duro | 75,00 € |
+Continúa la actividad anterior.
 
-Crea los siguientes documentos:
+Implementa un control que finalice la sesión cuando el usuario permanezca inactivo durante 5 minutos.
 
-- `index.php`
-- `anadir.php`
-- `carrito.php`
-- `eliminar.php`
-- `vaciar.php`
+Deberás:
 
-**Requisitos:**
+1. Guardar la hora de la última actividad.
+2. Calcular el tiempo transcurrido.
+3. Comprobar si se ha superado el límite.
+4. Destruir la sesión cuando corresponda.
+5. Redirigir al usuario al documento de acceso.
+6. Actualizar la última actividad cuando el usuario continúe navegando.
 
-1. Muestra los productos disponibles.
-2. Permite seleccionar una cantidad.
-3. Almacena los productos seleccionados en `$_SESSION`.
-4. Permite añadir varios productos.
-5. Si se añade un producto que ya existe en el carrito, incrementa su cantidad.
-6. Muestra el contenido del carrito.
-7. Calcula el subtotal de cada producto.
-8. Calcula el importe total.
-9. Permite eliminar un producto.
-10. Permite vaciar completamente el carrito.
+Realiza pruebas modificando temporalmente el límite de tiempo para comprobar el funcionamiento.
 
-Los precios y nombres de los productos deberán recuperarse de la información definida en el servidor, sin confiar en los valores enviados por el navegador.
+### Actividad 9. Persistencia mediante archivos
 
-### Actividad 6. Gestión de preferencias mediante cookies
+Crea una aplicación que permita registrar comentarios de usuarios.
 
-**Contenidos:** configuración de cookies y persistencia de preferencias.
+Utiliza:
 
-Desarrolla una página web que permita al usuario configurar sus preferencias.
+- `comentario.php`
+- `guardar_comentario.php`
+- `ver_comentarios.php`
 
-El usuario podrá seleccionar:
+El formulario deberá solicitar:
 
-- Idioma.
-- Número de productos mostrados por página.
-- Ordenación de los productos: precio ascendente o descendente.
-
-Al guardar las preferencias, PHP deberá almacenarlas mediante cookies.
-
-**Requisitos:**
-
-1. Crea un formulario con las diferentes opciones.
-2. Envía los datos mediante POST.
-3. Valida que las opciones recibidas sean correctas.
-4. Almacena cada preferencia en una cookie.
-5. Establece una duración de 30 días.
-6. Recupera las preferencias en una página diferente.
-7. Muestra la configuración actual.
-8. Permite restablecer los valores predeterminados.
-9. Explica qué información se almacena en el navegador y por qué no debe utilizarse para guardar datos sensibles.
-
-### Actividad 7. Transmisión de información mediante GET y campos ocultos
-
-**Contenidos:** parámetros GET y campos `hidden`.
-
-Desarrolla una aplicación que permita consultar productos y modificar sus cantidades.
-
-La página principal mostrará una lista de productos. Al seleccionar uno, se accederá a su ficha mediante una URL que incluya el identificador.
-
-En la ficha se mostrará un formulario para modificar la cantidad.
-
-**Requisitos:**
-
-1. Utiliza GET para enviar el identificador del producto.
-2. Recupera el identificador mediante `$_GET`.
-3. Comprueba que el identificador existe.
-4. Muestra la información del producto.
-5. Incluye un campo oculto con el identificador.
-6. Envía la cantidad mediante POST.
-7. Comprueba que el identificador recibido corresponde a un producto existente.
-8. Valida que la cantidad sea un número entero positivo.
-9. Modifica la información correspondiente.
-10. Explica por qué no debemos confiar en los valores de los campos ocultos.
-
-### Actividad 8. Persistencia de información mediante archivos
-
-**Contenidos:** lectura y escritura de archivos con PHP.
-
-Desarrolla una aplicación que permita almacenar un pequeño inventario de productos en un archivo JSON.
-
-El archivo se denominará `inventario.json` y contendrá los productos de la tienda.
-
-**Requisitos:**
-
-1. Crea un formulario para introducir productos.
-2. Solicita nombre, precio y unidades.
-3. Valida todos los datos mediante PHP.
-4. Recupera el contenido del archivo con `file_get_contents()`.
-5. Convierte el contenido JSON en un array PHP mediante `json_decode()`.
-6. Añade el nuevo producto al array.
-7. Convierte nuevamente el array en JSON mediante `json_encode()`.
-8. Guarda los cambios mediante `file_put_contents()`.
-9. Crea una página que muestre todos los productos almacenados.
-10. Comprueba que la información continúa disponible después de cerrar el navegador y acceder de nuevo a la aplicación.
-
-### Actividad 9. Persistencia de pedidos mediante una base de datos
-
-**Contenidos:** conexión PHP con bases de datos mediante PDO y consultas preparadas.
-
-Desarrolla una aplicación que permita registrar pedidos de una tienda informática.
-
-La base de datos se denominará `tienda` y contendrá una tabla `pedidos` con los siguientes campos:
-
-| Campo | Tipo orientativo | Descripción |
-|:--|:--|:--|
-| id | INT | Identificador del pedido |
-| cliente | VARCHAR(100) | Nombre del cliente |
-| producto | VARCHAR(100) | Producto solicitado |
-| cantidad | INT | Unidades solicitadas |
-| fecha | DATETIME | Fecha del pedido |
-
-**Requisitos:**
-
-1. Crea la base de datos y la tabla.
-2. Establece la conexión mediante PDO.
-3. Crea un formulario para registrar pedidos.
-4. Envía los datos mediante POST.
-5. Valida los campos recibidos.
-6. Inserta los datos utilizando una consulta preparada.
-7. Crea otro documento PHP para consultar los pedidos.
-8. Muestra los pedidos en una tabla HTML.
-9. Permite consultar un pedido mediante su identificador.
-10. Comprueba que los datos continúan almacenados aunque se cierre el navegador o la sesión.
-
-### Actividad 10. Proyecto integrador: aplicación de gestión de una tienda informática
-
-**Contenidos:** integración de sesiones, cookies, formularios, archivos y bases de datos.
-
-Desarrolla una aplicación web que permita gestionar una pequeña tienda informática.
-
-El proyecto deberá integrar los mecanismos de persistencia estudiados en esta unidad y permitir que diferentes documentos PHP compartan información.
-
-#### Estructura del proyecto
-
-```text
-UP5_7_Tienda/
-│
-├── index.php
-├── login.php
-├── logout.php
-├── productos.php
-├── anadir_carrito.php
-├── carrito.php
-├── eliminar_producto.php
-├── finalizar_pedido.php
-├── preferencias.php
-├── guardar_preferencias.php
-├── historial.php
-│
-├── includes/
-│   ├── conexion.php
-│   ├── funciones.php
-│   └── seguridad.php
-│
-└── datos/
-    └── configuracion.json
-```
-
-#### 1. Identificación del usuario
-
-Crea un formulario de acceso que permita identificar a un usuario.
-
-**Requisitos:**
-
-- Solicitar nombre de usuario y contraseña.
-- Validar las credenciales mediante PHP.
-- Utilizar sesiones para mantener identificado al usuario.
-- Regenerar el identificador de sesión después de autenticarlo correctamente.
-- Permitir cerrar sesión.
-- Impedir el acceso a las páginas privadas cuando no exista una sesión válida.
-
-Para una aplicación real, las credenciales deberán almacenarse de forma segura, utilizando hashes de contraseñas y una base de datos.
-
-#### 2. Gestión de productos
-
-Crea una página que muestre los productos disponibles.
-
-Cada producto deberá tener:
-
-- Identificador.
 - Nombre.
-- Categoría.
-- Precio.
-- Unidades disponibles.
+- Comentario.
 
-La información de los productos se almacenará en una base de datos.
+El documento PHP deberá:
 
-#### 3. Carrito de compra
+1. Validar los campos.
+2. Guardar la información en un archivo del servidor.
+3. Añadir cada comentario sin sobrescribir los anteriores.
+4. Evitar problemas de escritura simultánea utilizando un bloqueo.
+5. Recuperar los comentarios desde otro documento.
+6. Mostrar el contenido de forma segura.
 
-Utiliza sesiones para almacenar los productos que el usuario desea comprar.
+El archivo deberá almacenarse fuera de `/var/www/html/`.
 
-La aplicación deberá permitir:
+### Actividad 10. Desarrollo de una aplicación web multipágina
 
-- Añadir productos.
-- Modificar cantidades.
-- Eliminar productos.
-- Consultar el carrito.
-- Calcular subtotales.
-- Calcular el importe total.
+Desarrolla una aplicación web que permita registrar una solicitud de asistencia técnica y consultar su información desde diferentes documentos.
 
-El servidor deberá comprobar los identificadores, las cantidades y la disponibilidad de los productos antes de aceptar cada operación.
+La aplicación estará formada por:
 
-#### 4. Preferencias del usuario
+- `inicio.php`: formulario inicial.
+- `guardar.php`: validación y almacenamiento de datos en sesión.
+- `perfil.php`: consulta de los datos introducidos.
+- `modificar.php`: modificación de la información.
+- `resumen.php`: resumen de la solicitud.
+- `finalizar.php`: cierre de la sesión.
 
-Crea una página que permita seleccionar:
+El formulario deberá solicitar:
 
-- Idioma.
-- Número de productos por página.
-- Ordenación de los productos.
+- Nombre de la persona solicitante.
+- Correo electrónico.
+- Tipo de solicitud: hardware, software, redes o seguridad.
+- Prioridad: baja, media o alta.
+- Descripción del problema.
 
-Guarda estas preferencias mediante cookies y recupéralas al acceder de nuevo a la aplicación.
+La aplicación deberá cumplir los siguientes requisitos:
 
-#### 5. Registro de pedidos
+1. Recoger la información mediante POST.
+2. Validar los datos en el servidor.
+3. Guardar la información en una sesión PHP.
+4. Permitir consultar los datos desde diferentes documentos.
+5. Permitir modificar la prioridad y la descripción.
+6. Mostrar un resumen completo de la solicitud.
+7. Proteger las operaciones de modificación mediante un token CSRF.
+8. Escapar los datos antes de mostrarlos en HTML.
+9. Evitar el acceso a los documentos privados cuando no exista una sesión válida.
+10. Finalizar correctamente la sesión y eliminar su cookie.
 
-Cuando el usuario confirme una compra, almacena el pedido en una base de datos.
+**Entrega de las actividades:**
 
-El pedido deberá incluir:
+El alumnado entregará un documento PDF que incluya:
 
-- Identificador del pedido.
-- Usuario que realiza la compra.
-- Fecha.
-- Productos incluidos.
-- Cantidades.
-- Importe total.
+1. El enunciado de cada actividad.
+2. La estructura de archivos de cada aplicación.
+3. El código PHP y HTML utilizado.
+4. Capturas de pantalla de los formularios.
+5. Capturas de los datos recuperados desde diferentes documentos.
+6. Pruebas de creación, modificación y eliminación de información.
+7. Explicación de las diferencias entre GET, POST, cookies y sesiones.
+8. Explicación del mecanismo de persistencia elegido en cada actividad.
+9. Los errores encontrados y las soluciones aplicadas.
+10. Una explicación de las medidas de seguridad implementadas.
 
-El historial deberá poder consultarse desde otro documento PHP.
+Las capturas deberán ser legibles, estar centradas y acompañadas de una descripción técnica.
 
-#### 6. Persistencia entre documentos
-
-Comprueba que la información se mantiene correctamente cuando el usuario navega por las diferentes páginas.
-
-Por ejemplo:
-
-1. Inicia sesión.
-2. Consulta los productos.
-3. Añade varios productos al carrito.
-4. Consulta el carrito.
-5. Modifica las cantidades.
-6. Accede a las preferencias.
-7. Vuelve al carrito.
-8. Finaliza el pedido.
-9. Consulta el historial de pedidos.
-
-El usuario deberá poder navegar sin perder la información que corresponda a cada mecanismo de persistencia.
-
-#### 7. Seguridad
-
-Aplica las siguientes medidas:
-
-- Utiliza HTTPS en el entorno de producción.
-- Configura las cookies de sesión con `HttpOnly`, `Secure` y `SameSite`.
-- Regenera el identificador de sesión después de autenticar al usuario.
-- Comprueba que el usuario tiene permiso para acceder a cada documento.
-- Valida todos los datos recibidos.
-- Utiliza consultas preparadas mediante PDO.
-- Escapa los datos mostrados en HTML.
-- Protege los formularios sensibles frente a ataques CSRF.
-- No confíes en los precios ni en los permisos enviados por el navegador.
-- Destruye correctamente la sesión al cerrar la cuenta.
-
-#### 8. Pruebas de funcionamiento
-
-Realiza, al menos, las siguientes pruebas:
-
-- Iniciar sesión correctamente.
-- Intentar acceder a una página privada sin iniciar sesión.
-- Cerrar sesión y comprobar que se pierde el acceso.
-- Añadir productos al carrito.
-- Modificar las cantidades.
-- Eliminar productos.
-- Comprobar que el carrito se mantiene al navegar entre documentos.
-- Guardar las preferencias mediante cookies.
-- Cerrar y abrir el navegador para comprobar las preferencias.
-- Finalizar un pedido.
-- Consultar el historial de pedidos.
-- Intentar manipular los identificadores o cantidades enviados desde los formularios.
-
-#### 9. Documentación de la entrega
-
-Entrega un documento PDF que incluya:
-
-- Portada con los datos del alumno.
-- Descripción de la aplicación.
-- Estructura de archivos del proyecto.
-- Explicación de los mecanismos de persistencia utilizados.
-- Capturas de los formularios.
-- Capturas de las diferentes páginas.
-- Fragmentos de código PHP relevantes.
-- Explicación del uso de sesiones y cookies.
-- Descripción del almacenamiento mediante base de datos.
-- Pruebas de funcionamiento.
-- Medidas de seguridad aplicadas.
-- Errores detectados y explicación de su resolución.
-- Conclusiones personales.
-
-Las capturas deberán estar centradas, ser legibles y acompañarse de una explicación técnica. Las imágenes finales deberán demostrar que la información se conserva correctamente al navegar entre los diferentes documentos.
-
-### Resultado esperado
-
-El alumno deberá ser capaz de seleccionar, implementar y utilizar mecanismos de persistencia en aplicaciones web desarrolladas con PHP.
-
-En particular, deberá demostrar que sabe:
-
-- Mantener información mediante sesiones.
-- Almacenar y recuperar preferencias mediante cookies.
-- Transmitir información entre documentos mediante GET y POST.
-- Utilizar campos ocultos de forma adecuada.
-- Guardar información en archivos y bases de datos.
-- Compartir datos entre documentos web relacionados.
-- Aplicar medidas de seguridad para proteger la información almacenada y transmitida.
-
-**Criterio de evaluación:** g) Se han establecido y utilizado mecanismos para asegurar la persistencia de la información entre distintos documentos Web relacionados.
-
--->
+Se valorará especialmente que el alumnado comprenda que HTTP no conserva automáticamente el estado, que sea capaz de compartir información entre diferentes documentos PHP y que seleccione correctamente el mecanismo de persistencia según las necesidades de cada aplicación.

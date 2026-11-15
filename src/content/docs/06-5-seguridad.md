@@ -9,3 +9,7 @@ title: 🔀 UP6.5. Seguridad en el acceso a bases de datos desde PHP - CE6.f)
 | f) Se han aplicado criterios de seguridad en el acceso de los usuarios. | Práctico | 15% |
 
 ### 1. Introducción
+
+<!-- 
+
+-->

@@ -9,3 +9,7 @@ title: 🔀 UP6.6. Consulta, inserción, modificación y eliminación de datos c
 | e) Se ha obtenido y actualizado la información almacenada en bases de datos. | Práctico | 25% |
 
 ### 1. Introducción
+
+<!-- 
+
+-->

@@ -9,3 +9,7 @@ title: 🔀 UP6.3. Conexión a bases de datos desde PHP mediante PDO - CE6.c)
 | c) Se ha configurado en el lenguaje de guiones la conexión para el acceso al sistema gestor de base de datos. | Práctico | 15% |
 
 ### 1. Introducción
+
+<!-- 
+
+-->

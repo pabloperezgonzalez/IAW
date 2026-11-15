@@ -9,3 +9,7 @@ title: 🔀 UP6.7. Verificación, pruebas y optimización del acceso a bases de 
 | g) Se ha verificado el funcionamiento y el rendimiento del sistema. | Práctico | 10% |
 
 ### 1. Introducción
+
+<!-- 
+
+-->

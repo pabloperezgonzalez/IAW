@@ -8,42 +8,182 @@ title: 🚀 UP5.4. Estructuras de control en PHP - CE5.d)
 |:-----------|:-----:|:-----:|
 | d) Se han utilizado estructuras de control del lenguaje. | Práctico | 15 % |
 
+<!--
+
+**⚠️⚠️ Guarden los móviles, cierren las ventanas del navegador que os distraigan y abróchense los cinturones, porque lo que vamos a ver en esta unidad es el ABC del PHP. Si esta UP no la entendéis, dad por suspendidos los RA5 y RA6 ⚠️⚠️.**
+
 ### 1. Introducción
-<!-- 
+Las estructuras de control permiten modificar el orden de ejecución de las instrucciones de un programa. Gracias a ellas, PHP puede tomar decisiones, repetir operaciones y ejecutar diferentes bloques de código dependiendo de determinadas condiciones.
 
-# UP5.4. Estructuras de control en PHP
+Hasta ahora hemos trabajado con los elementos básicos del lenguaje PHP:
 
-## 1. Introducción a las estructuras de control
+- Variables y constantes.
+- Tipos de datos.
+- Operadores aritméticos y lógicos.
+- Cadenas de texto.
+- Arrays.
+- Expresiones.
 
-En programación, las instrucciones se ejecutan normalmente de forma secuencial, es decir, una detrás de otra, siguiendo el orden en el que aparecen en el código.
+Estos elementos permiten almacenar y manipular información, pero las aplicaciones necesitan realizar operaciones diferentes dependiendo de los datos recibidos o de las circunstancias en las que se ejecutan.
 
-Sin embargo, para desarrollar aplicaciones web necesitamos que nuestros programas puedan tomar decisiones, repetir operaciones y ejecutar determinadas instrucciones dependiendo de las circunstancias.
+Por ejemplo, una aplicación puede necesitar:
 
-Las **estructuras de control** permiten modificar el orden habitual de ejecución de un programa.
+- Comprobar si una persona es mayor de edad.
+- Determinar si una calificación corresponde a un aprobado o suspenso.
+- Mostrar un mensaje dependiendo del estado de un servicio.
+- Repetir una operación un número determinado de veces.
+- Recorrer todos los elementos de un array.
+- Finalizar una repetición cuando se cumple una condición.
 
-En PHP podemos distinguir tres grandes grupos:
+PHP dispone de diferentes estructuras de control para realizar estas operaciones.
 
-- **Estructuras condicionales:** permiten ejecutar unas instrucciones u otras dependiendo de si se cumple una condición.
-- **Estructuras repetitivas o bucles:** permiten ejecutar un bloque de instrucciones varias veces.
-- **Estructuras de control de flujo:** permiten modificar el comportamiento de los bucles o finalizar su ejecución.
+Podemos clasificarlas en tres grandes grupos:
 
-Estas estructuras son fundamentales para desarrollar aplicaciones web dinámicas.
+| Tipo | Estructuras | Finalidad |
+|---|---|---|
+| Condicionales | `if`, `elseif`, `else`, `switch`, `match` | Tomar decisiones |
+| Repetitivas | `while`, `do...while`, `for`, `foreach` | Repetir instrucciones |
+| Control de ejecución | `break`, `continue`, `return` | Modificar o finalizar la ejecución |
 
-Por ejemplo, en una aplicación de gestión de usuarios podemos necesitar:
+En esta unidad aprenderemos a utilizar estas estructuras mediante ejemplos independientes y prácticos, ejecutados en PHP sobre Ubuntu Server con Apache.
 
-- Comprobar si un usuario tiene más de 18 años.
-- Mostrar un mensaje diferente dependiendo de su perfil.
-- Recorrer una lista de productos para mostrarlos en una página.
-- Repetir una operación mientras se cumpla una condición.
-- Interrumpir un bucle cuando se encuentre un determinado elemento.
+## 2. Expresiones y condiciones en PHP
 
-En esta unidad aprenderemos a utilizar estas estructuras mediante PHP y a integrarlas en documentos HTML para generar contenido dinámico.
+Antes de estudiar las estructuras condicionales, es necesario comprender cómo se construyen las condiciones que utilizan.
 
-## 2. Estructura condicional `if`
+Una condición es una expresión cuyo resultado es un valor lógico: `true` o `false`.
 
-La estructura `if` permite ejecutar un bloque de instrucciones únicamente cuando se cumple una condición.
+### 2.1. Operadores de comparación
 
-Su sintaxis básica es:
+Los operadores de comparación permiten comparar dos valores.
+
+| Operador | Significado | Ejemplo |
+|---|---|---|
+| `==` | Igualdad de valores | `$a == $b` |
+| `===` | Igualdad de valor y tipo | `$a === $b` |
+| `!=` | Diferente | `$a != $b` |
+| `!==` | Diferente valor o tipo | `$a !== $b` |
+| `>` | Mayor que | `$a > $b` |
+| `<` | Menor que | `$a < $b` |
+| `>=` | Mayor o igual que | `$a >= $b` |
+| `<=` | Menor o igual que | `$a <= $b` |
+
+Ejemplo:
+
+```php
+<?php
+
+$edad = 20;
+
+var_dump($edad >= 18);
+var_dump($edad === 20);
+
+```
+
+Ambas expresiones devuelven `true`.
+
+Es importante diferenciar entre `==` y `===`:
+
+```php
+<?php
+
+$numero = 10;
+$texto = "10";
+
+var_dump($numero == $texto);
+var_dump($numero === $texto);
+
+```
+
+El primer resultado será `true`, porque PHP considera equivalentes los valores.
+
+El segundo será `false`, porque las variables tienen tipos diferentes.
+
+Es recomendable utilizar comparaciones estrictas cuando necesitamos evitar conversiones automáticas de tipos.
+
+### 2.2. Operadores lógicos
+
+Los operadores lógicos permiten combinar varias condiciones.
+
+| Operador | Nombre | Descripción |
+|---|---|---|
+| `&&` | AND | Ambas condiciones deben cumplirse |
+| `||` | OR | Debe cumplirse al menos una condición |
+| `!` | NOT | Invierte el resultado de una condición |
+
+Ejemplo utilizando AND:
+
+```php
+<?php
+
+$edad = 25;
+$tiene_carnet = true;
+
+$puede_conducir = ($edad >= 18) && ($tiene_carnet === true);
+
+var_dump($puede_conducir);
+
+```
+
+El resultado será `true`, porque se cumplen las dos condiciones.
+
+Ejemplo utilizando OR:
+
+```php
+<?php
+
+$es_estudiante = true;
+$es_profesor = false;
+
+$tiene_acceso = ($es_estudiante === true) || ($es_profesor === true);
+
+var_dump($tiene_acceso);
+
+```
+
+El resultado será `true`, porque al menos una condición se cumple.
+
+Ejemplo utilizando NOT:
+
+```php
+<?php
+
+$servidor_activo = false;
+
+var_dump(!$servidor_activo);
+
+```
+
+El resultado será `true`, porque el operador `!` invierte el valor lógico.
+
+### 2.3. Agrupación de condiciones
+
+Los paréntesis permiten agrupar expresiones y controlar el orden en el que se evalúan.
+
+```php
+<?php
+
+$edad = 22;
+$autorizacion = true;
+$es_menor_acompanado = false;
+
+$acceso = ($edad >= 18 && $autorizacion) || $es_menor_acompanado;
+
+var_dump($acceso);
+
+```
+
+En este caso, el acceso se permite si la persona es mayor de edad y está autorizada, o si es menor y está acompañada.
+
+## 3. Estructuras condicionales: if, elseif y else
+
+La estructura `if` permite ejecutar un bloque de instrucciones cuando se cumple una condición.
+
+Es una de las estructuras de control más utilizadas en programación.
+
+### 3.1. Estructura if
+
+**Sintaxis:**
 
 ```php
 if (condicion) {
@@ -51,144 +191,166 @@ if (condicion) {
 }
 ```
 
-La condición debe producir un resultado verdadero (`true`) o falso (`false`).
-
-**Ejemplo:**
+Ejemplo:
 
 ```php
 <?php
-    $edad = 20;
 
-    if ($edad >= 18) {
-        echo "El usuario es mayor de edad.";
-    }
-?>
+$temperatura = 35;
+
+if ($temperatura > 30) {
+
+    echo "Temperatura elevada";
+
+}
+
 ```
 
-En este caso:
+Como la temperatura es superior a 30, PHP ejecutará la instrucción `echo`.
 
-1. Se crea la variable `$edad` con valor `20`.
-2. PHP comprueba si la edad es mayor o igual que 18.
-3. Como la condición es verdadera, ejecuta el bloque de instrucciones.
-4. Se muestra el mensaje correspondiente.
+Si la condición no se cumple, el bloque no se ejecuta.
 
-Si la edad fuera inferior a 18, no se ejecutaría el contenido del bloque.
+### 3.2. Estructura if...else
 
-### Utilización de operadores en las condiciones
+La estructura `else` permite establecer un bloque alternativo cuando la condición del `if` es falsa.
 
-Podemos utilizar los operadores de comparación y lógicos estudiados en la unidad anterior.
-
-| Operador | Significado |
-|:--:|:--|
-| `==` | Igual a |
-| `===` | Igual en valor y tipo |
-| `!=` | Distinto de |
-| `!==` | Distinto en valor o tipo |
-| `>` | Mayor que |
-| `<` | Menor que |
-| `>=` | Mayor o igual que |
-| `<=` | Menor o igual que |
-| `&&` | Y lógico |
-| `||` | O lógico |
-| `!` | Negación |
-
-**Ejemplo con varias condiciones:**
-
-```php
-<?php
-    $edad = 22;
-    $tieneCarnet = true;
-
-    if ($edad >= 18 && $tieneCarnet === true) {
-        echo "Puede acceder al servicio.";
-    }
-?>
-```
-
-En este ejemplo, las dos condiciones deben cumplirse para que se muestre el mensaje.
-
-## 3. Estructuras condicionales `if...else` y `elseif`
-
-En muchas ocasiones necesitamos ejecutar un bloque de instrucciones cuando se cumple una condición y otro diferente cuando no se cumple.
-
-Para ello utilizamos `if...else`.
-
-### Estructura `if...else`
-
-Su sintaxis es:
+**Sintaxis:**
 
 ```php
 if (condicion) {
-    // Instrucciones si la condición es verdadera
+
+    // Instrucciones si se cumple la condición
+
 } else {
-    // Instrucciones si la condición es falsa
+
+    // Instrucciones si no se cumple
+
 }
 ```
 
-**Ejemplo:**
+Ejemplo:
 
 ```php
 <?php
-    $nota = 4;
 
-    if ($nota >= 5) {
-        echo "El alumno ha aprobado.";
-    } else {
-        echo "El alumno ha suspendido.";
-    }
-?>
+$edad = 16;
+
+if ($edad >= 18) {
+
+    echo "Mayor de edad";
+
+} else {
+
+    echo "Menor de edad";
+
+}
+
 ```
 
-El programa comprueba la nota y ejecuta únicamente uno de los dos bloques.
+En este caso, como la edad es inferior a 18, se ejecutará el bloque `else`.
 
-### Estructura `if...elseif...else`
+### 3.3. Estructura if...elseif...else
 
-Cuando tenemos varias posibilidades podemos utilizar `elseif`.
+Cuando existen varias posibilidades, podemos utilizar `elseif` para evaluar diferentes condiciones.
+
+**Sintaxis:**
 
 ```php
 if (condicion1) {
-    // Instrucciones si se cumple la primera condición
+
+    // Primer bloque
+
 } elseif (condicion2) {
-    // Instrucciones si se cumple la segunda condición
+
+    // Segundo bloque
+
+} elseif (condicion3) {
+
+    // Tercer bloque
+
 } else {
-    // Instrucciones si no se cumple ninguna condición
+
+    // Bloque alternativo
+
 }
 ```
 
-**Ejemplo: clasificación de calificaciones.**
+Ejemplo:
 
 ```php
 <?php
-    $nota = 8;
 
-    if ($nota < 5) {
-        echo "Insuficiente";
-    } elseif ($nota < 6) {
-        echo "Suficiente";
-    } elseif ($nota < 7) {
-        echo "Bien";
-    } elseif ($nota < 9) {
-        echo "Notable";
-    } else {
-        echo "Sobresaliente";
-    }
-?>
+$nota = 8;
+
+if ($nota >= 9) {
+
+    echo "Sobresaliente";
+
+} elseif ($nota >= 7) {
+
+    echo "Notable";
+
+} elseif ($nota >= 5) {
+
+    echo "Aprobado";
+
+} else {
+
+    echo "Suspenso";
+
+}
+
 ```
 
-El programa evalúa las condiciones en orden. Cuando encuentra una condición verdadera, ejecuta su bloque y no continúa comprobando las siguientes alternativas.
+PHP evalúa las condiciones de arriba hacia abajo. Cuando encuentra la primera condición verdadera, ejecuta su bloque y omite los siguientes.
 
-**Importante:** el orden de las condiciones puede cambiar el resultado del programa. Debemos plantearlas de forma que las posibilidades queden correctamente diferenciadas.
+Por este motivo, es importante ordenar correctamente las condiciones.
 
-## 4. Estructura condicional `switch`
+### 3.4. Condiciones anidadas
 
-La estructura `switch` permite comparar el valor de una expresión con diferentes posibilidades.
+Una estructura condicional puede contener otra estructura `if` en su interior.
 
-Es especialmente útil cuando queremos ejecutar diferentes instrucciones dependiendo del valor de una misma variable.
+```php
+<?php
 
-Su sintaxis es:
+$edad = 22;
+$documentacion = true;
+
+if ($edad >= 18) {
+
+    if ($documentacion === true) {
+
+        echo "Acceso permitido";
+
+    } else {
+
+        echo "Falta documentación";
+
+    }
+
+} else {
+
+    echo "Edad insuficiente";
+
+}
+
+```
+
+Las estructuras anidadas permiten realizar comprobaciones más complejas, aunque es recomendable no abusar de ellas para mantener el código legible.
+
+## 4. Estructuras de selección: switch y match
+
+Cuando necesitamos comparar una variable con diferentes valores concretos, podemos utilizar `switch` o `match`.
+
+### 4.1. Estructura switch
+
+La estructura `switch` permite seleccionar un bloque de instrucciones dependiendo del valor de una expresión.
+
+**Sintaxis:**
 
 ```php
 switch ($variable) {
+
     case valor1:
         // Instrucciones
         break;
@@ -197,153 +359,160 @@ switch ($variable) {
         // Instrucciones
         break;
 
-    case valor3:
-        // Instrucciones
+    default:
+        // Instrucciones si no coincide ningún caso
+
+}
+```
+
+Ejemplo:
+
+```php
+<?php
+
+$dia = 3;
+
+switch ($dia) {
+
+    case 1:
+        echo "Lunes";
+        break;
+
+    case 2:
+        echo "Martes";
+        break;
+
+    case 3:
+        echo "Miércoles";
+        break;
+
+    case 4:
+        echo "Jueves";
+        break;
+
+    case 5:
+        echo "Viernes";
         break;
 
     default:
-        // Instrucciones si no coincide ningún caso
+        echo "Día no válido";
+
 }
+
 ```
 
-Los elementos principales son:
+El programa mostrará `Miércoles`.
 
-- `switch`: indica la expresión que vamos a evaluar.
-- `case`: establece uno de los posibles valores.
-- `break`: finaliza la ejecución del bloque `switch`.
-- `default`: define las instrucciones que se ejecutan si no coincide ningún caso.
+La instrucción `break` finaliza la ejecución del bloque `switch` cuando se encuentra una coincidencia.
 
-**Ejemplo: menú de una aplicación informática.**
+Si se omite, PHP puede continuar ejecutando las instrucciones de los siguientes casos. Este comportamiento se conoce como *fall-through*.
+
+### 4.2. Agrupación de casos
+
+Es posible agrupar varios valores para ejecutar las mismas instrucciones.
 
 ```php
 <?php
-    $opcion = 2;
 
-    switch ($opcion) {
-        case 1:
-            echo "Consultar usuarios";
-            break;
+$dia = 7;
 
-        case 2:
-            echo "Consultar productos";
-            break;
+switch ($dia) {
 
-        case 3:
-            echo "Consultar pedidos";
-            break;
+    case 6:
+    case 7:
+        echo "Fin de semana";
+        break;
 
-        case 4:
-            echo "Salir de la aplicación";
-            break;
+    default:
+        echo "Día laborable";
 
-        default:
-            echo "Opción no válida";
-    }
-?>
+}
+
 ```
 
-En este ejemplo, como `$opcion` contiene el valor `2`, se muestra el mensaje «Consultar productos».
+En este ejemplo, los valores 6 y 7 producen el mismo resultado.
 
-### ¿Qué ocurre si olvidamos `break`?
+### 4.3. Utilización de default
 
-Si omitimos `break`, PHP puede continuar ejecutando las instrucciones de los siguientes casos, aunque no coincidan con el valor inicial.
+La opción `default` se ejecuta cuando ningún caso coincide con el valor evaluado.
 
-Por ello, debemos utilizarlo cuando queramos finalizar la ejecución de un caso.
+No es obligatoria, pero resulta recomendable cuando necesitamos contemplar valores no previstos.
 
-### ¿Cuándo utilizar `if` y cuándo `switch`?
+### 4.4. Expresión match
 
-- Utilizaremos `if...elseif` cuando necesitemos evaluar condiciones complejas, rangos numéricos o diferentes operadores.
-- Utilizaremos `switch` cuando queramos comparar una misma expresión con varios valores concretos.
+A partir de PHP 8 se dispone de `match`, una expresión que permite obtener un resultado dependiendo de una coincidencia.
 
-## 5. Estructura repetitiva `while`
+```php
+<?php
 
-Los bucles permiten repetir un bloque de instrucciones mientras se cumpla una determinada condición.
+$codigo = 404;
 
-La estructura `while` comprueba la condición antes de ejecutar el bloque.
+$mensaje = match ($codigo) {
 
-Su sintaxis es:
+    200 => "Petición correcta",
+    301 => "Redirección permanente",
+    403 => "Acceso prohibido",
+    404 => "Recurso no encontrado",
+    500 => "Error interno del servidor",
+
+    default => "Código desconocido"
+
+};
+
+echo $mensaje;
+
+```
+
+En este caso, el resultado será `Recurso no encontrado`.
+
+### 4.5. Diferencias entre switch y match
+
+| Característica | switch | match |
+|---|---|---|
+| Disponible desde | Versiones antiguas de PHP | PHP 8 |
+| Comparación | No estricta en los casos habituales | Estricta |
+| Devuelve un valor | No directamente | Sí |
+| Necesita break | Habitualmente sí | No |
+| Opción default | Opcional | Opcional |
+| Uso | Ejecutar diferentes bloques | Obtener un valor según una coincidencia |
+
+`match` es especialmente útil cuando queremos asignar un valor a una variable dependiendo de diferentes posibilidades.
+
+## 5. Estructuras repetitivas: while y do...while
+
+Las estructuras repetitivas permiten ejecutar un bloque de instrucciones varias veces.
+
+Se utilizan cuando necesitamos realizar una operación de manera reiterada.
+
+### 5.1. Estructura while
+
+La estructura `while` repite un bloque de código mientras una condición sea verdadera.
+
+**Sintaxis:**
 
 ```php
 while (condicion) {
+
     // Instrucciones que se repiten
+
 }
 ```
 
-Mientras la condición sea verdadera, las instrucciones se ejecutarán nuevamente.
-
-**Ejemplo: mostrar los números del 1 al 5.**
+Ejemplo:
 
 ```php
 <?php
-    $contador = 1;
 
-    while ($contador <= 5) {
-        echo $contador . "<br>";
+$contador = 1;
 
-        $contador++;
-    }
-?>
-```
+while ($contador <= 5) {
 
-El funcionamiento es el siguiente:
+    echo "Número: $contador <br>";
 
-1. Se inicializa `$contador` con el valor `1`.
-2. Se comprueba si `$contador` es menor o igual que `5`.
-3. Si la condición es verdadera, se muestra su valor.
-4. Se incrementa el contador en una unidad.
-5. Se vuelve a comprobar la condición.
-6. Cuando el contador llega a `6`, la condición deja de cumplirse y finaliza el bucle.
+    $contador++;
 
-### Importancia de actualizar la condición
+}
 
-Es fundamental que dentro del bucle exista alguna operación que permita que la condición deje de cumplirse.
-
-Por ejemplo, el siguiente código produciría un bucle infinito:
-
-```php
-<?php
-    $contador = 1;
-
-    while ($contador <= 5) {
-        echo $contador;
-    }
-?>
-```
-
-El problema es que `$contador` nunca cambia de valor. Por tanto, la condición siempre será verdadera.
-
-**Recomendación:** antes de utilizar un bucle `while`, debemos identificar claramente:
-
-- El valor inicial.
-- La condición de repetición.
-- La operación que modifica la condición.
-
-## 6. Estructura repetitiva `do...while`
-
-La estructura `do...while` es similar a `while`, pero presenta una diferencia importante: primero ejecuta las instrucciones y después comprueba la condición.
-
-Su sintaxis es:
-
-```php
-do {
-    // Instrucciones que se ejecutan
-} while (condicion);
-```
-
-Esto significa que el bloque se ejecutará al menos una vez, aunque la condición sea falsa desde el principio.
-
-**Ejemplo:**
-
-```php
-<?php
-    $contador = 1;
-
-    do {
-        echo "Número: " . $contador . "<br>";
-
-        $contador++;
-    } while ($contador <= 5);
-?>
 ```
 
 El resultado será:
@@ -356,249 +525,360 @@ Número: 4
 Número: 5
 ```
 
-### Diferencia entre `while` y `do...while`
+En cada repetición se comprueba si el contador es inferior o igual a 5.
 
-Veamos qué sucede cuando la condición es falsa desde el principio.
+La instrucción `$contador++` incrementa su valor en una unidad.
 
-**Con `while`:**
+**Importante:** si la variable utilizada en la condición no cambia y la condición siempre es verdadera, podemos generar un bucle infinito.
+
+### 5.2. Estructura do...while
+
+La estructura `do...while` es similar a `while`, pero comprueba la condición después de ejecutar las instrucciones.
+
+**Sintaxis:**
+
+```php
+do {
+
+    // Instrucciones que se ejecutan
+
+} while (condicion);
+```
+
+Ejemplo:
 
 ```php
 <?php
-    $contador = 10;
 
-    while ($contador <= 5) {
-        echo $contador;
-    }
-?>
+$numero = 10;
+
+do {
+
+    echo "Número: $numero";
+
+    $numero++;
+
+} while ($numero <= 5);
+
 ```
 
-No se ejecuta ninguna instrucción porque la condición es falsa antes de comenzar.
+Aunque la condición no se cumple inicialmente, el mensaje se muestra una vez.
 
-**Con `do...while`:**
+### 5.3. Diferencias entre while y do...while
+
+| Característica | while | do...while |
+|---|---|---|
+| Comprobación de la condición | Antes de ejecutar | Después de ejecutar |
+| Puede no ejecutarse | Sí | No |
+| Ejecución mínima | 0 veces | 1 vez |
+| Uso habitual | Repeticiones condicionadas | Cuando debe ejecutarse al menos una vez |
+
+### 5.4. Ejemplo práctico: cuenta atrás
 
 ```php
 <?php
-    $contador = 10;
 
-    do {
-        echo $contador;
-    } while ($contador <= 5);
-?>
+$contador = 10;
+
+while ($contador >= 0) {
+
+    echo "$contador <br>";
+
+    $contador--;
+
+}
+
+echo "Fin de la cuenta atrás";
+
 ```
 
-Se muestra el valor `10`, porque el bloque se ejecuta antes de comprobar la condición.
+Este ejemplo realiza una cuenta atrás desde 10 hasta 0.
 
-### ¿Cuándo utilizar `do...while`?
+## 6. Estructura repetitiva for
 
-Es útil cuando necesitamos ejecutar una operación al menos una vez y después comprobar si debemos repetirla.
+La estructura `for` permite repetir instrucciones cuando conocemos el número de iteraciones o podemos establecer una variable de control.
 
-Por ejemplo:
-
-- Mostrar un mensaje inicial.
-- Ejecutar una primera operación.
-- Procesar una acción antes de comprobar si se debe continuar.
-
-## 7. Estructura repetitiva `for`
-
-La estructura `for` permite repetir un bloque de instrucciones un número determinado de veces.
-
-Es especialmente útil cuando conocemos de antemano cuántas repeticiones necesitamos realizar.
-
-Su sintaxis es:
+**Sintaxis:**
 
 ```php
-for (inicializacion; condicion; actualizacion) {
+for (inicializacion; condicion; incremento) {
+
     // Instrucciones que se repiten
+
 }
 ```
 
-Está formada por tres partes:
+La estructura `for` contiene tres elementos:
 
 1. **Inicialización:** establece el valor inicial de la variable de control.
-2. **Condición:** determina si el bucle debe continuar.
-3. **Actualización:** modifica la variable de control después de cada repetición.
+2. **Condición:** determina si se debe continuar ejecutando el bucle.
+3. **Incremento:** modifica la variable de control después de cada repetición.
 
-**Ejemplo: mostrar los números del 1 al 10.**
-
-```php
-<?php
-    for ($i = 1; $i <= 10; $i++) {
-        echo $i . "<br>";
-    }
-?>
-```
-
-En este ejemplo:
-
-- `$i = 1` establece el valor inicial.
-- `$i <= 10` determina cuándo debe finalizar el bucle.
-- `$i++` incrementa el contador en cada repetición.
-
-### Utilizar `for` para generar contenido HTML
-
-Podemos utilizar un bucle `for` para generar elementos HTML de forma automática.
+### 6.1. Ejemplo básico
 
 ```php
 <?php
-    echo "<h2>Tabla de multiplicar del 5</h2>";
 
-    for ($i = 1; $i <= 10; $i++) {
-        echo "5 x " . $i . " = " . (5 * $i) . "<br>";
-    }
-?>
-```
+for ($i = 1; $i <= 5; $i++) {
 
-El servidor ejecutará el bucle y generará diez líneas de contenido que posteriormente recibirá el navegador.
+    echo "Iteración número $i <br>";
 
-### Contadores decrecientes
-
-También podemos utilizar `for` para realizar una cuenta atrás.
-
-```php
-<?php
-    for ($i = 10; $i >= 1; $i--) {
-        echo $i . "<br>";
-    }
-
-    echo "Fin de la cuenta atrás";
-?>
-```
-
-## 8. Recorrido de arrays mediante `foreach` y bucles anidados
-
-La estructura `foreach` está diseñada para recorrer los elementos de un array.
-
-Es especialmente útil cuando trabajamos con listas de productos, usuarios, asignaturas o cualquier conjunto de información.
-
-Su sintaxis básica es:
-
-```php
-foreach ($array as $elemento) {
-    // Instrucciones para cada elemento
 }
+
 ```
 
-En cada repetición, la variable `$elemento` recibe el valor correspondiente a una posición del array.
+El resultado mostrará cinco líneas.
 
-**Ejemplo: recorrer una lista de productos.**
+El funcionamiento es el siguiente:
+
+- Se inicializa `$i` con el valor 1.
+- Se comprueba si `$i` es menor o igual a 5.
+- Se ejecuta el bloque de instrucciones.
+- Se incrementa `$i`.
+- Se vuelve a comprobar la condición.
+
+El proceso termina cuando la condición deja de cumplirse.
+
+### 6.2. Incrementos diferentes
+
+El incremento no tiene por qué ser siempre de una unidad.
 
 ```php
 <?php
-    $productos = [
-        "Teclado",
-        "Ratón",
-        "Monitor",
-        "Impresora"
-    ];
 
-    foreach ($productos as $producto) {
-        echo $producto . "<br>";
-    }
-?>
+for ($i = 0; $i <= 20; $i += 5) {
+
+    echo "$i <br>";
+
+}
+
 ```
 
-### Recorrer arrays asociativos
+El resultado será:
 
-También podemos recorrer arrays que utilizan claves y valores.
+```text
+0
+5
+10
+15
+20
+```
+
+### 6.3. Decrementos
+
+También podemos utilizar un contador descendente.
 
 ```php
 <?php
-    $alumno = [
-        "nombre" => "Laura",
-        "edad" => 20,
-        "curso" => "2º ASIR"
-    ];
 
-    foreach ($alumno as $clave => $valor) {
-        echo $clave . ": " . $valor . "<br>";
-    }
-?>
+for ($i = 10; $i >= 0; $i--) {
+
+    echo "$i <br>";
+
+}
+
 ```
 
-En este caso:
+### 6.4. Bucles anidados
 
-- `$clave` contiene el nombre del campo.
-- `$valor` contiene la información almacenada en ese campo.
-
-### Generar tablas HTML con `foreach`
-
-Podemos utilizar `foreach` para generar automáticamente una tabla HTML.
+Un bucle puede contener otro bucle en su interior.
 
 ```php
 <?php
-    $productos = [
-        ["nombre" => "Teclado", "precio" => 25],
-        ["nombre" => "Ratón", "precio" => 15],
-        ["nombre" => "Monitor", "precio" => 150]
-    ];
-?>
 
-<h2>Catálogo de productos</h2>
+for ($fila = 1; $fila <= 3; $fila++) {
 
-<table border="1">
-    <tr>
-        <th>Producto</th>
-        <th>Precio</th>
-    </tr>
+    for ($columna = 1; $columna <= 4; $columna++) {
 
-    <?php foreach ($productos as $producto): ?>
-        <tr>
-            <td><?= htmlspecialchars($producto["nombre"]) ?></td>
-            <td><?= number_format($producto["precio"], 2) ?> €</td>
-        </tr>
-    <?php endforeach; ?>
-</table>
-```
-
-Esta técnica permite generar tablas dinámicas a partir de arrays y, posteriormente, podrá utilizarse también con información recuperada de bases de datos.
-
-### Bucles anidados
-
-Un bucle anidado es aquel que se encuentra dentro de otro bucle.
-
-Se utiliza cuando necesitamos recorrer estructuras de datos con varios niveles.
-
-**Ejemplo:**
-
-```php
-<?php
-    for ($fila = 1; $fila <= 3; $fila++) {
-
-        for ($columna = 1; $columna <= 3; $columna++) {
-
-            echo "Fila " . $fila . " - Columna " . $columna . "<br>";
-
-        }
+        echo "Fila $fila - Columna $columna <br>";
 
     }
-?>
+
+}
+
 ```
 
-El bucle exterior controla las filas y el interior las columnas.
+En este ejemplo se generan doce posiciones, organizadas en tres filas y cuatro columnas.
 
-Por cada repetición del bucle exterior, el bucle interior se ejecuta completamente.
+Los bucles anidados son útiles para trabajar con matrices, tablas y datos organizados en filas y columnas.
 
-## 9. Control del flujo de ejecución: `break`, `continue` y estructuras alternativas
+## 7. Recorrido de arrays mediante foreach
 
-Además de las estructuras condicionales y repetitivas, PHP dispone de instrucciones que permiten modificar el comportamiento habitual de los bucles.
+La estructura `foreach` permite recorrer los elementos de un array sin necesidad de gestionar manualmente sus posiciones.
 
-### Instrucción `break`
+Es especialmente útil cuando trabajamos con colecciones de datos.
+
+### 7.1. Recorrer arrays indexados
+
+```php
+<?php
+
+$ciudades = [
+    "Valencia",
+    "Madrid",
+    "Sevilla",
+    "Barcelona",
+    "Bilbao"
+];
+
+foreach ($ciudades as $ciudad) {
+
+    echo "$ciudad <br>";
+
+}
+
+```
+
+En cada iteración, la variable `$ciudad` recibe el siguiente elemento del array.
+
+No necesitamos conocer previamente cuántos elementos contiene.
+
+### 7.2. Recorrer arrays asociativos
+
+También podemos obtener simultáneamente la clave y el valor de cada elemento.
+
+```php
+<?php
+
+$usuario = [
+    "nombre" => "Ana",
+    "edad" => 24,
+    "ciudad" => "Valencia",
+    "perfil" => "Administrador"
+];
+
+foreach ($usuario as $clave => $valor) {
+
+    echo "$clave: $valor <br>";
+
+}
+
+```
+
+En cada repetición:
+
+- `$clave` contiene el nombre de la propiedad.
+- `$valor` contiene el dato asociado.
+
+### 7.3. Recorrer arrays multidimensionales
+
+Podemos utilizar `foreach` para recorrer arrays que contienen otros arrays.
+
+```php
+<?php
+
+$alumnos = [
+
+    [
+        "nombre" => "Ana",
+        "nota" => 8
+    ],
+
+    [
+        "nombre" => "Carlos",
+        "nota" => 6
+    ],
+
+    [
+        "nombre" => "Lucía",
+        "nota" => 9
+    ]
+
+];
+
+foreach ($alumnos as $alumno) {
+
+    echo "Alumno: " . $alumno["nombre"] . "<br>";
+
+    echo "Nota: " . $alumno["nota"] . "<br>";
+
+}
+
+```
+
+Esta estructura resulta muy útil para mostrar información organizada en registros.
+
+### 7.4. Modificación de valores durante el recorrido
+
+Por defecto, la variable que recibe cada elemento contiene una copia de su valor.
+
+Si necesitamos modificar directamente los elementos del array, podemos utilizar referencias mediante `&`.
+
+```php
+<?php
+
+$numeros = [1, 2, 3, 4];
+
+foreach ($numeros as &$numero) {
+
+    $numero = $numero * 2;
+
+}
+
+unset($numero);
+
+var_dump($numeros);
+
+```
+
+El resultado será un array con los valores `[2, 4, 6, 8]`.
+
+Después de utilizar una referencia en `foreach`, es recomendable eliminarla con `unset()` para evitar modificaciones accidentales posteriores.
+
+## 8. Control de la ejecución: break y continue
+
+PHP dispone de instrucciones que permiten modificar el comportamiento de los bucles y de las estructuras de selección.
+
+Las más utilizadas son `break` y `continue`.
+
+### 8.1. Instrucción break
 
 La instrucción `break` permite finalizar inmediatamente un bucle o una estructura `switch`.
 
-**Ejemplo: detener un bucle cuando se encuentra un número.**
+Ejemplo:
 
 ```php
 <?php
-    for ($i = 1; $i <= 10; $i++) {
 
-        if ($i == 6) {
-            break;
-        }
+for ($i = 1; $i <= 10; $i++) {
 
-        echo $i . "<br>";
+    if ($i === 6) {
+
+        break;
+
     }
-?>
+
+    echo "$i <br>";
+
+}
+
+```
+
+La ejecución termina cuando `$i` alcanza el valor 6.
+
+El resultado mostrará los números del 1 al 5.
+
+### 8.2. Instrucción continue
+
+La instrucción `continue` omite el resto de instrucciones de la iteración actual y pasa a la siguiente.
+
+Ejemplo:
+
+```php
+<?php
+
+for ($i = 1; $i <= 5; $i++) {
+
+    if ($i === 3) {
+
+        continue;
+
+    }
+
+    echo "$i <br>";
+
+}
+
 ```
 
 El resultado será:
@@ -606,333 +886,357 @@ El resultado será:
 ```text
 1
 2
-3
 4
 5
 ```
 
-Cuando `$i` llega a `6`, se ejecuta `break` y el bucle finaliza.
+El número 3 no se muestra porque esa iteración se ha omitido.
 
-### Instrucción `continue`
+### 8.3. Diferencias entre break y continue
 
-La instrucción `continue` permite saltar la repetición actual y pasar directamente a la siguiente.
+| Instrucción | Comportamiento |
+|---|---|
+| `break` | Finaliza el bucle o estructura |
+| `continue` | Omite la iteración actual |
+ 
+### 8.4. Utilización en bucles anidados
 
-**Ejemplo: mostrar los números del 1 al 10 excepto el 5.**
+Cuando existen bucles dentro de otros bucles, `break` y `continue` actúan por defecto sobre el nivel más interno.
+
+PHP permite indicar el número de niveles que queremos abandonar.
 
 ```php
 <?php
-    for ($i = 1; $i <= 10; $i++) {
 
-        if ($i == 5) {
-            continue;
+for ($fila = 1; $fila <= 3; $fila++) {
+
+    for ($columna = 1; $columna <= 4; $columna++) {
+
+        if ($fila === 2 && $columna === 3) {
+
+            break 2;
+
         }
 
-        echo $i . "<br>";
+        echo "Fila $fila - Columna $columna <br>";
+
     }
-?>
+
+}
+
 ```
 
-El resultado mostrará todos los números excepto el `5`.
+La instrucción `break 2` finaliza los dos bucles.
 
-### Estructura alternativa: operador ternario
+Esta posibilidad resulta útil, aunque conviene utilizarla con moderación para mantener la claridad del programa.
 
-PHP también permite utilizar el operador ternario para expresar una condición sencilla en una única instrucción.
+## 9. Aplicación práctica en Ubuntu Server con Apache y PHP
 
-Su sintaxis es:
+Vamos a trabajar con las estructuras de control utilizando el entorno instalado durante la UP1.
+
+Los archivos PHP se guardarán en el directorio habitual de publicación de Apache:
+
+```text
+/var/www/html/
+```
+
+### 9.1. Comprobar la instalación
+
+Comprobamos la versión de PHP:
+
+```bash
+php -v
+```
+
+Comprobamos que Apache está funcionando:
+
+```bash
+sudo systemctl status apache2
+```
+
+Si el servicio está detenido:
+
+```bash
+sudo systemctl start apache2
+```
+
+### 9.2. Crear un archivo PHP
+
+Creamos un archivo llamado `estructuras.php`:
+
+```bash
+sudo nano /var/www/html/estructuras.php
+```
+
+Introducimos el siguiente contenido:
 
 ```php
-condicion ? valor_si_verdadero : valor_si_falso;
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estructuras de control PHP</title>
+</head>
+<body>
+
+    <h1>Ejemplos de estructuras de control</h1>
+
+    <h2>Condicional if</h2>
+
+    <?php
+
+    $temperatura = 35;
+
+    if ($temperatura > 30) {
+
+        echo "Temperatura elevada";
+
+    } else {
+
+        echo "Temperatura moderada";
+
+    }
+
+    ?>
+
+    <h2>Selección switch</h2>
+
+    <?php
+
+    $estado = 2;
+
+    switch ($estado) {
+
+        case 1:
+            echo "Activo";
+            break;
+
+        case 2:
+            echo "Pendiente";
+            break;
+
+        default:
+            echo "Desconocido";
+
+    }
+
+    ?>
+
+    <h2>Bucle for</h2>
+
+    <?php
+
+    for ($i = 1; $i <= 5; $i++) {
+
+        echo "Número $i <br>";
+
+    }
+
+    ?>
+
+    <h2>Recorrido foreach</h2>
+
+    <?php
+
+    $ciudades = ["Valencia", "Madrid", "Sevilla"];
+
+    foreach ($ciudades as $ciudad) {
+
+        echo "$ciudad <br>";
+
+    }
+
+    ?>
+
+</body>
+</html>
 ```
 
-**Ejemplo:**
+### 9.3. Acceder desde el navegador
 
-```php
-<?php
-    $edad = 20;
+Desde un equipo con acceso al servidor, introducimos:
 
-    $mensaje = ($edad >= 18) ? "Mayor de edad" : "Menor de edad";
-
-    echo $mensaje;
-?>
+```text
+http://DIRECCION_IP_DEL_SERVIDOR/estructuras.php
 ```
 
-El operador ternario permite simplificar determinadas condiciones, aunque no es recomendable utilizarlo cuando la lógica es compleja.
+Sustituimos `DIRECCION_IP_DEL_SERVIDOR` por la dirección IP real del servidor Ubuntu.
 
-### Estructura alternativa: `match`
+Apache ejecutará el archivo PHP y devolverá el documento HTML generado.
 
-PHP incorpora también la expresión `match`, disponible desde PHP 8.0, que permite devolver un valor dependiendo de una expresión.
+### 9.4. Comprobar errores de sintaxis
 
-A diferencia de `switch`, `match` utiliza comparación estricta, devuelve un resultado y no necesita instrucciones `break`.
+Podemos comprobar el archivo desde el terminal:
 
-**Ejemplo:**
-
-```php
-<?php
-    $opcion = 2;
-
-    $mensaje = match ($opcion) {
-        1 => "Consultar usuarios",
-        2 => "Consultar productos",
-        3 => "Consultar pedidos",
-        default => "Opción no válida"
-    };
-
-    echo $mensaje;
-?>
+```bash
+php -l /var/www/html/estructuras.php
 ```
 
-`match` resulta útil cuando queremos asignar un resultado a partir de varios valores posibles. Para los ejemplos de esta unidad, seguiremos utilizando principalmente `if`, `switch` y los bucles tradicionales.
+Si no hay errores, PHP indicará que no se han detectado errores de sintaxis.
 
-### Comparativa de las estructuras de control
+Para consultar los errores registrados por Apache:
 
-| Estructura | Función principal | Cuándo utilizarla |
-|:--|:--|:--|
-| `if` | Ejecutar instrucciones si se cumple una condición | Comprobar una condición |
-| `if...else` | Elegir entre dos alternativas | Aprobado o suspenso |
-| `elseif` | Evaluar varias condiciones | Clasificar calificaciones |
-| `switch` | Comparar una expresión con distintos valores | Menús de opciones |
-| `while` | Repetir mientras se cumpla una condición | Repeticiones de duración variable |
-| `do...while` | Ejecutar y después comprobar la condición | Operaciones que deben ejecutarse al menos una vez |
-| `for` | Repetir un número determinado de veces | Contadores y operaciones repetitivas |
-| `foreach` | Recorrer los elementos de un array | Listas de productos o usuarios |
-| `break` | Finalizar un bucle o un `switch` | Detener una búsqueda |
-| `continue` | Saltar una repetición | Omitir determinados elementos |
-| `match` | Seleccionar un resultado según un valor | Asociar opciones con resultados |
+```bash
+sudo tail -f /var/log/apache2/error.log
+```
 
-## 10. Actividades propuestas: programación con estructuras de control en PHP
+### 9.5. Buenas prácticas
 
-### Objetivo
+Al desarrollar aplicaciones PHP debemos tener en cuenta:
 
-Aplicar las estructuras de control de PHP para desarrollar pequeños programas que permitan tomar decisiones, repetir operaciones y generar contenido dinámico.
+- Utilizar nombres de variables descriptivos.
+- Indentar correctamente los bloques de código.
+- Evitar bucles infinitos.
+- Comprobar las condiciones antes de ejecutar operaciones.
+- Utilizar comparaciones estrictas cuando sea necesario.
+- Ordenar correctamente las condiciones de las estructuras `if`.
+- Utilizar `foreach` cuando necesitemos recorrer arrays.
+- Evitar repetir código innecesariamente.
+- No abusar de los bucles anidados.
+- Comprobar los errores antes de publicar una aplicación.
+- No mostrar información técnica sensible en las páginas públicas.
 
-Todas las actividades se realizarán utilizando PHP y podrán combinarse con HTML para mostrar los resultados en el navegador.
+## 10. Actividades propuestas
+
+Las siguientes actividades permitirán practicar las estructuras de control de PHP en Ubuntu Server con Apache.
+
+Todos los ejercicios se realizarán mediante archivos `.php` independientes, utilizando ejemplos variados.
 
 ### Actividad 1. Comprobación de mayoría de edad
 
-**Estructuras:** `if`, `else` y operadores de comparación.
+Crea un archivo `actividad1.php`.
 
-Crea un archivo `actividad1.php` que:
+Declara una variable `$edad` y utiliza una estructura `if...else` para mostrar:
 
-1. Defina una variable `$edad`.
-2. Compruebe si la persona tiene 18 años o más.
-3. Muestre un mensaje indicando si es mayor o menor de edad.
-4. Añada una segunda condición para comprobar si tiene 65 años o más.
-5. Muestre un mensaje específico para cada situación.
+- "Mayor de edad" cuando la edad sea igual o superior a 18.
+- "Menor de edad" cuando sea inferior a 18.
 
-**Ampliación:** comprueba también si la edad está comprendida entre 18 y 30 años.
+Realiza varias pruebas modificando el valor de la variable.
 
-### Actividad 2. Clasificación de calificaciones
+### Actividad 2. Clasificación de temperaturas
 
-**Estructuras:** `if`, `elseif` y `else`.
+Crea un archivo `actividad2.php`.
 
-Crea un programa que almacene una nota numérica entre 0 y 10 y muestre su calificación correspondiente:
+Declara una variable `$temperatura` y utiliza `if`, `elseif` y `else` para clasificarla:
 
-- Menor que 5: Insuficiente.
-- Desde 5 hasta menos de 6: Suficiente.
-- Desde 6 hasta menos de 7: Bien.
-- Desde 7 hasta menos de 9: Notable.
-- Desde 9 hasta 10: Sobresaliente.
+- Menos de 10 grados: temperatura baja.
+- Desde 10 hasta menos de 20 grados: temperatura moderada.
+- Desde 20 hasta 30 grados: temperatura alta.
+- Más de 30 grados: temperatura muy alta.
 
-Además, el programa deberá comprobar que la nota se encuentra dentro del intervalo permitido.
+Comprueba el funcionamiento con diferentes valores.
 
-Si la nota es inferior a 0 o superior a 10, deberá mostrar un mensaje de error.
+### Actividad 3. Selección de días de la semana
 
-### Actividad 3. Menú de administración
+Crea un archivo `actividad3.php`.
 
-**Estructuras:** `switch` y `break`.
+Declara una variable `$dia` con un valor entre 1 y 7.
 
-Desarrolla un programa que simule el menú principal de una aplicación de administración de sistemas.
+Utiliza `switch` para mostrar el nombre del día correspondiente.
 
-Define una variable `$opcion` y utiliza `switch` para mostrar las siguientes opciones:
+Si el valor no está comprendido entre 1 y 7, muestra un mensaje de error.
 
-1. Gestión de usuarios.
-2. Gestión de servidores.
-3. Gestión de bases de datos.
-4. Gestión de copias de seguridad.
-5. Salir.
+### Actividad 4. Clasificación de códigos HTTP
 
-El programa deberá mostrar un mensaje diferente según la opción seleccionada.
+Crea un archivo `actividad4.php`.
 
-Si se introduce una opción inexistente, deberá mostrar «Opción no válida».
+Declara una variable `$codigo` y utiliza `match` para mostrar el significado de los siguientes códigos:
 
-**Ampliación:** añade una opción para mostrar la fecha y hora actuales del servidor utilizando PHP.
+- 200: petición correcta.
+- 301: redirección permanente.
+- 403: acceso prohibido.
+- 404: recurso no encontrado.
+- 500: error interno del servidor.
 
-### Actividad 4. Tabla de multiplicar
+Incluye una opción `default` para los códigos no contemplados.
 
-**Estructura:** `for`.
-
-Crea un programa que almacene un número en una variable `$numero` y genere su tabla de multiplicar desde el 1 hasta el 10.
-
-El resultado deberá mostrarse en una tabla HTML con tres columnas:
-
-- Número.
-- Multiplicador.
-- Resultado.
-
-**Ampliación:** permite generar las tablas de multiplicar de los números del 1 al 10 utilizando bucles anidados.
+Este ejercicio requiere PHP 8 o superior.
 
 ### Actividad 5. Cuenta atrás
 
-**Estructuras:** `while` y `do...while`.
+Crea un archivo `actividad5.php`.
 
-Desarrolla dos programas diferentes:
+Utiliza un bucle `while` para realizar una cuenta atrás desde 10 hasta 0.
 
-- El primero deberá realizar una cuenta atrás desde 10 hasta 0 utilizando `while`.
-- El segundo deberá realizar la misma operación utilizando `do...while`.
+Muestra cada número en una línea diferente y termina mostrando el mensaje "Fin de la cuenta atrás".
 
-Comprueba qué sucede cuando el valor inicial es inferior al límite establecido y explica las diferencias entre ambas estructuras.
+### Actividad 6. Tabla de multiplicar
 
-### Actividad 6. Gestión de productos
+Crea un archivo `actividad6.php`.
 
-**Estructura:** `foreach`.
+Declara una variable `$numero` y utiliza un bucle `for` para mostrar su tabla de multiplicar desde el 1 hasta el 10.
 
-Crea un array asociativo multidimensional con, al menos, cinco productos informáticos.
+Ejemplo para el número 5:
 
-Cada producto deberá contener:
+```text
+5 x 1 = 5
+5 x 2 = 10
+5 x 3 = 15
+...
+5 x 10 = 50
+```
 
-- Nombre.
-- Categoría.
-- Precio.
-- Unidades disponibles.
+### Actividad 7. Recorrido de un array
 
-Utiliza `foreach` para recorrer el array y generar una tabla HTML con todos los productos.
+Crea un archivo `actividad7.php`.
 
-Además, utiliza una condición `if` para mostrar:
+Declara un array indexado con al menos ocho nombres de ciudades españolas.
 
-- «Disponible» si existen unidades.
-- «Agotado» si no quedan unidades.
+Utiliza `foreach` para mostrar todas las ciudades en el navegador.
 
-**Ampliación:** calcula el valor total del inventario multiplicando el precio de cada producto por sus unidades disponibles.
+A continuación, crea un array asociativo con los nombres de tres personas y sus edades. Recorre el array mostrando cada nombre y su edad.
 
-### Actividad 7. Búsqueda de un usuario
+### Actividad 8. Tabla de coordenadas
 
-**Estructuras:** `foreach`, `if` y `break`.
+Crea un archivo `actividad8.php`.
 
-Define un array con varios nombres de usuarios.
+Utiliza dos bucles `for` anidados para generar una tabla de coordenadas con tres filas y cuatro columnas.
 
-Crea una variable `$usuarioBuscado` y utiliza un bucle `foreach` para localizarlo.
+Cada posición deberá mostrar su número de fila y de columna.
 
-El programa deberá:
+El resultado deberá permitir identificar las doce posiciones generadas.
 
-1. Recorrer todos los usuarios.
-2. Comparar cada elemento con el usuario buscado.
-3. Mostrar un mensaje cuando encuentre una coincidencia.
-4. Finalizar la búsqueda mediante `break`.
-5. Informar si el usuario no existe en el array.
+### Actividad 9. Control de repeticiones
 
-### Actividad 8. Filtrado de números
+Crea un archivo `actividad9.php`.
 
-**Estructuras:** `for`, `if` y `continue`.
+Utiliza un bucle `for` desde el 1 hasta el 20.
 
-Crea un programa que recorra los números del 1 al 50.
+Aplica las siguientes condiciones:
 
-Deberá mostrar únicamente los números pares y utilizar `continue` para omitir los impares.
+- Si el número es múltiplo de 3, no debe mostrarse.
+- Si el número es igual a 15, debe finalizarse el bucle.
+- El resto de números deben mostrarse en el navegador.
 
-**Ampliación:**
+Utiliza las instrucciones `continue` y `break`.
 
-- Calcula cuántos números pares existen.
-- Calcula la suma de todos los números pares.
-- Muestra el resultado al finalizar el bucle.
+### Actividad 10. Estadísticas de calificaciones
 
-### Actividad 9. Calculadora de operaciones
+Crea un archivo `actividad10.php`.
 
-**Estructuras:** `switch`, `if` y operadores aritméticos.
+Declara un array multidimensional que contenga los datos de seis alumnos. Cada alumno tendrá un nombre y una calificación.
 
-Crea una calculadora que almacene dos números y una operación en tres variables.
+Utiliza `foreach` para recorrer el array y mostrar los datos de cada alumno.
 
-Las operaciones disponibles serán:
+Para cada calificación, utiliza estructuras condicionales para mostrar su clasificación:
 
-- Suma.
-- Resta.
-- Multiplicación.
-- División.
+- Menos de 5: suspenso.
+- De 5 a menos de 7: aprobado.
+- De 7 a menos de 9: notable.
+- De 9 a 10: sobresaliente.
 
-Utiliza `switch` para seleccionar la operación.
+Además, utiliza un bucle para calcular la suma de todas las calificaciones y obtener la media del grupo.
 
-El programa deberá comprobar que no se intenta realizar una división entre cero.
+**Entrega de las actividades:**
 
-Muestra los dos operandos, la operación seleccionada y el resultado.
+El alumnado entregará un documento PDF que incluya:
 
-### Actividad 10. Proyecto integrador: panel de administración de una tienda informática
+1. El enunciado de cada actividad.
+2. El código PHP desarrollado.
+3. Capturas de pantalla del código ejecutado.
+4. Capturas de los resultados obtenidos en el navegador.
+5. Una explicación técnica de las estructuras utilizadas.
+6. Las pruebas realizadas con diferentes valores.
+7. Los errores encontrados y la solución aplicada.
 
-**Estructuras:** `if`, `elseif`, `switch`, `for`, `while`, `foreach`, `break` y `continue`.
-
-Desarrolla una pequeña aplicación web que simule un panel de administración de una tienda informática.
-
-El programa deberá utilizar un array multidimensional para almacenar los productos de la tienda.
-
-Cada producto tendrá:
-
-- Identificador.
-- Nombre.
-- Categoría.
-- Precio.
-- Unidades disponibles.
-
-La aplicación deberá incluir las siguientes funcionalidades:
-
-**1. Mostrar el catálogo**
-
-Utiliza `foreach` para recorrer los productos y generar una tabla HTML.
-
-**2. Comprobar el estado del inventario**
-
-Utiliza `if` para mostrar si cada producto está disponible o agotado.
-
-Además, identifica los productos que tengan menos de cinco unidades y muestra un aviso de existencias bajas.
-
-**3. Calcular el valor del inventario**
-
-Utiliza un bucle para recorrer los productos y calcular el valor total del inventario.
-
-La fórmula será:
-
-`Valor del inventario = Precio × Unidades disponibles`
-
-**4. Clasificar los productos por precio**
-
-Utiliza `if...elseif...else` para clasificar los productos:
-
-- Menos de 50 €: Económico.
-- Desde 50 € hasta menos de 200 €: Gama media.
-- Desde 200 € hasta menos de 500 €: Gama alta.
-- 500 € o más: Profesional.
-
-**5. Crear un menú de administración**
-
-Utiliza `switch` para mostrar las siguientes opciones:
-
-1. Mostrar todos los productos.
-2. Mostrar productos agotados.
-3. Mostrar productos con pocas existencias.
-4. Calcular el valor total del inventario.
-5. Mostrar productos de una categoría determinada.
-6. Salir.
-
-**6. Aplicar filtros**
-
-Utiliza `foreach`, `if` y `continue` para mostrar únicamente los productos que cumplan las condiciones de cada consulta.
-
-**7. Comprobar el funcionamiento**
-
-Verifica que todas las opciones del menú muestran los resultados correctos y que los cálculos realizados son coherentes con los datos almacenados.
-
-### Entrega de las actividades
-
-Las actividades deberán entregarse en un documento PDF que incluya:
-
-- Portada con los datos del alumno.
-- Código PHP completo de cada actividad.
-- Capturas de pantalla de los resultados obtenidos.
-- Explicación de las estructuras de control utilizadas.
-- Descripción de las condiciones y repeticiones implementadas.
-- Identificación de los errores encontrados y explicación de su resolución.
-- Conclusiones personales.
-
-Las capturas deberán estar centradas, ser legibles y acompañarse de una descripción técnica. En el proyecto integrador se incluirán capturas de todas las funcionalidades del panel de administración.
-
-**Criterio de evaluación:** d) Se han utilizado estructuras de control del lenguaje.
-
-**Resultado esperado:** el alumno debe ser capaz de utilizar correctamente las estructuras condicionales, los bucles y las instrucciones de control de flujo de PHP para desarrollar programas que tomen decisiones, repitan operaciones y generen contenido dinámico.
-
--->
+Las capturas deberán ser legibles, estar centradas y acompañadas de una descripción técnica. El documento deberá demostrar que el alumnado comprende cómo funcionan las estructuras de control y es capaz de utilizarlas correctamente en PHP.

@@ -11,1029 +11,1756 @@ title: 🚀 UP5.9. Aislamiento y seguridad del entorno de cada usuario - CE5.i)
 ### 1. Introducción
 <!-- 
 
-# UP5.9. Aislamiento y seguridad del entorno de cada usuario en aplicaciones web con PHP
 
-## 1. Introducción al aislamiento del entorno de cada usuario
+# UP5.9. Aislamiento del entorno específico de cada usuario mediante PHP
 
-En una aplicación web pueden acceder simultáneamente diferentes usuarios. Cada uno debe disponer de un entorno de trabajo propio, de manera que sus datos, archivos, preferencias y operaciones no puedan ser consultados o modificados por otros usuarios sin autorización.
+## 1. Introducción al aislamiento de usuarios en aplicaciones web
 
-El **aislamiento del entorno de cada usuario** consiste en garantizar que cada usuario accede únicamente a la información y a los recursos que le corresponden, evitando que pueda interferir en la actividad de otros usuarios.
+Cuando desarrollamos una aplicación web en la que pueden acceder diferentes usuarios, debemos garantizar que cada uno disponga de un entorno propio y que no pueda consultar ni modificar la información privada de los demás.
 
-Por ejemplo, en una tienda online desarrollada con PHP:
+Por ejemplo, imaginemos una aplicación web en la que diferentes personas pueden:
 
-- Un cliente puede consultar sus propios pedidos.
-- Un cliente no puede consultar los pedidos de otros clientes.
-- Un cliente no puede modificar los datos de otro usuario.
-- Un administrador puede consultar información de diferentes clientes, siempre que tenga autorización para ello.
-- Los archivos privados de un usuario no deben estar disponibles para otros usuarios.
+- Registrar sus propias solicitudes.
+- Guardar documentos personales.
+- Consultar sus datos de perfil.
+- Modificar sus preferencias.
+- Consultar el historial de sus operaciones.
 
-El aislamiento es especialmente importante cuando una aplicación utiliza sesiones, bases de datos, directorios de archivos y diferentes perfiles de usuario.
+Cada usuario debe poder trabajar con su propia información sin interferir en la de los demás.
 
-### Objetivos del aislamiento
+### 1.1. ¿Qué significa aislar el entorno de cada usuario?
 
-Una aplicación web debe garantizar:
+El aislamiento consiste en separar los datos, recursos y operaciones que pertenecen a cada usuario.
 
-- **Privacidad:** cada usuario solamente puede acceder a sus datos.
-- **Integridad:** un usuario no puede modificar información ajena.
-- **Confidencialidad:** los datos privados no deben quedar expuestos.
-- **Separación de recursos:** los archivos y las operaciones de cada usuario deben estar correctamente delimitados.
-- **Control de acceso:** cada petición debe comprobar si el usuario tiene autorización para realizar la operación solicitada.
+Por ejemplo, si tenemos tres usuarios:
 
-Es importante recordar que identificar a un usuario y comprobar que ha iniciado sesión no garantiza por sí solo su aislamiento. También hay que verificar qué recursos puede consultar y modificar.
+| Identificador | Usuario | Información privada |
+|---:|---|---|
+| 1 | ana | Solicitudes y documentos de Ana |
+| 2 | carlos | Solicitudes y documentos de Carlos |
+| 3 | maria | Solicitudes y documentos de María |
 
-## 2. Identificación del usuario mediante sesiones PHP
+Ana debe poder consultar sus solicitudes y documentos, pero no los de Carlos ni los de María.
 
-Para aislar correctamente los entornos de trabajo es necesario identificar a cada usuario durante su navegación por la aplicación.
+Este aislamiento debe aplicarse tanto a la consulta de información como a su creación, modificación y eliminación.
 
-PHP proporciona un mecanismo de gestión de sesiones mediante `$_SESSION`.
+### 1.2. Elementos que debemos aislar
 
-Una sesión permite conservar información de un usuario entre diferentes páginas web. Por ejemplo, después de iniciar sesión podemos guardar su identificador y utilizarlo para determinar qué información puede consultar.
+En una aplicación web podemos encontrar diferentes elementos que deben mantenerse separados:
 
-### Inicio de una sesión
+| Elemento | Ejemplo |
+|---|---|
+| Datos personales | Nombre, correo y teléfono |
+| Registros | Solicitudes, comentarios o tareas |
+| Documentos | Archivos PDF o imágenes privadas |
+| Preferencias | Idioma, configuración o apariencia |
+| Sesiones | Información de autenticación de cada usuario |
+| Operaciones | Modificación y eliminación de recursos propios |
 
-Para utilizar sesiones debemos ejecutar `session_start()` antes de generar contenido HTML:
+### 1.3. Diferencia entre autenticación y aislamiento
+
+La autenticación permite comprobar quién es el usuario.
+
+El aislamiento garantiza que ese usuario solamente pueda acceder a los recursos que le corresponden.
+
+Por tanto, no es suficiente con comprobar que alguien ha iniciado sesión.
+
+Por ejemplo:
+
+1. Ana inicia sesión correctamente.
+2. Ana accede a una solicitud identificada con el número 25.
+3. La aplicación comprueba que la solicitud pertenece a Ana.
+4. Si pertenece a Carlos, la aplicación deniega el acceso.
+
+La aplicación debe comprobar siempre la propiedad de los recursos.
+
+### 1.4. Aislamiento en nuestro entorno de trabajo
+
+Trabajaremos con el entorno instalado durante la UP1:
+
+- Ubuntu Server como sistema operativo.
+- Apache como servidor web.
+- PHP como lenguaje de guiones de servidor.
+- MariaDB como sistema gestor de bases de datos.
+- PDO para realizar las consultas desde PHP.
+
+No necesitamos crear un sistema operativo independiente para cada usuario. El aislamiento se realizará principalmente mediante la aplicación PHP, las sesiones, las consultas a la base de datos y los permisos del sistema de archivos.
+
+---
+
+## 2. Identificación del usuario y relación con su información
+
+Para conseguir el aislamiento necesitamos conocer qué usuario está realizando cada petición.
+
+En la unidad anterior hemos trabajado con la identificación, autenticación y autorización de usuarios. Ahora utilizaremos esa información para garantizar que cada persona accede exclusivamente a sus propios recursos.
+
+### 2.1. Identificador único de usuario
+
+Cada usuario debe tener un identificador único en la base de datos.
+
+Por ejemplo:
+
+| id | usuario | rol |
+|---:|---|---|
+| 1 | ana | usuario |
+| 2 | carlos | usuario |
+| 3 | maria | administrador |
+
+El identificador permite relacionar los registros de otras tablas con su propietario.
+
+No debemos utilizar el nombre de usuario como único mecanismo de relación, ya que puede cambiar. Es preferible utilizar un identificador numérico estable.
+
+### 2.2. Almacenar el identificador en la sesión
+
+Cuando un usuario inicia sesión correctamente, PHP puede guardar su identificador en la variable superglobal `$_SESSION`.
+
+Por ejemplo:
 
 ```php
 <?php
+
 session_start();
-?>
+
+$_SESSION["usuario_id"] = 1;
+$_SESSION["usuario"] = "ana";
+$_SESSION["rol"] = "usuario";
+
 ```
 
-Después de autenticar correctamente al usuario, podemos almacenar sus datos básicos:
+En una aplicación real, estos valores deben obtenerse de la cuenta autenticada en la base de datos.
+
+A partir de ese momento, los documentos PHP pueden consultar el identificador del usuario autenticado.
 
 ```php
 <?php
+
 session_start();
 
-$_SESSION["usuario_id"] = 15;
-$_SESSION["nombre"] = "Ana";
-$_SESSION["rol"] = "cliente";
-?>
-```
+$usuarioId = $_SESSION["usuario_id"] ?? null;
 
-En este ejemplo:
+if ($usuarioId === null) {
 
-- `usuario_id` identifica de forma única al usuario.
-- `nombre` permite mostrar su nombre en la aplicación.
-- `rol` indica el tipo de permisos que tiene.
+    exit("Usuario no autenticado");
 
-En una aplicación real, estos valores deben obtenerse de la base de datos después de comprobar las credenciales. Nunca debemos confiar en datos de identidad enviados libremente por el navegador.
-
-### Recuperación de los datos de sesión
-
-En cualquier página que necesite conocer la identidad del usuario podemos consultar las variables de sesión:
-
-```php
-<?php
-session_start();
-
-if (isset($_SESSION["usuario_id"])) {
-    echo "Usuario identificado: " . htmlspecialchars($_SESSION["nombre"]);
-} else {
-    echo "No has iniciado sesión.";
 }
-?>
+
+echo "Identificador del usuario: " . $usuarioId;
+
 ```
 
-La función `htmlspecialchars()` evita que un dato introducido por un usuario se interprete como código HTML al mostrarlo en la página.
+### 2.3. No confiar en identificadores enviados por el navegador
 
-### Importancia de las sesiones
-
-Cada usuario debe disponer de su propia sesión. PHP utiliza un identificador de sesión para relacionar las peticiones del navegador con los datos almacenados en el servidor.
-
-No debemos utilizar una variable global compartida para guardar información individual de los usuarios. Los datos personales de cada sesión deben mantenerse separados.
-
-## 3. Separación de los datos de cada usuario en la base de datos
-
-Uno de los aspectos fundamentales del aislamiento consiste en garantizar que cada usuario solamente pueda consultar y modificar sus propios registros.
-
-Para conseguirlo, las tablas de la base de datos deben relacionar cada registro con el usuario al que pertenece.
-
-### Ejemplo: tabla de usuarios
-
-Podemos utilizar una tabla denominada `usuarios`:
-
-| id | nombre | email | rol |
-|---|---|---|---|
-| 1 | Ana | ana@ejemplo.com | cliente |
-| 2 | Luis | luis@ejemplo.com | cliente |
-| 3 | Marta | marta@ejemplo.com | administrador |
-
-Cada usuario tiene un identificador único.
-
-### Ejemplo: tabla de pedidos
-
-La tabla `pedidos` debe incluir un campo que identifique al propietario de cada pedido:
-
-| id | usuario_id | producto | importe |
-|---|---|---|---|
-| 1 | 1 | Portátil | 750 € |
-| 2 | 2 | Monitor | 180 € |
-| 3 | 1 | Teclado | 35 € |
-
-El campo `usuario_id` permite relacionar cada pedido con su propietario.
-
-Por tanto:
-
-- Ana puede consultar los pedidos 1 y 3.
-- Luis puede consultar el pedido 2.
-- Marta, como administradora, podrá consultar todos los pedidos si sus permisos lo permiten.
-
-### Consulta de los pedidos del usuario conectado
-
-Cuando un usuario accede a sus pedidos, la consulta SQL debe utilizar su identificador de sesión:
-
-```php
-<?php
-session_start();
-
-require_once "conexion.php";
-
-$usuario_id = $_SESSION["usuario_id"];
-
-$sql = "SELECT id, producto, importe
-        FROM pedidos
-        WHERE usuario_id = :usuario_id";
-
-$stmt = $conexion->prepare($sql);
-
-$stmt->execute([
-    ":usuario_id" => $usuario_id
-]);
-
-$pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-foreach ($pedidos as $pedido) {
-    echo "<p>";
-    echo htmlspecialchars($pedido["producto"]);
-    echo " - ";
-    echo htmlspecialchars((string) $pedido["importe"]);
-    echo " €";
-    echo "</p>";
-}
-?>
-```
-
-La condición `WHERE usuario_id = :usuario_id` es imprescindible: limita los resultados a los registros del usuario conectado.
-
-**Error de seguridad que debemos evitar:**
-
-```php
-$sql = "SELECT * FROM pedidos";
-```
-
-Esta consulta recupera todos los pedidos sin distinguir a quién pertenecen. Si los mostramos directamente a un cliente, estaremos exponiendo información privada.
-
-La regla fundamental es que las consultas deben limitar los resultados según la identidad y los permisos del usuario.
-
-## 4. Protección frente al acceso a datos de otros usuarios
-
-Un error habitual consiste en confiar en los identificadores que llegan desde el navegador.
-
-Por ejemplo, una aplicación puede utilizar una dirección como:
+Una práctica incorrecta sería recibir el identificador del usuario mediante GET:
 
 ```text
-detalle_pedido.php?id=25
+mis_datos.php?usuario_id=1
 ```
 
-El usuario podría modificar manualmente el identificador:
+El usuario podría modificar la dirección:
 
 ```text
-detalle_pedido.php?id=26
+mis_datos.php?usuario_id=2
 ```
 
-Si la aplicación solamente comprueba que el usuario ha iniciado sesión, podría permitirle consultar el pedido de otra persona.
+Si la aplicación utiliza directamente ese valor para consultar información, podría mostrar los datos de otra persona.
 
-Este problema se conoce como **referencia directa insegura a objetos (IDOR)**.
+La solución es obtener siempre el identificador del usuario autenticado desde la sesión:
 
-### Ejemplo de código vulnerable
+```php
+$usuarioId = $_SESSION["usuario_id"];
+```
+
+El navegador no debe decidir a qué usuario pertenecen los datos que está consultando.
+
+### 2.4. Cada petición debe comprobar el acceso
+
+No basta con comprobar la sesión cuando el usuario inicia sesión.
+
+Cada documento privado debe verificar que existe una sesión válida.
+
+Creamos un archivo reutilizable:
+
+```bash
+sudo nano /var/www/includes/requiere_login.php
+```
+
+Contenido:
 
 ```php
 <?php
-session_start();
 
-require_once "conexion.php";
+if (session_status() !== PHP_SESSION_ACTIVE) {
 
-$id_pedido = $_GET["id"];
+    session_start();
 
-$sql = "SELECT * FROM pedidos WHERE id = :id";
-
-$stmt = $conexion->prepare($sql);
-
-$stmt->execute([
-    ":id" => $id_pedido
-]);
-
-$pedido = $stmt->fetch(PDO::FETCH_ASSOC);
-?>
-```
-
-Aunque se utiliza una consulta preparada, el código no comprueba quién es el propietario del pedido.
-
-Las consultas preparadas protegen frente a la inyección SQL, pero no garantizan por sí mismas que un usuario tenga autorización para consultar un registro.
-
-### Ejemplo de código seguro
-
-```php
-<?php
-session_start();
-
-require_once "conexion.php";
-
-if (!isset($_SESSION["usuario_id"])) {
-    http_response_code(401);
-    exit("Debes iniciar sesión.");
 }
 
-$id_pedido = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+if (empty($_SESSION["usuario_id"])) {
 
-if ($id_pedido === false || $id_pedido === null || $id_pedido <= 0) {
+    header("Location: /login.php");
+
+    exit;
+
+}
+
+header("Cache-Control: no-store, private");
+
+```
+
+Este archivo:
+
+- Inicia la sesión si todavía no está iniciada.
+- Comprueba que existe un identificador de usuario.
+- Redirige al formulario de acceso si no hay autenticación.
+- Indica que el contenido privado no debe almacenarse en cachés compartidas.
+
+Podemos incluirlo en todos los documentos que necesiten autenticación:
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+```
+
+**Importante:** las sesiones permiten identificar al usuario dentro de una sesión de navegador. Dos navegadores diferentes pueden mantener sesiones independientes para la misma cuenta. Para probar el aislamiento entre cuentas, conviene utilizar perfiles de navegador diferentes o cerrar sesión antes de cambiar de usuario.
+
+---
+
+## 3. Diseño de una base de datos que permita aislar la información
+
+La base de datos debe permitir relacionar cada registro con el usuario que lo ha creado.
+
+Para ello utilizaremos claves primarias y claves foráneas.
+
+### 3.1. Relacionar los datos con su propietario
+
+Imaginemos una aplicación en la que los usuarios pueden registrar solicitudes.
+
+Cada solicitud debe estar relacionada con el usuario que la ha creado.
+
+La estructura lógica sería:
+
+```text
+USUARIOS
+--------
+id
+nombre
+usuario
+correo
+password
+rol
+
+        1
+        |
+        | tiene
+        |
+        N
+
+SOLICITUDES
+-----------
+id
+usuario_id
+descripcion
+fecha
+estado
+```
+
+La relación indica que un usuario puede tener muchas solicitudes, pero cada solicitud pertenece a un único usuario.
+
+### 3.2. Crear la tabla de solicitudes
+
+Partimos de la tabla `usuarios` creada en la unidad anterior.
+
+Creamos una nueva tabla:
+
+```sql
+CREATE TABLE solicitudes (
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    usuario_id INT NOT NULL,
+
+    descripcion VARCHAR(500) NOT NULL,
+
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    estado VARCHAR(30) NOT NULL DEFAULT 'pendiente',
+
+    CONSTRAINT fk_solicitudes_usuarios
+        FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+
+        ON DELETE CASCADE
+
+);
+```
+
+El campo más importante para el aislamiento es:
+
+```sql
+usuario_id INT NOT NULL
+```
+
+Este campo identifica al propietario de cada solicitud.
+
+La clave foránea garantiza que el usuario relacionado exista en la tabla `usuarios`.
+
+La opción `ON DELETE CASCADE` hace que, al eliminar un usuario, también se eliminen sus solicitudes. Esta política debe elegirse conscientemente según las necesidades de la aplicación y sus obligaciones de conservación de datos.
+
+### 3.3. Ejemplo de registros
+
+La tabla podría contener los siguientes datos:
+
+| id | usuario_id | descripcion | estado |
+|---:|---:|---|---|
+| 1 | 1 | Revisar una instalación | pendiente |
+| 2 | 2 | Consultar una incidencia | resuelta |
+| 3 | 1 | Solicitar información | pendiente |
+| 4 | 3 | Revisar documentación | en proceso |
+
+Observamos que:
+
+- Ana, identificada con el número 1, tiene dos solicitudes.
+- Carlos, identificado con el número 2, tiene una solicitud.
+- María, identificada con el número 3, tiene una solicitud.
+
+Cada usuario debe consultar exclusivamente las filas que tengan su identificador.
+
+### 3.4. Crear un índice para mejorar las consultas
+
+Como vamos a realizar muchas consultas utilizando `usuario_id`, podemos crear un índice:
+
+```sql
+CREATE INDEX idx_solicitudes_usuario
+ON solicitudes(usuario_id);
+```
+
+Este índice puede mejorar el rendimiento cuando la tabla contiene muchos registros y se realizan búsquedas frecuentes por propietario.
+
+### 3.5. Regla fundamental
+
+Todas las tablas que almacenen información privada deben disponer de algún mecanismo para identificar a su propietario.
+
+Por ejemplo:
+
+- `solicitudes`: campo `usuario_id`.
+- `documentos`: campo `usuario_id`.
+- `preferencias`: campo `usuario_id`.
+- `comentarios`: campo `usuario_id`.
+
+En cada operación PHP debemos comprobar que el registro pertenece al usuario autenticado.
+
+---
+
+## 4. Consultar exclusivamente los datos del usuario autenticado
+
+Una de las operaciones más importantes es la consulta de información.
+
+Si una aplicación muestra todos los registros sin aplicar ningún filtro, cualquier usuario podría visualizar información privada de otras personas.
+
+### 4.1. Consulta incorrecta
+
+Imaginemos que queremos mostrar las solicitudes registradas.
+
+Una consulta incorrecta sería:
+
+```php
+<?php
+
+$sql = "SELECT * FROM solicitudes";
+
+$consulta = $conexion->query($sql);
+
+$solicitudes = $consulta->fetchAll();
+
+```
+
+Esta consulta recupera todas las solicitudes de todos los usuarios.
+
+No existe ninguna condición que permita separar la información.
+
+### 4.2. Consulta correcta utilizando el identificador del propietario
+
+La consulta debe filtrar los resultados por el identificador del usuario autenticado.
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+$usuarioId = $_SESSION["usuario_id"];
+
+$sql = "SELECT id, descripcion, fecha, estado
+        FROM solicitudes
+        WHERE usuario_id = :usuario_id
+        ORDER BY fecha DESC";
+
+$consulta = $conexion->prepare($sql);
+
+$consulta->execute([
+    "usuario_id" => $usuarioId
+]);
+
+$solicitudes = $consulta->fetchAll();
+
+```
+
+La condición:
+
+```sql
+WHERE usuario_id = :usuario_id
+```
+
+garantiza que la consulta solamente recupera los registros del usuario autenticado.
+
+Además, utilizamos una consulta preparada mediante PDO.
+
+### 4.3. Mostrar los resultados
+
+Podemos recorrer los registros recuperados:
+
+```php
+<?php
+
+foreach ($solicitudes as $solicitud) {
+
+    echo "<h2>Solicitud " .
+        (int) $solicitud["id"] .
+        "</h2>";
+
+    echo "<p>" .
+        htmlspecialchars(
+            $solicitud["descripcion"],
+            ENT_QUOTES,
+            "UTF-8"
+        ) .
+        "</p>";
+
+    echo "<p>Estado: " .
+        htmlspecialchars(
+            $solicitud["estado"],
+            ENT_QUOTES,
+            "UTF-8"
+        ) .
+        "</p>";
+
+}
+
+```
+
+Utilizamos `htmlspecialchars()` para evitar que los datos almacenados puedan introducir contenido HTML o JavaScript no deseado al mostrarlos.
+
+### 4.4. Consultar un registro concreto
+
+También debemos comprobar la propiedad cuando se consulta un único registro.
+
+Imaginemos que el usuario accede a:
+
+```text
+ver_solicitud.php?id=25
+```
+
+No debemos consultar únicamente por el identificador de la solicitud.
+
+La consulta correcta debe comprobar simultáneamente el identificador y el propietario:
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+$id = filter_var(
+    $_GET["id"] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if ($id === false || $id === null || $id <= 0) {
+
     http_response_code(400);
-    exit("Identificador no válido.");
+
+    exit("Identificador no válido");
+
 }
 
-$usuario_id = $_SESSION["usuario_id"];
+$usuarioId = $_SESSION["usuario_id"];
 
-$sql = "SELECT * FROM pedidos
+$sql = "SELECT id, descripcion, fecha, estado
+        FROM solicitudes
         WHERE id = :id
         AND usuario_id = :usuario_id";
 
-$stmt = $conexion->prepare($sql);
+$consulta = $conexion->prepare($sql);
 
-$stmt->execute([
-    ":id" => $id_pedido,
-    ":usuario_id" => $usuario_id
+$consulta->execute([
+    "id" => $id,
+    "usuario_id" => $usuarioId
 ]);
 
-$pedido = $stmt->fetch(PDO::FETCH_ASSOC);
+$solicitud = $consulta->fetch();
 
-if (!$pedido) {
+if (!$solicitud) {
+
     http_response_code(404);
-    exit("Pedido no encontrado.");
+
+    exit("No se ha encontrado la solicitud.");
+
 }
 
-echo "Pedido autorizado: " . htmlspecialchars($pedido["producto"]);
-?>
+echo htmlspecialchars(
+    $solicitud["descripcion"],
+    ENT_QUOTES,
+    "UTF-8"
+);
+
 ```
 
-La consulta comprueba dos condiciones:
+Aunque el usuario modifique el identificador de la URL, no podrá consultar un registro que pertenezca a otra cuenta.
 
-1. Que el pedido tenga el identificador solicitado.
-2. Que pertenezca al usuario que ha iniciado sesión.
+### 4.5. Evitar el acceso directo mediante URL
 
-De esta forma, aunque el usuario modifique el identificador en la dirección del navegador, no podrá acceder a pedidos ajenos.
+No debemos confiar en que el usuario acceda a los documentos únicamente a través de los enlaces que aparecen en la aplicación.
 
-**Importante:** no debemos confiar en que un enlace esté oculto o que un botón no aparezca en pantalla. La autorización debe comprobarse siempre en el servidor, cada vez que se solicita un recurso protegido.
+Puede escribir directamente una URL o modificar sus parámetros.
 
-## 5. Aislamiento de archivos y directorios de cada usuario
+Por eso, cada documento debe comprobar:
 
-Además de los datos almacenados en la base de datos, muchas aplicaciones web permiten que los usuarios suban documentos, imágenes o archivos personales.
+1. Que existe una sesión autenticada.
+2. Que el identificador recibido es válido.
+3. Que el recurso existe.
+4. Que el recurso pertenece al usuario.
+5. Que el usuario dispone de los permisos necesarios.
 
-Estos recursos también deben estar aislados.
+---
 
-Por ejemplo, en una aplicación de gestión documental, cada usuario puede disponer de un directorio propio:
+## 5. Aislamiento en la creación, modificación y eliminación de datos
 
-```text
-documentos/
-├── usuario_1/
-│   ├── factura.pdf
-│   └── curriculum.pdf
-├── usuario_2/
-│   ├── contrato.pdf
-│   └── imagen.jpg
-└── usuario_3/
-    └── informe.pdf
-```
+El aislamiento no solamente afecta a las consultas.
 
-Un usuario no debe poder consultar los archivos de otro modificando una ruta o un identificador.
+También debemos impedir que un usuario cree registros en nombre de otra persona o modifique y elimine información ajena.
 
-### Organización de directorios
+### 5.1. Crear un registro asociado al usuario autenticado
 
-Una posible estructura para almacenar los archivos sería:
+Cuando un usuario crea una solicitud, el propietario debe obtenerse desde la sesión.
 
-```text
-aplicacion/
-├── public/
-│   ├── index.php
-│   └── documentos.php
-├── privados/
-│   ├── usuario_1/
-│   ├── usuario_2/
-│   └── usuario_3/
-├── includes/
-│   ├── conexion.php
-│   └── seguridad.php
-└── index.php
-```
-
-El directorio `privados` debe situarse fuera del directorio público del servidor web siempre que sea posible. Así evitamos que los archivos puedan descargarse directamente mediante una URL.
-
-### Comprobación del propietario de un archivo
-
-Antes de entregar un archivo, PHP debe comprobar que pertenece al usuario conectado.
-
-Una solución consiste en guardar en la base de datos el identificador del archivo, su propietario y su nombre interno.
-
-Ejemplo de tabla `archivos`:
-
-| id | usuario_id | nombre |
-|---|---|---|
-| 1 | 1 | factura.pdf |
-| 2 | 2 | contrato.pdf |
-| 3 | 1 | curriculum.pdf |
-
-Código simplificado para comprobar la propiedad:
+Ejemplo:
 
 ```php
 <?php
-session_start();
 
-require_once "conexion.php";
+require_once "/var/www/includes/requiere_login.php";
 
-$archivo_id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
-
-if (!isset($_SESSION["usuario_id"])) {
-    http_response_code(401);
-    exit("Acceso no autorizado.");
-}
-
-if ($archivo_id === false || $archivo_id === null || $archivo_id <= 0) {
-    http_response_code(400);
-    exit("Identificador no válido.");
-}
-
-$usuario_id = $_SESSION["usuario_id"];
-
-$sql = "SELECT id, nombre
-        FROM archivos
-        WHERE id = :id
-        AND usuario_id = :usuario_id";
-
-$stmt = $conexion->prepare($sql);
-
-$stmt->execute([
-    ":id" => $archivo_id,
-    ":usuario_id" => $usuario_id
-]);
-
-$archivo = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$archivo) {
-    http_response_code(404);
-    exit("Archivo no encontrado.");
-}
-
-echo "Archivo autorizado: " . htmlspecialchars($archivo["nombre"]);
-?>
-```
-
-Este ejemplo comprueba la propiedad del archivo, pero no realiza todavía su descarga.
-
-### Buenas prácticas para los archivos
-
-- Almacenar los archivos privados fuera del directorio público.
-- Comprobar siempre el propietario antes de permitir una descarga.
-- No utilizar directamente nombres de archivo enviados por el usuario como rutas.
-- Generar nombres internos seguros para los archivos.
-- Validar el tamaño y el tipo de los archivos subidos.
-- Aplicar permisos adecuados en el sistema de archivos.
-- Evitar que un usuario pueda modificar las rutas para acceder a otros directorios.
-
-## 6. Aislamiento de sesiones y protección de la información
-
-Las sesiones permiten mantener la identidad de cada usuario, pero también pueden convertirse en un riesgo si no se gestionan correctamente.
-
-Por ejemplo, si una persona consigue robar el identificador de sesión de otro usuario, podría intentar suplantar su identidad.
-
-Por ello, es necesario aplicar medidas de protección.
-
-### Regeneración del identificador de sesión
-
-Después de autenticar correctamente a un usuario, debemos regenerar el identificador de sesión:
-
-```php
-<?php
-session_start();
-
-// Después de verificar correctamente las credenciales:
-session_regenerate_id(true);
-
-$_SESSION["usuario_id"] = $usuario["id"];
-$_SESSION["nombre"] = $usuario["nombre"];
-$_SESSION["rol"] = $usuario["rol"];
-?>
-```
-
-La función `session_regenerate_id(true)` genera un nuevo identificador y elimina el anterior.
-
-Esto ayuda a prevenir ataques de fijación de sesión.
-
-### Configuración segura de las cookies de sesión
-
-Las sesiones utilizan normalmente una cookie para identificar al usuario. Es recomendable configurar sus opciones de seguridad antes de iniciar la sesión:
-
-```php
-<?php
-session_set_cookie_params([
-    "lifetime" => 0,
-    "path" => "/",
-    "secure" => true,
-    "httponly" => true,
-    "samesite" => "Lax"
-]);
-
-session_start();
-?>
-```
-
-Estas opciones permiten:
-
-- `secure`: enviar la cookie únicamente mediante HTTPS.
-- `httponly`: impedir que JavaScript pueda leer directamente la cookie.
-- `samesite`: limitar determinados envíos de cookies desde otros sitios.
-- `lifetime`: establecer la duración de la cookie.
-
-La opción `secure` requiere que la aplicación funcione mediante HTTPS. En un entorno local sin HTTPS habrá que adaptar la configuración de desarrollo.
-
-### Cierre de sesión
-
-Cuando un usuario cierra sesión, debemos eliminar sus datos de sesión:
-
-```php
-<?php
-session_start();
-
-$_SESSION = [];
-
-if (ini_get("session.use_cookies")) {
-    $parametros = session_get_cookie_params();
-
-    setcookie(
-        session_name(),
-        "",
-        [
-            "expires" => time() - 42000,
-            "path" => $parametros["path"],
-            "domain" => $parametros["domain"],
-            "secure" => $parametros["secure"],
-            "httponly" => $parametros["httponly"],
-            "samesite" => $parametros["samesite"]
-        ]
-    );
-}
-
-session_destroy();
-
-header("Location: login.php");
-exit;
-?>
-```
-
-En una aplicación real, la operación de cierre de sesión debe realizarse mediante una petición POST protegida frente a CSRF.
-
-### Separación de sesiones
-
-Cada usuario debe tener su propia sesión. Nunca debemos almacenar datos personales de todos los usuarios en una misma variable compartida que pueda ser modificada por cualquier petición.
-
-También debemos evitar guardar contraseñas en las variables de sesión. Una vez autenticado el usuario, normalmente basta con conservar su identificador, nombre y rol.
-
-## 7. Control del acceso a las operaciones y recursos
-
-El aislamiento no consiste únicamente en impedir que un usuario consulte datos ajenos. También hay que evitar que pueda ejecutar operaciones para las que no tiene permisos.
-
-Por ejemplo, en una tienda online:
-
-| Operación | Cliente | Administrador |
-|---|---|---|
-| Consultar sus pedidos | Sí | Sí |
-| Consultar pedidos de otros clientes | No | Sí |
-| Modificar sus datos personales | Sí | Sí |
-| Eliminar usuarios | No | Sí |
-| Crear productos | No | Sí |
-| Modificar el catálogo | No | Sí |
-
-El control debe realizarse en el servidor mediante PHP.
-
-### Comprobar que el usuario ha iniciado sesión
-
-Podemos crear una función que compruebe la existencia de una sesión autenticada:
-
-```php
-<?php
-function requiereAutenticacion(): void {
-    if (!isset($_SESSION["usuario_id"])) {
-        header("Location: login.php");
-        exit;
-    }
-}
-?>
-```
-
-Esta función debe utilizarse después de iniciar la sesión.
-
-### Comprobar el rol del usuario
-
-También podemos crear una función para verificar los permisos:
-
-```php
-<?php
-function requiereRol(string $rol): void {
-    if (!isset($_SESSION["rol"]) || $_SESSION["rol"] !== $rol) {
-        http_response_code(403);
-        exit("No tienes permisos para acceder.");
-    }
-}
-?>
-```
-
-Ejemplo de uso:
-
-```php
-<?php
-session_start();
-
-require_once "seguridad.php";
-
-requiereAutenticacion();
-requiereRol("administrador");
-
-echo "Panel de administración";
-?>
-```
-
-En este ejemplo, solamente los usuarios autenticados con el rol `administrador` podrán acceder al panel.
-
-### Comprobar la propiedad de los recursos
-
-Además del rol, algunas operaciones requieren comprobar la propiedad de un recurso.
-
-Por ejemplo, un cliente puede modificar sus datos personales, pero no los de otro cliente.
-
-Por tanto, una aplicación segura debe combinar:
-
-- Identificación del usuario.
-- Autenticación mediante credenciales.
-- Autorización según el rol.
-- Comprobación de propiedad de los recursos.
-- Validación de las operaciones solicitadas.
-
-No debemos confundir autenticación con autorización: saber quién es el usuario no significa que tenga permiso para realizar cualquier operación.
-
-## 8. Aislamiento de datos enviados mediante formularios
-
-Los formularios son una de las principales vías de comunicación entre el usuario y la aplicación web.
-
-Un formulario puede permitir modificar datos personales, cambiar una contraseña, crear un pedido o eliminar un registro.
-
-El problema aparece cuando confiamos en los datos enviados por el navegador.
-
-Por ejemplo, un formulario podría enviar:
-
-```html
-<form action="modificar_pedido.php" method="post">
-    <input type="hidden" name="usuario_id" value="1">
-    <input type="text" name="producto" value="Portátil">
-    <button type="submit">Guardar</button>
-</form>
-```
-
-Un usuario podría modificar el valor de `usuario_id` utilizando las herramientas del navegador o enviando una petición manipulada.
-
-Por tanto, nunca debemos utilizar un identificador enviado por el formulario para determinar a quién pertenece un registro.
-
-### Ejemplo de procesamiento seguro
-
-El identificador del usuario debe obtenerse de la sesión:
-
-```php
-<?php
-session_start();
-
-require_once "conexion.php";
-
-if (!isset($_SESSION["usuario_id"])) {
-    http_response_code(401);
-    exit("Debes iniciar sesión.");
-}
+require_once "/var/www/includes/conexion.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
     http_response_code(405);
-    exit("Método no permitido.");
+
+    exit("Método no permitido");
+
 }
 
-$id_pedido = filter_input(INPUT_POST, "pedido_id", FILTER_VALIDATE_INT);
+$descripcion = trim($_POST["descripcion"] ?? "");
 
-if ($id_pedido === false || $id_pedido === null || $id_pedido <= 0) {
-    http_response_code(400);
-    exit("Pedido no válido.");
+if (
+    !is_string($descripcion) ||
+    $descripcion === "" ||
+    strlen($descripcion) > 500
+) {
+
+    exit("Descripción no válida");
+
 }
 
-$producto = trim($_POST["producto"] ?? "");
+$usuarioId = $_SESSION["usuario_id"];
 
-if ($producto === "") {
-    exit("Debes indicar un producto.");
+$sql = "INSERT INTO solicitudes
+        (usuario_id, descripcion)
+        VALUES (:usuario_id, :descripcion)";
+
+$consulta = $conexion->prepare($sql);
+
+$consulta->execute([
+    "usuario_id" => $usuarioId,
+    "descripcion" => $descripcion
+]);
+
+header("Location: mis_solicitudes.php");
+
+exit;
+
+```
+
+Observa que el formulario no envía el identificador del propietario.
+
+El valor se obtiene directamente de:
+
+```php
+$usuarioId = $_SESSION["usuario_id"];
+```
+
+Así evitamos que un usuario intente crear una solicitud asignándola a otra cuenta.
+
+### 5.2. Modificar un registro propio
+
+Para modificar una solicitud debemos comprobar que pertenece al usuario autenticado.
+
+Ejemplo:
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
+    http_response_code(405);
+
+    exit("Método no permitido");
+
 }
 
-$usuario_id = $_SESSION["usuario_id"];
+$id = filter_var(
+    $_POST["id"] ?? null,
+    FILTER_VALIDATE_INT
+);
 
-$sql = "UPDATE pedidos
-        SET producto = :producto
+$descripcion = trim($_POST["descripcion"] ?? "");
+
+if (
+    $id === false ||
+    $id === null ||
+    $id <= 0 ||
+    !is_string($descripcion) ||
+    $descripcion === "" ||
+    strlen($descripcion) > 500
+) {
+
+    exit("Datos no válidos");
+
+}
+
+$usuarioId = $_SESSION["usuario_id"];
+
+$sql = "UPDATE solicitudes
+        SET descripcion = :descripcion
         WHERE id = :id
         AND usuario_id = :usuario_id";
 
-$stmt = $conexion->prepare($sql);
+$consulta = $conexion->prepare($sql);
 
-$stmt->execute([
-    ":producto" => $producto,
-    ":id" => $id_pedido,
-    ":usuario_id" => $usuario_id
+$consulta->execute([
+    "descripcion" => $descripcion,
+    "id" => $id,
+    "usuario_id" => $usuarioId
 ]);
 
-if ($stmt->rowCount() === 0) {
-    echo "No se ha modificado ningún pedido. Comprueba que existe y te pertenece.";
-} else {
-    echo "Pedido actualizado correctamente.";
-}
-?>
+echo "Operación procesada.";
+
 ```
 
-La consulta impide que el usuario modifique pedidos que no le pertenecen.
+La condición `usuario_id = :usuario_id` impide modificar solicitudes pertenecientes a otras cuentas.
 
-### Protección frente a peticiones CSRF
+El mensaje final es deliberadamente genérico: que la consulta se haya ejecutado no demuestra por sí solo que se haya modificado una fila, ya que el registro podría no existir, no pertenecer al usuario o contener ya el mismo valor.
 
-Un ataque CSRF intenta provocar que un usuario autenticado realice una operación no deseada.
+### 5.3. Eliminar un registro propio
 
-Para reducir este riesgo podemos utilizar un token asociado a la sesión.
-
-Generación del token:
+Para eliminar una solicitud aplicamos el mismo principio:
 
 ```php
 <?php
-session_start();
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
+    http_response_code(405);
+
+    exit("Método no permitido");
+
+}
+
+$id = filter_var(
+    $_POST["id"] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if ($id === false || $id === null || $id <= 0) {
+
+    exit("Identificador no válido");
+
+}
+
+$usuarioId = $_SESSION["usuario_id"];
+
+$sql = "DELETE FROM solicitudes
+        WHERE id = :id
+        AND usuario_id = :usuario_id";
+
+$consulta = $conexion->prepare($sql);
+
+$consulta->execute([
+    "id" => $id,
+    "usuario_id" => $usuarioId
+]);
+
+header("Location: mis_solicitudes.php");
+
+exit;
+
+```
+
+De esta manera, aunque un usuario intente enviar el identificador de una solicitud ajena, la consulta no podrá eliminarla.
+
+### 5.4. Diferencia entre autenticación y propiedad
+
+Debemos recordar que estas comprobaciones son diferentes:
+
+```php
+require_once "/var/www/includes/requiere_login.php";
+```
+
+Comprueba que el usuario está autenticado.
+
+En cambio:
+
+```sql
+AND usuario_id = :usuario_id
+```
+
+Comprueba que el registro pertenece al usuario autenticado.
+
+Necesitamos ambas medidas para proteger correctamente los datos.
+
+### 5.5. Protección de operaciones mediante POST y CSRF
+
+Las operaciones que modifican información deben utilizar POST y mecanismos de protección frente a CSRF.
+
+Por ejemplo, podemos generar un token al iniciar una sesión autenticada:
+
+```php
+<?php
 
 if (empty($_SESSION["csrf_token"])) {
+
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+
 }
-?>
+
 ```
 
-Inclusión del token en un formulario:
+El formulario debe incluirlo:
 
 ```php
-<form action="modificar.php" method="post">
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>"
-    >
-
-    <button type="submit">Guardar cambios</button>
-</form>
+<input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars(
+        $_SESSION["csrf_token"],
+        ENT_QUOTES,
+        "UTF-8"
+    ) ?>"
+>
 ```
 
-Comprobación del token en el procesamiento del formulario:
+Y el documento que procesa la operación debe comprobarlo:
 
 ```php
 <?php
-session_start();
 
 $token = $_POST["csrf_token"] ?? "";
 
 if (
     !is_string($token) ||
-    !hash_equals($_SESSION["csrf_token"] ?? "", $token)
+    !hash_equals($_SESSION["csrf_token"], $token)
 ) {
+
     http_response_code(403);
-    exit("Solicitud no válida.");
+
+    exit("Petición no válida");
+
 }
-?>
+
 ```
 
-El token debe comprobarse junto con las verificaciones de autenticación, autorización y propiedad del recurso. Por sí solo no garantiza el aislamiento.
+El token debe comprobarse antes de realizar la operación.
+
+La protección CSRF no sustituye a la comprobación de propiedad: ambas son necesarias.
+
+---
+
+## 6. Aislamiento de archivos y documentos privados
+
+Además de los datos almacenados en MariaDB, muchas aplicaciones permiten que los usuarios suban archivos.
+
+Por ejemplo:
+
+- Documentos PDF.
+- Fotografías.
+- Informes.
+- Justificantes.
+- Archivos personales.
+
+Estos documentos también deben estar aislados.
+
+No debemos permitir que un usuario acceda directamente a los archivos privados de otra persona.
+
+### 6.1. No almacenar archivos privados en el directorio público
+
+El directorio habitual de publicación de Apache en Ubuntu es:
+
+```text
+/var/www/html/
+```
+
+Si almacenamos los documentos privados dentro de este directorio, podrían quedar accesibles directamente mediante una URL.
+
+Por ejemplo:
+
+```text
+https://servidor/documentos/ana/informe.pdf
+```
+
+Aunque intentemos ocultar los enlaces, el usuario podría conocer o adivinar la dirección.
+
+La solución es almacenar los archivos privados fuera del directorio público.
+
+### 6.2. Crear un directorio privado
+
+Creamos un directorio para almacenar los documentos:
+
+```bash
+sudo install -d \
+-o www-data \
+-g www-data \
+-m 700 \
+/var/lib/aplicacion/documentos
+```
+
+El directorio:
+
+- Está fuera de `/var/www/html/`.
+- Pertenece al usuario del servicio Apache.
+- Permite el acceso únicamente a su propietario.
+- No puede publicarse directamente mediante una URL de Apache.
+
+El proceso PHP debe disponer de los permisos necesarios para guardar y leer los archivos.
+
+### 6.3. Guardar los archivos con nombres internos aleatorios
+
+No debemos utilizar directamente el nombre original del archivo como ruta de almacenamiento.
+
+Es preferible generar un nombre interno aleatorio:
+
+```php
+<?php
+
+$nombreInterno = bin2hex(random_bytes(16)) . ".pdf";
+
+```
+
+De esta manera evitamos depender de nombres proporcionados por el usuario y reducimos el riesgo de colisiones.
+
+El nombre original puede conservarse en MariaDB como dato descriptivo, pero nunca debe utilizarse directamente para construir rutas del sistema de archivos.
+
+### 6.4. Relacionar los archivos con sus propietarios
+
+Podemos crear una tabla para registrar los documentos:
+
+```sql
+CREATE TABLE documentos (
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    usuario_id INT NOT NULL,
+
+    nombre_original VARCHAR(255) NOT NULL,
+
+    nombre_interno VARCHAR(100) NOT NULL UNIQUE,
+
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_documentos_usuarios
+        FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+
+        ON DELETE CASCADE
+
+);
+```
+
+Cada documento queda asociado a un usuario mediante `usuario_id`.
+
+El campo `nombre_interno` almacena el nombre aleatorio utilizado en el sistema de archivos.
+
+### 6.5. Controlar las descargas mediante PHP
+
+Para descargar un documento debemos comprobar primero que pertenece al usuario autenticado.
+
+Creamos `descargar.php`:
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+$id = filter_var(
+    $_GET["id"] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if ($id === false || $id === null || $id <= 0) {
+
+    http_response_code(400);
+
+    exit("Identificador no válido");
+
+}
+
+$usuarioId = $_SESSION["usuario_id"];
+
+$sql = "SELECT nombre_original, nombre_interno
+        FROM documentos
+        WHERE id = :id
+        AND usuario_id = :usuario_id";
+
+$consulta = $conexion->prepare($sql);
+
+$consulta->execute([
+    "id" => $id,
+    "usuario_id" => $usuarioId
+]);
+
+$documento = $consulta->fetch();
+
+if (!$documento) {
+
+    http_response_code(404);
+
+    exit("Documento no encontrado");
+
+}
+
+// Directorio privado de almacenamiento.
+
+$directorio = "/var/lib/aplicacion/documentos";
+
+// Construir la ruta a partir del nombre interno.
+
+$ruta = $directorio . "/" . $documento["nombre_interno"];
+
+$rutaReal = realpath($ruta);
+
+$directorioReal = realpath($directorio);
+
+// Comprobar que el archivo existe y está dentro
+// del directorio privado autorizado.
+
+if (
+    $rutaReal === false ||
+    $directorioReal === false ||
+    !is_file($rutaReal) ||
+    !is_readable($rutaReal) ||
+    strpos(
+        $rutaReal,
+        $directorioReal . DIRECTORY_SEPARATOR
+    ) !== 0
+) {
+
+    http_response_code(404);
+
+    exit("Documento no disponible");
+
+}
+
+// Enviar el archivo al navegador.
+
+header("Content-Type: application/octet-stream");
+
+header("Content-Disposition: attachment; filename*=UTF-8''" .
+    rawurlencode($documento["nombre_original"])
+);
+
+header("Content-Length: " . filesize($rutaReal));
+
+header("X-Content-Type-Options: nosniff");
+
+readfile($rutaReal);
+
+exit;
+
+```
+
+Este documento realiza varias comprobaciones:
+
+1. El usuario debe estar autenticado.
+2. El identificador del documento debe ser válido.
+3. El documento debe existir en la base de datos.
+4. El documento debe pertenecer al usuario autenticado.
+5. El archivo debe existir en el directorio privado.
+6. El archivo debe estar dentro del directorio autorizado.
+7. El servidor envía el documento únicamente después de superar las comprobaciones.
+
+El nombre de archivo utilizado para localizarlo procede de la base de datos, no de una ruta enviada por el navegador.
+
+### 6.6. Seguridad en la subida de archivos
+
+Cuando permitimos subir documentos, también debemos:
+
+- Limitar el tamaño máximo.
+- Comprobar los errores de subida.
+- Verificar el tipo MIME mediante `finfo_file()`.
+- Utilizar una lista de formatos permitidos.
+- Generar nombres internos aleatorios.
+- Evitar extensiones ejecutables.
+- Guardar los archivos fuera del directorio público.
+- Relacionar cada archivo con el identificador del usuario autenticado.
+
+No debemos confiar únicamente en la extensión del archivo ni en el tipo MIME enviado por el navegador.
+
+---
+
+## 7. Aislamiento de preferencias, configuración y otros recursos
+
+El aislamiento no se limita a solicitudes y documentos. También podemos necesitar que cada usuario disponga de sus propias preferencias y configuración.
+
+### 7.1. Preferencias individuales
+
+Imaginemos una aplicación que permite configurar:
+
+- Idioma.
+- Zona horaria.
+- Número de elementos mostrados por página.
+- Formato de fecha.
+- Preferencias de visualización.
+
+Podemos crear una tabla:
+
+```sql
+CREATE TABLE preferencias (
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    usuario_id INT NOT NULL UNIQUE,
+
+    idioma VARCHAR(10) NOT NULL DEFAULT 'es',
+
+    elementos_pagina INT NOT NULL DEFAULT 10,
+
+    formato_fecha VARCHAR(20) NOT NULL DEFAULT 'd/m/Y',
+
+    CONSTRAINT fk_preferencias_usuarios
+        FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+
+        ON DELETE CASCADE
+
+);
+```
+
+El campo `usuario_id` permite relacionar las preferencias con su propietario.
+
+La restricción `UNIQUE` garantiza que cada usuario tenga como máximo un registro de preferencias.
+
+### 7.2. Consultar las preferencias del usuario
+
+La consulta debe utilizar el identificador de sesión:
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+$usuarioId = $_SESSION["usuario_id"];
+
+$sql = "SELECT idioma, elementos_pagina, formato_fecha
+        FROM preferencias
+        WHERE usuario_id = :usuario_id";
+
+$consulta = $conexion->prepare($sql);
+
+$consulta->execute([
+    "usuario_id" => $usuarioId
+]);
+
+$preferencias = $consulta->fetch();
+
+```
+
+Nunca debemos consultar las preferencias utilizando un identificador de usuario proporcionado directamente por el navegador.
+
+### 7.3. Modificar las preferencias
+
+Cuando el usuario modifica su configuración, PHP debe utilizar el identificador almacenado en la sesión.
+
+Ejemplo:
+
+```php
+<?php
+
+require_once "/var/www/includes/requiere_login.php";
+
+require_once "/var/www/includes/conexion.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
+    http_response_code(405);
+
+    exit("Método no permitido");
+
+}
+
+$idioma = $_POST["idioma"] ?? "";
+
+$elementos = filter_var(
+    $_POST["elementos_pagina"] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+$idiomasPermitidos = ["es", "en", "ca"];
+
+if (
+    !is_string($idioma) ||
+    !in_array($idioma, $idiomasPermitidos, true) ||
+    $elementos === false ||
+    $elementos < 5 ||
+    $elementos > 50
+) {
+
+    exit("Preferencias no válidas");
+
+}
+
+$usuarioId = $_SESSION["usuario_id"];
+
+$sql = "UPDATE preferencias
+        SET idioma = :idioma,
+            elementos_pagina = :elementos
+        WHERE usuario_id = :usuario_id";
+
+$consulta = $conexion->prepare($sql);
+
+$consulta->execute([
+    "idioma" => $idioma,
+    "elementos" => $elementos,
+    "usuario_id" => $usuarioId
+]);
+
+echo "Preferencias actualizadas.";
+
+```
+
+En este ejemplo, el usuario solamente puede modificar sus propias preferencias.
+
+Si queremos permitir la creación automática de preferencias cuando todavía no existen, podemos implementar una operación de inserción o actualización adaptada a MariaDB.
+
+### 7.4. Aislar otros recursos de la aplicación
+
+El mismo principio se aplica a cualquier información privada:
+
+| Recurso | Mecanismo de aislamiento |
+|---|---|
+| Solicitudes | Campo `usuario_id` |
+| Documentos | Propietario en MariaDB y almacenamiento privado |
+| Preferencias | Campo `usuario_id` |
+| Comentarios privados | Campo `usuario_id` |
+| Historial | Campo `usuario_id` |
+| Configuración personal | Registro asociado al usuario |
+
+No debemos asumir que un recurso es privado simplemente porque su nombre o dirección sea difícil de adivinar.
+
+La privacidad debe garantizarse mediante comprobaciones en PHP y restricciones adecuadas en la base de datos.
+
+### 7.5. Diferentes usuarios y roles
+
+En algunos sistemas, los administradores necesitan consultar recursos de otros usuarios.
+
+Esto debe implementarse como una excepción explícita y controlada.
+
+Por ejemplo:
+
+- Un usuario normal solamente puede consultar sus propios registros.
+- Un administrador puede consultar los registros de diferentes usuarios.
+- Las operaciones administrativas deben comprobar el rol en el servidor.
+- Las acciones realizadas por administradores deberían quedar registradas.
+
+No debemos eliminar las comprobaciones de propiedad de manera indiscriminada. Debemos definir qué permisos corresponden a cada rol y aplicarlos en cada operación.
+
+---
+
+## 8. Medidas de seguridad y configuración del entorno Ubuntu Server
+
+Para conseguir un aislamiento correcto debemos combinar las medidas de PHP con una configuración adecuada del servidor.
+
+### 8.1. Organización de directorios
+
+Podemos organizar nuestra aplicación de la siguiente manera:
+
+```text
+/var/www/
+│
+├── html/
+│   │
+│   ├── login.php
+│   ├── registro.php
+│   ├── privado.php
+│   ├── mis_solicitudes.php
+│   ├── descargar.php
+│   └── salir.php
+│
+└── includes/
+    │
+    ├── conexion.php
+    └── requiere_login.php
+
+/var/lib/
+│
+└── aplicacion/
+    │
+    └── documentos/
+```
+
+La estructura separa:
+
+- Los documentos públicos de la aplicación.
+- Los archivos internos de PHP.
+- Los documentos privados de los usuarios.
+
+Los archivos de conexión y configuración no deben estar disponibles directamente mediante HTTP.
+
+### 8.2. Permisos del sistema de archivos
+
+En Ubuntu Server podemos consultar los permisos mediante:
+
+```bash
+ls -ld /var/www/html
+ls -ld /var/www/includes
+ls -ld /var/lib/aplicacion/documentos
+```
+
+Debemos evitar conceder permisos excesivos.
+
+No debemos utilizar:
+
+```bash
+chmod -R 777 /var/www
+```
+
+Este comando concede permisos de lectura, escritura y ejecución a todos los usuarios y puede comprometer la seguridad del servidor.
+
+Los permisos deben ajustarse a las necesidades reales del servicio Apache y de la administración del sistema.
+
+### 8.3. Diferenciar los usuarios del sistema y los usuarios de la aplicación
+
+Debemos distinguir:
+
+- Los usuarios de Ubuntu Server.
+- Los usuarios de MariaDB.
+- Los usuarios registrados en nuestra aplicación web.
+
+No es necesario crear una cuenta Linux para cada persona que se registra en la aplicación.
+
+Apache ejecuta PHP con la identidad del servicio web, habitualmente `www-data` en Ubuntu.
+
+Por tanto, el aislamiento entre usuarios de la aplicación debe implementarse mediante sesiones, permisos, consultas y comprobaciones de propiedad.
+
+Los permisos del sistema de archivos protegen los documentos frente a accesos no autorizados desde el propio sistema operativo y desde otros procesos.
+
+### 8.4. Evitar la exposición de información privada
+
+No debemos:
+
+- Mostrar rutas internas del servidor.
+- Publicar documentos privados directamente.
+- Guardar contraseñas en texto plano.
+- Mostrar mensajes internos de excepciones.
+- Permitir que el navegador indique libremente el propietario de un registro.
+- Utilizar nombres de archivo enviados por el usuario como rutas.
+- Confiar en que los enlaces ocultos impiden el acceso.
+- Utilizar únicamente identificadores difíciles de adivinar como mecanismo de seguridad.
+
+### 8.5. Protección frente a accesos indebidos
+
+Una vulnerabilidad especialmente importante es el acceso directo a objetos mediante identificadores manipulables.
+
+Este problema suele denominarse IDOR (*Insecure Direct Object Reference*).
+
+Por ejemplo, un usuario consulta:
+
+```text
+ver_solicitud.php?id=15
+```
+
+Si modifica el identificador a:
+
+```text
+ver_solicitud.php?id=16
+```
+
+y puede visualizar una solicitud ajena, existe un problema de control de acceso.
+
+La solución consiste en comprobar siempre la propiedad del recurso:
+
+```sql
+WHERE id = :id
+AND usuario_id = :usuario_id
+```
+
+El identificador del propietario debe obtenerse desde la sesión autenticada.
+
+### 8.6. Registrar las operaciones importantes
+
+Podemos registrar determinadas operaciones para facilitar la auditoría:
+
+- Accesos a documentos privados.
+- Intentos de acceso a recursos ajenos.
+- Modificaciones de datos.
+- Eliminaciones.
+- Cambios de permisos.
+- Errores de autorización.
+
+Los registros no deben incluir contraseñas, identificadores de sesión completos ni otros secretos.
+
+Los registros deben almacenarse con permisos adecuados y no estar disponibles públicamente.
+
+### 8.7. No almacenar información sensible innecesaria en la sesión
+
+En `$_SESSION` debemos guardar únicamente la información necesaria para identificar al usuario y aplicar sus permisos.
+
+Por ejemplo:
+
+```php
+$_SESSION["usuario_id"];
+$_SESSION["usuario"];
+$_SESSION["rol"];
+```
+
+No debemos almacenar:
+
+- Contraseñas originales.
+- Hashes de contraseñas sin necesidad.
+- Datos bancarios.
+- Documentos completos.
+- Información privada que pueda recuperarse de forma segura desde la base de datos.
+
+La sesión debe contener la información mínima necesaria.
+
+---
 
 ## 9. Verificación del aislamiento y pruebas de seguridad
 
-Una aplicación puede parecer que funciona correctamente y, sin embargo, permitir que un usuario acceda a información de otro.
+No es suficiente con programar las comprobaciones. Debemos verificar que realmente funcionan.
 
-Por eso es necesario realizar pruebas específicas para comprobar que el aislamiento se cumple.
+Para ello realizaremos pruebas utilizando diferentes cuentas.
 
-### Preparación de usuarios de prueba
+### 9.1. Preparar dos usuarios de prueba
 
-Podemos crear tres cuentas:
+Creamos dos cuentas:
 
-| Usuario | Contraseña de prueba | Rol |
-|---|---|---|
-| ana | Ana1234! | cliente |
-| luis | Luis1234! | cliente |
-| admin | Admin1234! | administrador |
+| Usuario | Identificador | Rol |
+|---|---:|---|
+| ana | 1 | usuario |
+| carlos | 2 | usuario |
 
-Las contraseñas deben almacenarse utilizando `password_hash()` y nunca en texto plano. Estas cuentas son únicamente para el entorno de prácticas.
+Cada usuario debe disponer de varias solicitudes y, si trabajamos con documentos, de archivos privados.
 
-También crearemos varios pedidos:
+Por ejemplo:
 
-| Pedido | Propietario | Producto |
-|---|---|---|
-| 1 | ana | Portátil |
-| 2 | ana | Ratón |
-| 3 | luis | Monitor |
-| 4 | luis | Teclado |
+| Solicitud | Propietario |
+|---:|---|
+| 1 | Ana |
+| 2 | Carlos |
+| 3 | Ana |
+| 4 | Carlos |
 
-### Pruebas que debemos realizar
+### 9.2. Comprobar el aislamiento de las consultas
 
-**Prueba 1. Acceso a los datos propios**
+Iniciamos sesión como Ana.
 
-- Iniciar sesión como Ana.
-- Consultar sus pedidos.
-- Comprobar que aparecen únicamente los pedidos 1 y 2.
+Accedemos a `mis_solicitudes.php`.
 
-**Prueba 2. Acceso a datos ajenos**
+El resultado debe mostrar únicamente:
 
-- Iniciar sesión como Ana.
-- Intentar acceder al pedido 3 modificando su identificador en la URL.
-- Comprobar que la aplicación impide el acceso.
+- Solicitud 1.
+- Solicitud 3.
 
-**Prueba 3. Modificación de registros**
+A continuación, iniciamos sesión como Carlos.
 
-- Iniciar sesión como Luis.
-- Intentar modificar el pedido 1.
-- Comprobar que no se modifica.
+El resultado debe mostrar únicamente:
 
-**Prueba 4. Acceso a operaciones administrativas**
+- Solicitud 2.
+- Solicitud 4.
 
-- Iniciar sesión como Ana.
-- Intentar acceder al panel de administración.
-- Comprobar que aparece un mensaje de acceso denegado.
+Si Ana puede consultar las solicitudes de Carlos, el aislamiento no funciona correctamente.
 
-**Prueba 5. Aislamiento de archivos**
+### 9.3. Comprobar la manipulación de identificadores
 
-- Iniciar sesión como Ana.
-- Intentar descargar un archivo propiedad de Luis.
-- Comprobar que la aplicación no permite la descarga.
+Iniciamos sesión como Ana y accedemos a una de sus solicitudes.
 
-**Prueba 6. Separación de sesiones**
+Modificamos manualmente el identificador de la URL para intentar consultar una solicitud de Carlos.
 
-- Abrir dos navegadores o perfiles diferentes.
-- Iniciar sesión con Ana en uno y Luis en otro.
-- Comprobar que cada navegador mantiene su propia identidad y sus propios datos.
+Por ejemplo:
 
-**Prueba 7. Acceso sin autenticación**
+```text
+ver_solicitud.php?id=2
+```
 
-- Cerrar sesión.
-- Intentar acceder directamente a una página privada.
-- Comprobar que la aplicación redirige al inicio de sesión o deniega el acceso.
+El resultado esperado es que la aplicación no muestre la información de Carlos.
 
-### Registro de resultados
+La misma comprobación debe realizarse con las operaciones de modificación y eliminación.
 
-Para documentar las pruebas podemos utilizar una tabla:
+### 9.4. Comprobar la creación de registros
 
-| Prueba | Resultado esperado | Resultado obtenido |
-|---|---|---|
-| Consulta de pedidos propios | Solo aparecen los propios | |
-| Consulta de pedidos ajenos | Acceso denegado | |
-| Modificación de pedidos ajenos | Operación rechazada | |
-| Acceso al panel de administración | Solo administradores | |
-| Descarga de archivos ajenos | Acceso denegado | |
-| Separación de sesiones | Cada usuario conserva su identidad | |
-| Acceso sin autenticación | Acceso denegado | |
+Iniciamos sesión como Ana y creamos una solicitud.
 
-Una aplicación habrá superado estas comprobaciones cuando cada usuario pueda trabajar con sus propios recursos y no pueda acceder ni modificar los de otros usuarios sin autorización.
+Comprobamos en MariaDB que el campo `usuario_id` contiene el identificador de Ana.
 
-## 10. Actividades propuestas: aislamiento del entorno de cada usuario con PHP
+Después intentamos manipular los datos enviados desde el navegador para introducir el identificador de Carlos.
 
-En las siguientes actividades se desarrollará progresivamente una aplicación web de gestión de una tienda informática. Se utilizará PHP, una base de datos MySQL o MariaDB y el entorno XAMPP.
+El servidor debe ignorar cualquier propietario enviado por el cliente y utilizar el identificador almacenado en la sesión.
 
-El proyecto dará continuidad a los contenidos anteriores del RA5: funciones, formularios, sesiones, autenticación y control de acceso.
+### 9.5. Comprobar el aislamiento de archivos
 
-### Actividad 1. Identificación de usuarios mediante sesiones
+Subimos un documento como Ana.
 
-**Objetivo:** utilizar sesiones PHP para identificar a los usuarios conectados.
+Comprobamos que:
 
-Desarrolla una aplicación que permita:
+- Ana puede descargarlo.
+- Carlos no puede descargarlo.
+- Un usuario no autenticado no puede descargarlo.
+- No existe una URL pública que permita acceder directamente al archivo.
+- Modificar el identificador del documento no permite acceder a documentos ajenos.
 
-1. Iniciar una sesión mediante `session_start()`.
-2. Guardar el identificador, nombre y rol de un usuario en `$_SESSION`.
-3. Mostrar un mensaje personalizado con su nombre.
-4. Crear una página que compruebe si existe una sesión.
-5. Crear un botón para cerrar la sesión.
+### 9.6. Comprobar las sesiones
 
-**Comprobación:** al cerrar la sesión, el usuario no debe poder acceder a las páginas privadas.
+Realizamos las siguientes pruebas:
 
-### Actividad 2. Creación de usuarios y pedidos
+1. Iniciar sesión como Ana.
+2. Acceder a una página privada.
+3. Cerrar sesión.
+4. Intentar volver a la página privada.
+5. Comprobar que se solicita autenticación.
+6. Iniciar sesión como Carlos en otra sesión de navegador.
+7. Comprobar que no se muestran los datos de Ana.
 
-**Objetivo:** organizar la información para poder separar los datos de cada usuario.
+Para probar dos usuarios simultáneamente podemos utilizar dos perfiles de navegador diferentes o una ventana privada.
 
-Crea una base de datos denominada `tienda_informatica` con las siguientes tablas:
+### 9.7. Tabla de pruebas
 
-**Tabla `usuarios`:**
+Documentaremos los resultados:
 
-- id
-- nombre
-- email
-- password
-- rol
+| Prueba | Resultado esperado |
+|---|---|
+| Ana consulta sus solicitudes | Acceso permitido |
+| Ana consulta una solicitud de Carlos | Acceso denegado |
+| Carlos consulta sus solicitudes | Acceso permitido |
+| Carlos modifica una solicitud de Ana | Operación denegada |
+| Ana elimina una solicitud de Carlos | Operación denegada |
+| Usuario sin sesión consulta información privada | Acceso denegado |
+| Ana descarga un documento propio | Acceso permitido |
+| Carlos descarga un documento de Ana | Acceso denegado |
+| Ana intenta modificar el propietario de una solicitud | El servidor mantiene su identidad |
+| Usuario modifica preferencias de otra cuenta | Operación denegada |
 
-**Tabla `pedidos`:**
+### 9.8. Verificar los registros y errores
 
-- id
-- usuario_id
-- producto
-- importe
-- fecha
+Durante las pruebas podemos consultar los registros de Apache:
 
-Introduce al menos tres usuarios y cuatro pedidos.
+```bash
+sudo tail -f /var/log/apache2/error.log
+```
 
-Cada pedido deberá estar relacionado con el usuario que lo ha realizado.
+También debemos comprobar que:
 
-**Comprobación:** consulta los registros y verifica que cada pedido tiene asociado un propietario.
+- No aparecen errores PHP inesperados.
+- No se muestran rutas internas.
+- No se revelan consultas SQL.
+- No se registran contraseñas.
+- Los accesos denegados se gestionan correctamente.
 
-### Actividad 3. Mostrar únicamente los pedidos del usuario conectado
+La verificación debe demostrar que los usuarios no pueden acceder a información ajena, incluso cuando manipulan las peticiones HTTP.
 
-**Objetivo:** limitar las consultas a los registros pertenecientes al usuario autenticado.
+---
 
-Desarrolla una página `mis_pedidos.php` que:
+## 10. Actividades propuestas
 
-1. Compruebe que existe una sesión.
-2. Obtenga el identificador del usuario desde `$_SESSION`.
-3. Consulte la tabla `pedidos`.
-4. Muestre únicamente los pedidos del usuario conectado.
-5. Utilice consultas preparadas mediante PDO.
+Las siguientes actividades permitirán implementar y verificar el aislamiento de usuarios en una aplicación web mediante PHP, MariaDB, PDO y sesiones.
 
-**Comprobación:** inicia sesión con dos usuarios diferentes y verifica que cada uno visualiza únicamente sus pedidos.
+Todas se realizarán sobre Ubuntu Server con Apache y PHP instalados durante la UP1.
 
-### Actividad 4. Protección frente al acceso a pedidos ajenos
+### Actividad 1. Analizar el aislamiento de usuarios
 
-**Objetivo:** impedir que un usuario acceda a registros de otros usuarios modificando una URL.
+Imagina una aplicación web utilizada por diferentes personas para registrar solicitudes.
 
-Desarrolla una página `detalle_pedido.php` que reciba el identificador del pedido.
+Identifica qué información debería ser privada y qué información podría ser pública.
+
+Elabora una tabla que incluya:
+
+- Tipo de información.
+- Usuario propietario.
+- Operaciones permitidas.
+- Riesgos si otro usuario accede a ella.
+- Mecanismo necesario para aislarla.
+
+Explica la diferencia entre autenticación, autorización y aislamiento.
+
+### Actividad 2. Diseñar una base de datos con propietarios
+
+Partiendo de la base de datos `usuarios_web` de la unidad anterior, crea las tablas necesarias para almacenar solicitudes.
+
+La tabla `solicitudes` deberá incluir:
+
+- Identificador.
+- Identificador del propietario.
+- Descripción.
+- Fecha.
+- Estado.
+
+Debes:
+
+1. Establecer una clave primaria.
+2. Crear una clave foránea hacia `usuarios`.
+3. Impedir que existan solicitudes sin propietario.
+4. Crear un índice sobre `usuario_id`.
+5. Introducir varios usuarios.
+6. Introducir solicitudes de diferentes propietarios.
+
+Incluye el código SQL y capturas de las tablas creadas.
+
+### Actividad 3. Implementar la consulta de información propia
+
+Crea un documento `mis_solicitudes.php`.
+
+El documento deberá:
+
+1. Comprobar que el usuario ha iniciado sesión.
+2. Recuperar su identificador desde `$_SESSION`.
+3. Consultar exclusivamente sus solicitudes.
+4. Utilizar una consulta preparada mediante PDO.
+5. Mostrar la descripción, fecha y estado.
+6. Escapar los datos antes de mostrarlos en HTML.
+7. Mostrar un mensaje cuando no existan solicitudes.
+
+Realiza pruebas con dos usuarios diferentes.
+
+### Actividad 4. Impedir el acceso a registros ajenos
+
+Crea un documento `ver_solicitud.php` que permita consultar una solicitud mediante su identificador.
 
 La aplicación deberá:
 
-1. Comprobar que el usuario ha iniciado sesión.
-2. Validar el identificador recibido.
-3. Consultar el pedido solicitado.
-4. Comprobar que pertenece al usuario conectado.
-5. Mostrar sus datos únicamente si está autorizado.
+1. Validar el identificador recibido.
+2. Comprobar que existe una sesión autenticada.
+3. Consultar la solicitud mediante PDO.
+4. Comprobar que pertenece al usuario de la sesión.
+5. Mostrar la información únicamente cuando el acceso esté permitido.
+6. Rechazar las peticiones de acceso a registros ajenos.
 
-Realiza pruebas modificando manualmente el identificador del pedido en la URL.
+Prueba a modificar manualmente el identificador de la URL.
 
-**Comprobación:** un usuario nunca debe poder consultar pedidos de otra cuenta.
+Incluye capturas que demuestren el funcionamiento correcto.
 
-### Actividad 5. Modificación segura de pedidos
+### Actividad 5. Aislar la creación y modificación de registros
 
-**Objetivo:** garantizar que un usuario solamente puede modificar sus propios registros.
+Amplía la aplicación para permitir que los usuarios creen y modifiquen sus propias solicitudes.
 
-Desarrolla un formulario para modificar el producto de un pedido.
+Implementa:
 
-El procesamiento deberá:
+- `nueva_solicitud.php`.
+- `guardar_solicitud.php`.
+- `editar_solicitud.php`.
+- `actualizar_solicitud.php`.
 
-- Comprobar la sesión.
-- Validar los datos recibidos.
-- Obtener el identificador del usuario desde la sesión.
-- Utilizar una consulta preparada.
-- Incluir la condición `usuario_id` en la consulta de actualización.
-- Mostrar un mensaje de confirmación o error.
+Debes garantizar que:
 
-**Comprobación:** intenta modificar un pedido perteneciente a otro usuario y documenta el resultado.
+1. El propietario se obtiene desde la sesión.
+2. El usuario no puede elegir otro propietario.
+3. Las consultas utilizan parámetros preparados.
+4. Solo se pueden modificar registros propios.
+5. Se validan los datos recibidos.
+6. Las operaciones que modifican información utilizan POST.
+7. Se implementa protección CSRF.
 
-### Actividad 6. Aislamiento de archivos de usuarios
+Comprueba que un usuario no puede crear ni modificar registros en nombre de otra persona.
 
-**Objetivo:** proteger los documentos privados de cada usuario.
+### Actividad 6. Implementar la eliminación segura
 
-Amplía la aplicación para permitir que cada usuario tenga archivos asociados a su cuenta.
+Añade la posibilidad de eliminar solicitudes propias.
 
-Crea una tabla `archivos` con los siguientes campos:
+El documento que procesa la eliminación deberá:
 
-- id
-- usuario_id
-- nombre_original
-- nombre_interno
-- fecha_subida
+1. Comprobar la autenticación.
+2. Comprobar que la petición utiliza POST.
+3. Validar el identificador.
+4. Comprobar el token CSRF.
+5. Obtener el propietario desde la sesión.
+6. Ejecutar una consulta que compruebe el identificador y el propietario.
+7. Redirigir al listado después de procesar la operación.
 
-Implementa una página que permita consultar los archivos del usuario conectado.
+Realiza pruebas intentando eliminar solicitudes de otros usuarios.
 
-El sistema deberá comprobar la propiedad del archivo antes de permitir su descarga.
+### Actividad 7. Implementar el aislamiento de documentos
 
-Los documentos privados se almacenarán fuera del directorio público del servidor siempre que sea posible.
+Amplía la aplicación para que los usuarios puedan almacenar documentos privados.
 
-**Comprobación:** intenta acceder desde una cuenta a un archivo perteneciente a otra.
+Debes:
 
-### Actividad 7. Protección de las sesiones
+1. Crear el directorio `/var/lib/aplicacion/documentos`.
+2. Configurar los permisos adecuados.
+3. Crear la tabla `documentos`.
+4. Relacionar cada documento con su propietario.
+5. Generar nombres internos aleatorios.
+6. Validar los archivos subidos.
+7. Almacenar los documentos fuera de `/var/www/html/`.
+8. Crear un documento PHP para descargarlos.
+9. Comprobar la propiedad antes de entregar cada archivo.
+10. Impedir que se acceda directamente a los documentos mediante una URL pública.
 
-**Objetivo:** aplicar medidas para proteger la identidad de los usuarios.
+Realiza pruebas con dos usuarios diferentes.
 
-Modifica la aplicación para:
+### Actividad 8. Aislar las preferencias de cada usuario
 
-1. Regenerar el identificador de sesión después del inicio de sesión.
-2. Configurar las cookies de sesión con las opciones de seguridad adecuadas.
-3. Evitar almacenar contraseñas en las variables de sesión.
-4. Destruir correctamente la sesión al cerrar sesión.
-5. Impedir el acceso a páginas privadas cuando no exista una sesión autenticada.
+Crea una tabla `preferencias` que permita almacenar:
 
-**Comprobación:** documenta el comportamiento de la aplicación antes y después de cerrar sesión.
+- Idioma.
+- Número de elementos por página.
+- Formato de fecha.
 
-### Actividad 8. Control de permisos según el rol
+Desarrolla un documento `preferencias.php` que permita consultar y modificar la configuración personal.
 
-**Objetivo:** separar las operaciones que pueden realizar los clientes y los administradores.
+El sistema deberá garantizar que:
 
-Configura dos tipos de usuarios:
+- Cada usuario consulta sus propias preferencias.
+- Cada usuario modifica únicamente sus preferencias.
+- No se utiliza ningún identificador de propietario enviado por el navegador.
+- Los valores introducidos se validan en PHP.
+- Se utilizan consultas preparadas.
 
-- **Cliente:** puede consultar y modificar sus propios datos y pedidos.
-- **Administrador:** puede gestionar usuarios y consultar todos los pedidos.
+Comprueba que modificar las preferencias de Ana no altera las de Carlos.
 
-Desarrolla:
+### Actividad 9. Realizar una auditoría de aislamiento
 
-- Una página `area_cliente.php`.
-- Una página `area_administracion.php`.
-- Una función `requiereAutenticacion()`.
-- Una función `requiereRol()`.
+Realiza una auditoría de seguridad de la aplicación desarrollada.
 
-**Comprobación:** inicia sesión con ambos perfiles e intenta acceder a las páginas que no les corresponden.
+Debes comprobar:
 
-### Actividad 9. Auditoría del aislamiento de usuarios
+1. Acceso a documentos sin iniciar sesión.
+2. Manipulación de identificadores mediante GET.
+3. Manipulación de datos enviados mediante POST.
+4. Consulta de registros ajenos.
+5. Modificación de registros ajenos.
+6. Eliminación de registros ajenos.
+7. Descarga de documentos de otros usuarios.
+8. Manipulación de propietarios.
+9. Acceso después de cerrar sesión.
+10. Separación de preferencias entre usuarios.
 
-**Objetivo:** verificar que la aplicación impide accesos no autorizados.
+Para cada prueba documenta:
 
-Realiza una auditoría de seguridad sobre la aplicación desarrollada.
+- Objetivo.
+- Procedimiento.
+- Resultado esperado.
+- Resultado obtenido.
+- Captura de pantalla.
+- Posibles errores encontrados.
+- Solución aplicada.
 
-Deberás comprobar:
+### Actividad 10. Desarrollo de una aplicación web con aislamiento completo de usuarios
 
-1. Que cada usuario solamente consulta sus pedidos.
-2. Que no puede modificar registros ajenos.
-3. Que no puede descargar archivos de otros usuarios.
-4. Que los usuarios normales no acceden al panel administrativo.
-5. Que las páginas privadas no son accesibles sin iniciar sesión.
-6. Que las consultas a la base de datos utilizan parámetros.
-7. Que las sesiones se gestionan correctamente.
-8. Que los formularios comprueban los permisos y la propiedad de los recursos.
+Desarrolla una aplicación web de gestión de solicitudes personales.
 
-Elabora una tabla con las pruebas realizadas, los resultados esperados, los resultados obtenidos y las posibles incidencias detectadas.
+La aplicación deberá permitir que diferentes usuarios se registren, inicien sesión y gestionen sus propios recursos.
 
-Si encuentras vulnerabilidades, corrige el código y repite las pruebas.
+**Zona de acceso:**
 
-### Actividad 10. Proyecto final: aplicación web con aislamiento completo de usuarios
+- `registro.php`: formulario de registro.
+- `registrar.php`: procesamiento del registro.
+- `login.php`: formulario de identificación.
+- `autenticar.php`: comprobación de credenciales.
+- `salir.php`: cierre de sesión.
 
-**Objetivo:** desarrollar una aplicación web que garantice la separación de los datos y recursos de cada usuario.
+**Zona privada:**
 
-Partiendo de las actividades anteriores, completa una tienda informática con la siguiente estructura:
+- `privado.php`: página principal del usuario.
+- `mis_solicitudes.php`: listado de solicitudes propias.
+- `nueva_solicitud.php`: formulario de creación.
+- `guardar_solicitud.php`: almacenamiento de solicitudes.
+- `ver_solicitud.php`: consulta de una solicitud.
+- `editar_solicitud.php`: modificación de solicitudes.
+- `eliminar_solicitud.php`: eliminación de solicitudes.
+- `preferencias.php`: configuración personal.
+- `mis_documentos.php`: listado de documentos propios.
+- `descargar.php`: descarga controlada de documentos.
 
-```text
-UP5_9_Tienda/
-├── index.php
-├── login.php
-├── registro.php
-├── logout.php
-├── conexion.php
-├── includes/
-│   ├── seguridad.php
-│   ├── funciones.php
-│   └── cabecera.php
-├── cliente/
-│   ├── panel.php
-│   ├── mis_pedidos.php
-│   ├── detalle_pedido.php
-│   ├── modificar_pedido.php
-│   └── mis_archivos.php
-├── administrador/
-│   ├── panel.php
-│   ├── usuarios.php
-│   └── pedidos.php
-└── privados/
-    ├── usuario_1/
-    ├── usuario_2/
-    └── usuario_3/
-```
+**Base de datos:**
 
-La aplicación deberá cumplir los siguientes requisitos:
+La aplicación deberá disponer de las tablas:
 
-- Permitir registrar e iniciar sesión con diferentes usuarios.
-- Almacenar las contraseñas mediante `password_hash()`.
-- Mantener la identidad del usuario mediante sesiones PHP.
-- Diferenciar entre clientes y administradores.
-- Permitir que cada cliente consulte únicamente sus pedidos.
-- Impedir que un cliente modifique pedidos de otros usuarios.
-- Permitir que los clientes consulten sus propios archivos.
-- Impedir la descarga de documentos de otros usuarios.
-- Permitir que los administradores gestionen los usuarios.
-- Permitir que los administradores consulten todos los pedidos.
-- Comprobar los permisos en el servidor en todas las páginas protegidas.
-- Utilizar consultas preparadas para acceder a la base de datos.
-- Validar los datos recibidos mediante formularios.
-- Proteger las sesiones y los formularios.
-- Evitar que los usuarios puedan acceder directamente a directorios privados.
+- `usuarios`.
+- `solicitudes`.
+- `preferencias`.
+- `documentos`.
 
-**Documentación que se debe entregar:**
+**Requisitos de seguridad:**
 
-1. Explicación de la estructura de la aplicación.
-2. Capturas de la base de datos y sus relaciones.
-3. Explicación del funcionamiento de las sesiones.
-4. Capturas del acceso como cliente y administrador.
-5. Capturas de los pedidos de diferentes usuarios.
-6. Pruebas de intentos de acceso a datos ajenos.
-7. Pruebas de modificación de registros de otros usuarios.
-8. Pruebas de acceso a archivos privados.
-9. Descripción de los errores encontrados y sus soluciones.
-10. Conclusiones sobre la importancia del aislamiento de usuarios en aplicaciones web.
+1. Cada usuario tendrá un identificador único.
+2. Las contraseñas se almacenarán mediante `password_hash()`.
+3. La autenticación se realizará mediante sesiones PHP.
+4. El identificador del usuario se obtendrá desde la sesión.
+5. Todas las consultas privadas comprobarán la propiedad del recurso.
+6. Las operaciones de modificación y eliminación comprobarán el propietario.
+7. Los documentos se almacenarán fuera del directorio público.
+8. Las descargas comprobarán la propiedad del archivo.
+9. Las operaciones que modifican información utilizarán protección CSRF.
+10. Las consultas a MariaDB utilizarán PDO y consultas preparadas.
+11. Los datos se validarán en PHP.
+12. Los datos mostrados en HTML se escaparán correctamente.
+13. Se aplicará el principio de mínimo privilegio.
+14. Los errores internos no se mostrarán al usuario.
+15. Se realizarán pruebas con al menos dos usuarios diferentes.
 
-**Criterio de superación:** la aplicación debe demostrar que cada usuario dispone de un entorno independiente y que no puede consultar, modificar ni descargar información de otros usuarios sin disponer de los permisos correspondientes. Todas las comprobaciones deben realizarse en el servidor mediante PHP, sin confiar únicamente en las restricciones visuales de la interfaz.
+**Pruebas obligatorias:**
 
--->
+Debes demostrar mediante capturas que:
+
+- Ana puede consultar sus solicitudes.
+- Carlos puede consultar sus solicitudes.
+- Ana no puede consultar las solicitudes de Carlos.
+- Carlos no puede modificar las solicitudes de Ana.
+- Ana no puede eliminar las solicitudes de Carlos.
+- Cada usuario dispone de sus propias preferencias.
+- Cada usuario puede descargar sus documentos.
+- Un usuario no puede descargar documentos de otra persona.
+- Un usuario sin sesión no puede acceder a la zona privada.
+- La aplicación mantiene el aislamiento aunque se manipulen los identificadores de las URL.
+
+**Entrega:**
+
+El alumnado entregará un documento PDF que incluya:
+
+1. Descripción del funcionamiento de la aplicación.
+2. Diseño de la base de datos.
+3. Estructura de directorios y archivos PHP.
+4. Código de las consultas que garantizan el aislamiento.
+5. Código de las comprobaciones de propiedad.
+6. Capturas de la aplicación con diferentes usuarios.
+7. Pruebas de acceso permitido y denegado.
+8. Pruebas de aislamiento de documentos.
+9. Errores encontrados y soluciones aplicadas.
+10. Conclusiones sobre las medidas de seguridad implementadas.
+
+Las capturas deberán estar centradas, ser legibles y estar acompañadas de una descripción técnica.
+
+Se valorará especialmente que el alumnado sea capaz de demostrar que cada usuario dispone de un entorno independiente, que los datos se encuentran correctamente asociados a sus propietarios y que ninguna operación permite acceder o modificar recursos de otras cuentas sin autorización.

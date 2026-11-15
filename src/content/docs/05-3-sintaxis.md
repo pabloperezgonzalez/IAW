@@ -6,45 +6,51 @@ title: 🚀 UP5.3. Sintaxis básica de PHP y gestión de datos - CE5.c)
 
 | Criterio de evaluación | Tipo | Ponderación |
 |:-----------|:-----:|:-----:|
-| c) Se ha reconocido la sintaxis básica de un lenguaje de guiones concreto. | Teórico-práctico | 15 % |
+| c) Se ha reconocido la sintaxis básica de un lenguaje de guiones concreto. | Práctico | 15 % |
+
+**⚠️⚠️ Guarden los móviles, cierren las ventanas del navegador que os distraigan y abróchense los cinturones, porque lo que vamos a ver en esta unidad es el ABC del PHP. Si esta UP no la entendéis, dad por suspendidos los RA5 y RA6 ⚠️⚠️.**
 
 ### 1. Introducción
-<!-- 
+PHP (*PHP: Hypertext Preprocessor*) es un lenguaje de programación diseñado principalmente para desarrollar aplicaciones web que se ejecutan en el servidor. A diferencia de HTML, que describe la estructura y el contenido de una página web, PHP permite generar contenido dinámico y realizar operaciones en el servidor.
 
-# UP5.3. Sintaxis básica de PHP y gestión de datos
+Cuando un usuario solicita una página PHP:
 
-## 1. Introducción a PHP y su sintaxis
+1. El navegador envía una petición HTTP al servidor.
+2. Apache recibe la petición y la deriva al intérprete de PHP.
+3. PHP ejecuta el código incluido en el archivo.
+4. El servidor devuelve el resultado generado, normalmente HTML.
+5. El navegador recibe e interpreta ese HTML.
 
-PHP (*PHP: Hypertext Preprocessor*) es un lenguaje de programación que se ejecuta en el servidor y permite desarrollar aplicaciones web dinámicas.
+**Características principales de PHP:**
 
-A diferencia de HTML, que se utiliza para definir la estructura de una página web, PHP permite ejecutar instrucciones, almacenar información, realizar operaciones y generar contenido dinámico.
+- Es un lenguaje interpretado.
+- Su código se ejecuta en el servidor.
+- Puede integrarse directamente en documentos HTML.
+- Es multiplataforma.
+- Permite trabajar con archivos, bases de datos y otros recursos del servidor.
+- Es compatible con Apache mediante los módulos o configuraciones correspondientes.
 
-Para trabajar con PHP necesitamos:
+En esta unidad trabajaremos con PHP utilizando el entorno Ubuntu Server con Apache y PHP instalado durante la UP1.
 
-- Un servidor web, como Apache.
-- El intérprete de PHP.
-- Un editor de código.
-- Un navegador web para comprobar los resultados.
-
-En este módulo utilizaremos XAMPP, que incorpora Apache, PHP y MariaDB.
-
-Los archivos PHP utilizan la extensión `.php`. Para que el código se ejecute correctamente, debemos acceder a ellos a través del servidor web y no abrirlos directamente desde el explorador de archivos.
-
-Por ejemplo, si creamos el archivo `index.php` dentro de la carpeta `htdocs/UP5_3`, podremos acceder a él mediante:
-
-`http://localhost/UP5_3/`
-
-La estructura básica de un archivo PHP es la siguiente:
+### 2. Estructura básica de un archivo PHP
+Los archivos PHP utilizan la extensión `.php`. El código PHP se escribe entre las etiquetas de apertura `<?php` y cierre `?>`. Ejemplo:
 
 ```php
 <?php
-    // Aquí escribiremos las instrucciones PHP
+echo "Hola, mundo";
 ?>
 ```
 
-Las etiquetas `<?php` y `?>` indican el inicio y el final de un bloque de código PHP.
+La instrucción `echo` permite mostrar información en la salida generada por PHP. Cuando PHP procesa este archivo, el navegador recibe:
 
-Cuando combinamos PHP con HTML, podemos alternar ambos tipos de contenido dentro del mismo archivo.
+```html
+Hola, mundo
+```
+
+No recibe el código PHP original, sino el resultado de su ejecución.
+
+#### 2.1. Integración de PHP con HTML
+PHP puede incluirse dentro de un documento HTML para generar contenido dinámico.
 
 ```php
 <!DOCTYPE html>
@@ -55,113 +61,60 @@ Cuando combinamos PHP con HTML, podemos alternar ambos tipos de contenido dentro
 </head>
 <body>
 
-    <h1>Mi primera aplicación</h1>
+    <h1>Mi primera aplicación web</h1>
 
     <?php
-        echo "Hola, mundo. Estoy utilizando PHP.";
+    echo "Esta información ha sido generada por PHP";
     ?>
 
 </body>
 </html>
 ```
 
-En este ejemplo, el servidor ejecuta la instrucción PHP y genera el contenido que posteriormente recibirá el navegador.
+Es habitual omitir la etiqueta de cierre `?>` cuando un archivo contiene exclusivamente código PHP. Así se evitan posibles espacios o caracteres accidentales después del cierre.
 
-## 2. Comentarios, instrucciones y delimitación del código
-
-Los comentarios permiten añadir explicaciones dentro del código sin que estas se ejecuten.
-
-Son especialmente útiles para documentar los programas, explicar operaciones complejas y facilitar su mantenimiento.
-
-PHP admite tres formas habituales de escribir comentarios:
-
-**Comentarios de una línea con `//`:**
+#### 2.2. Comentarios en PHP
+Los comentarios permiten documentar el código sin que sean ejecutados.
 
 ```php
 <?php
-    // Este es un comentario de una línea
-    echo "Bienvenido a PHP";
-?>
+
+// Comentario de una línea
+
+# También se puede utilizar esta sintaxis
+
+/*
+Comentario
+de varias líneas
+*/
+
+echo "Aplicación de prueba";
+
 ```
 
-**Comentarios de una línea con `#`:**
+Es recomendable utilizar comentarios para explicar las partes importantes del código, especialmente cuando se trabaja en proyectos con varios archivos.
+
+### 3. Variables y constantes
+Las variables permiten almacenar información durante la ejecución de un programa. En PHP, todas las variables comienzan con el símbolo `$`.
+
+#### 3.1. Declaración de variables
+No es necesario indicar previamente el tipo de dato de una variable. PHP lo determina a partir del valor asignado.
 
 ```php
 <?php
-    # También podemos utilizar la almohadilla
-    echo "Aprendiendo PHP";
-?>
+
+$nombre = "Teclado mecánico";
+$precio = 49.95;
+$unidades = 15;
+$disponible = true;
+
+echo $nombre;
+
 ```
 
-**Comentarios de varias líneas con `/* */`:**
-
-```php
-<?php
-    /*
-        Este comentario ocupa
-        varias líneas.
-        Podemos explicar aquí
-        el funcionamiento del programa.
-    */
-
-    echo "Programa iniciado";
-?>
-```
-
-Las instrucciones PHP suelen terminar con un punto y coma (`;`).
-
-```php
-<?php
-    echo "Primera instrucción";
-    echo "Segunda instrucción";
-    echo "Tercera instrucción";
-?>
-```
-
-Si olvidamos determinados puntos y coma, paréntesis o llaves, podemos provocar errores de sintaxis que impedirán ejecutar correctamente el programa.
-
-También debemos tener en cuenta algunas reglas generales:
-
-- PHP distingue entre mayúsculas y minúsculas en los nombres de las variables.
-- Las palabras reservadas del lenguaje no deben utilizarse como nombres de variables.
-- Las cadenas de texto se escriben entre comillas simples o dobles.
-- Las instrucciones deben respetar las reglas sintácticas del lenguaje.
-- Los bloques de código se delimitan normalmente mediante llaves `{ }`.
-
-**Importante:** los nombres de las funciones y las palabras reservadas de PHP no distinguen entre mayúsculas y minúsculas, pero los nombres de las variables sí.
-
-## 3. Variables y constantes
-
-Las variables permiten almacenar información durante la ejecución de un programa.
-
-En PHP, todas las variables comienzan con el símbolo `$`, seguido de un nombre.
-
-Por ejemplo:
-
-```php
-<?php
-    $nombre = "Carlos";
-    $edad = 25;
-    $altura = 1.80;
-
-    echo $nombre;
-    echo $edad;
-    echo $altura;
-?>
-```
-
-En este ejemplo hemos creado tres variables:
-
-- `$nombre`: almacena una cadena de texto.
-- `$edad`: almacena un número entero.
-- `$altura`: almacena un número decimal.
-
-### Reglas para nombrar variables
-
-Los nombres de las variables deben cumplir las siguientes condiciones:
-
-- Deben comenzar con el símbolo `$`.
-- Después del símbolo `$`, deben comenzar por una letra o guion bajo (`_`).
+#### 3.2. Reglas para nombrar variables
+- Deben comenzar con `$`.
+- Después del símbolo `$`, el nombre debe comenzar por una letra o un guion bajo.
 - No pueden comenzar por un número.
 - Pueden contener letras, números y guiones bajos.
 - No pueden contener espacios.
@@ -171,677 +124,770 @@ Por ejemplo:
 
 ```php
 <?php
-    $nombre = "Ana";
-    $nombreCompleto = "Ana García";
-    $_contador = 10;
-    $precio_producto = 25.50;
 
-    // Incorrecto:
-    // $2nombre = "Ana";
-    // $nombre completo = "Ana García";
-?>
+$producto = "Ratón";
+$Producto = "Monitor";
+
+echo $producto;
+echo $Producto;
+
 ```
 
-### Modificación del valor de una variable
+Aunque los nombres se parecen, son dos variables diferentes.
 
-El contenido de una variable puede cambiar durante la ejecución del programa.
+#### 3.3. Asignación y modificación
+El operador `=` permite asignar un valor a una variable.
 
 ```php
 <?php
-    $contador = 1;
 
-    echo $contador;
+$stock = 20;
 
-    $contador = 2;
+$stock = 15;
 
-    echo $contador;
-?>
+echo $stock;
+
 ```
 
-### Constantes
-
-Las constantes almacenan valores que no deben modificarse durante la ejecución del programa.
-
-Se pueden definir mediante la función `define()` o mediante la palabra reservada `const`.
+El resultado será `15`, porque el segundo valor sustituye al primero. También es posible modificar el valor utilizando operadores de asignación:
 
 ```php
 <?php
-    define("IVA", 0.21);
 
-    const NOMBRE_EMPRESA = "Informática Pérez";
+$stock = 20;
 
-    echo IVA;
-    echo NOMBRE_EMPRESA;
-?>
+$stock += 5;
+$stock -= 3;
+
+echo $stock;
+
 ```
 
-Las constantes definidas de esta forma no llevan el símbolo `$` cuando se utilizan.
+El resultado será `22`.
 
-Se recomienda utilizar nombres descriptivos y, habitualmente, mayúsculas para distinguirlas de las variables.
-
-## 4. Tipos de datos en PHP
-
-PHP permite trabajar con diferentes tipos de datos. Aunque es un lenguaje de tipado dinámico, resulta importante conocer qué información puede almacenar cada variable.
-
-Los principales tipos de datos son:
-
-| Tipo de dato | Descripción | Ejemplo |
-|:--|:--|:--|
-| Integer | Números enteros | `25` |
-| Float | Números decimales | `19.95` |
-| String | Cadenas de texto | `"Hola"` |
-| Boolean | Valores verdadero o falso | `true` o `false` |
-| Array | Conjunto de valores | `[10, 20, 30]` |
-| Null | Ausencia de valor | `null` |
-
-### Ejemplos de tipos de datos
+#### 3.4. Constantes
+Las constantes almacenan valores que no deben modificarse durante la ejecución. Se pueden declarar mediante `define()` o utilizando `const`.
 
 ```php
 <?php
-    $edad = 20;
-    $precio = 15.75;
-    $nombre = "Laura";
-    $activo = true;
-    $notas = [7, 8, 9];
-    $telefono = null;
-?>
+
+define("IVA", 0.21);
+
+const NOMBRE_TIENDA = "Informática ASIR";
+
+echo NOMBRE_TIENDA;
+echo IVA;
+
 ```
 
-PHP permite conocer el tipo de una variable mediante la función `gettype()`.
+Por convención, los nombres de las constantes suelen escribirse en mayúsculas.
+
+### 4. Tipos de datos en PHP
+PHP dispone de diferentes tipos de datos que permiten representar información.
+
+#### 4.1. Tipos escalares
+
+| Tipo | Descripción | Ejemplo |
+|---|---|---|
+| `string` | Cadena de caracteres | `"Ordenador"` |
+| `int` | Número entero | `25` |
+| `float` | Número decimal | `799.99` |
+| `bool` | Valor lógico | `true` o `false` |
+
+Ejemplo:
 
 ```php
 <?php
-    $edad = 20;
-    $nombre = "Laura";
 
-    echo gettype($edad);
-    echo gettype($nombre);
-?>
+$producto = "Portátil";
+$unidades = 12;
+$precio = 899.99;
+$disponible = true;
+
 ```
 
-También podemos mostrar información sobre una variable mediante `var_dump()`.
+#### 4.2. Otros tipos de datos
+
+| Tipo | Descripción | Ejemplo |
+|---|---|---|
+| `array` | Colección de valores | `["ratón", "teclado"]` |
+| `object` | Instancia de una clase | `$producto` |
+| `null` | Ausencia de valor | `null` |
+
+#### 4.3. Comprobar el tipo de una variable
+PHP permite consultar el tipo de una variable mediante `gettype()`.
 
 ```php
 <?php
-    $precio = 25.50;
 
-    var_dump($precio);
-?>
+$precio = 49.95;
+
+echo gettype($precio);
+
 ```
 
-El resultado permitirá conocer tanto el tipo de dato como su valor.
+El resultado será:
 
-### Conversión de tipos
+```text
+double
+```
 
-En determinadas situaciones necesitamos convertir un valor de un tipo a otro.
+También se puede utilizar `var_dump()` para mostrar el tipo y el valor de una variable.
 
 ```php
 <?php
-    $numeroTexto = "25";
 
-    $numero = (int) $numeroTexto;
+$producto = "Monitor";
+$precio = 199.99;
 
-    var_dump($numero);
-?>
+var_dump($producto);
+var_dump($precio);
+
 ```
 
-En este caso, `(int)` convierte el contenido a un número entero.
+#### 4.4. Conversión de tipos
+PHP puede convertir automáticamente algunos valores entre diferentes tipos de datos. También podemos realizar conversiones explícitas.
 
-Otras conversiones habituales son:
+```php
+<?php
 
-- `(int)`: convierte a entero.
-- `(float)`: convierte a decimal.
-- `(string)`: convierte a cadena de texto.
-- `(bool)`: convierte a booleano.
+$unidades = "25";
 
-Debemos tener cuidado al realizar conversiones, porque algunos valores pueden perder información o producir resultados inesperados.
+$unidades = (int) $unidades;
 
-## 5. Operadores en PHP
+var_dump($unidades);
 
-Los operadores permiten realizar operaciones con variables y valores.
+```
 
-PHP dispone de diferentes tipos de operadores.
+En este ejemplo, la cadena `"25"` se convierte en un número entero. Es importante controlar los tipos de datos cuando se realizan operaciones matemáticas o se procesan datos procedentes de fuentes externas.
 
-### Operadores aritméticos
+### 5. Operadores en PHP
+Los operadores permiten realizar operaciones matemáticas, comparaciones y operaciones lógicas.
 
-Se utilizan para realizar operaciones matemáticas.
+#### 5.1. Operadores aritméticos
 
 | Operador | Operación | Ejemplo |
-|:--:|:--|:--|
+|---|---|---|
 | `+` | Suma | `$a + $b` |
 | `-` | Resta | `$a - $b` |
 | `*` | Multiplicación | `$a * $b` |
 | `/` | División | `$a / $b` |
-| `%` | Resto de la división | `$a % $b` |
+| `%` | Módulo o resto | `$a % $b` |
 | `**` | Potencia | `$a ** $b` |
 
 Ejemplo:
 
 ```php
 <?php
-    $numero1 = 20;
-    $numero2 = 5;
 
-    echo $numero1 + $numero2;
-    echo $numero1 - $numero2;
-    echo $numero1 * $numero2;
-    echo $numero1 / $numero2;
-?>
+$precio = 100;
+$unidades = 3;
+
+$total = $precio * $unidades;
+
+echo $total;
+
 ```
 
-### Operadores de asignación
+El resultado será `300`.
 
-Permiten asignar valores a las variables o modificar su contenido.
+#### 5.2. Operadores de asignación
 
-| Operador | Ejemplo | Equivalencia |
-|:--:|:--|:--|
-| `=` | `$a = 10` | Asignación |
-| `+=` | `$a += 5` | `$a = $a + 5` |
-| `-=` | `$a -= 5` | `$a = $a - 5` |
-| `*=` | `$a *= 2` | `$a = $a * 2` |
-| `/=` | `$a /= 2` | `$a = $a / 2` |
-| `%=` | `$a %= 2` | `$a = $a % 2` |
+| Operador | Equivalencia |
+|---|---|
+| `=` | `$a = 10` |
+| `+=` | `$a = $a + 10` |
+| `-=` | `$a = $a - 10` |
+| `*=` | `$a = $a * 10` |
+| `/=` | `$a = $a / 10` |
 
-### Operadores de comparación
-
-Permiten comparar dos valores y obtener un resultado booleano.
+#### 5.3. Operadores de comparación
+Permiten comparar dos valores y obtener un resultado lógico.
 
 | Operador | Significado |
-|:--:|:--|
+|---|---|
 | `==` | Igualdad de valores |
 | `===` | Igualdad de valor y tipo |
 | `!=` | Distinto |
 | `!==` | Distinto valor o tipo |
 | `>` | Mayor que |
 | `<` | Menor que |
-| `>=` | Mayor o igual que |
-| `<=` | Menor o igual que |
+| `>=` | Mayor o igual |
+| `<=` | Menor o igual |
 
-Es especialmente importante distinguir entre `==` y `===`.
+Es importante diferenciar `==` de `===`.
 
 ```php
 <?php
-    $numero = 10;
-    $texto = "10";
 
-    var_dump($numero == $texto);
-    var_dump($numero === $texto);
-?>
+$a = 10;
+$b = "10";
+
+var_dump($a == $b);
+var_dump($a === $b);
+
 ```
 
-La primera comparación devuelve `true`, porque los valores se consideran iguales después de la conversión de tipos correspondiente.
+El primer resultado será `true`, porque los valores son equivalentes. El segundo será `false`, porque los tipos de datos son diferentes.
 
-La segunda devuelve `false`, porque los tipos de datos son diferentes.
-
-### Operadores lógicos
-
-Permiten combinar varias condiciones.
+#### 5.4. Operadores lógicos
 
 | Operador | Significado |
-|:--:|:--|
-| `&&` | AND: se deben cumplir ambas condiciones |
-| `||` | OR: debe cumplirse al menos una condición |
-| `!` | NOT: invierte el resultado |
+|---|---|
+| `&&` | AND: ambas condiciones deben cumplirse |
+| `||` | OR: al menos una condición debe cumplirse |
+| `!` | NOT: invierte el valor lógico |
 
-Ejemplo:
-
-```php
-<?php
-    $edad = 25;
-    $tienePermiso = true;
-
-    var_dump($edad >= 18 && $tienePermiso);
-?>
-```
-
-El resultado será `true` porque se cumplen las dos condiciones.
-
-### Operador de concatenación
-
-El operador punto (`.`) permite unir cadenas de texto.
+#### 5.5. Operador de concatenación
+El operador `.` permite unir cadenas de texto.
 
 ```php
 <?php
-    $nombre = "Carlos";
-    $apellidos = "García";
 
-    $nombreCompleto = $nombre . " " . $apellidos;
+$marca = "Logitech";
+$modelo = "MX Master";
 
-    echo $nombreCompleto;
-?>
+$producto = $marca . " " . $modelo;
+
+echo $producto;
+
 ```
 
 El resultado será:
 
-`Carlos García`
+```text
+Logitech MX Master
+```
 
-## 6. Cadenas de texto y funciones básicas
-
-Las cadenas de texto (*strings*) permiten almacenar nombres, direcciones, mensajes y cualquier otra información textual.
-
-En PHP se pueden definir mediante comillas simples o dobles.
+También se puede utilizar `.=` para añadir contenido a una cadena existente.
 
 ```php
 <?php
-    $nombre = "María";
-    $mensaje = 'Bienvenida a nuestra aplicación';
 
-    echo $nombre;
-    echo $mensaje;
-?>
+$mensaje = "Producto: ";
+$mensaje .= "Teclado";
+
+echo $mensaje;
+
 ```
 
-Las comillas dobles permiten interpretar determinadas variables y secuencias especiales dentro de la cadena.
+### 6. Cadenas de texto y manipulación de información
+Las cadenas de texto (`string`) permiten almacenar nombres, descripciones, mensajes y cualquier otra información textual. PHP ofrece diferentes herramientas para trabajar con ellas.
+
+#### 6.1. Delimitación de cadenas
+Se pueden utilizar comillas simples o dobles.
 
 ```php
 <?php
-    $nombre = "Carlos";
 
-    echo "Bienvenido, $nombre";
-?>
+$producto = 'Ordenador';
+$mensaje = "El producto seleccionado es $producto";
+
+echo $mensaje;
+
 ```
 
-También podemos utilizar la concatenación:
+Las comillas dobles permiten interpretar variables dentro de la cadena. Con comillas simples, las variables no se sustituyen por su contenido:
 
 ```php
 <?php
-    $nombre = "Carlos";
 
-    echo "Bienvenido, " . $nombre;
-?>
+$producto = "Ordenador";
+
+echo 'Producto: $producto';
+
 ```
 
-PHP incorpora numerosas funciones para trabajar con cadenas.
+El resultado será:
 
-| Función | Utilidad | Ejemplo |
-|:--|:--|:--|
-| `strlen()` | Obtiene la longitud de una cadena en bytes | `strlen("Hola")` |
-| `strtoupper()` | Convierte a mayúsculas | `strtoupper("hola")` |
-| `strtolower()` | Convierte a minúsculas | `strtolower("HOLA")` |
-| `ucfirst()` | Convierte a mayúscula la primera letra | `ucfirst("hola")` |
-| `trim()` | Elimina espacios al principio y al final | `trim(" hola ")` |
-| `str_replace()` | Sustituye una parte del texto | `str_replace("a", "o", "casa")` |
-| `strpos()` | Busca la posición de una cadena | `strpos("Hola", "o")` |
-| `substr()` | Extrae una parte de una cadena | `substr("Informática", 0, 4)` |
-
-Ejemplo práctico:
-
-```php
-<?php
-    $nombre = "  carlos garcia  ";
-
-    $nombre = trim($nombre);
-    $nombre = ucfirst($nombre);
-
-    echo $nombre;
-?>
+```text
+Producto: $producto
 ```
 
-**Importante:** PHP trabaja habitualmente con cadenas codificadas en UTF-8. Algunas funciones, como `strlen()`, cuentan bytes y no necesariamente caracteres. Para trabajar correctamente con caracteres multibyte, como las letras acentuadas o la ñ, podemos utilizar funciones como `mb_strlen()`.
+#### 6.2. Caracteres especiales
+Se pueden utilizar caracteres especiales mediante secuencias de escape.
 
-## 7. Arrays: almacenamiento de varios valores
+| Secuencia | Significado |
+|---|---|
+| `\n` | Salto de línea |
+| `\t` | Tabulación |
+| `\"` | Comilla doble |
+| `\\` | Barra invertida |
 
-Un array permite almacenar varios valores dentro de una misma variable.
+#### 6.3. Funciones habituales para cadenas
+PHP incorpora herramientas para consultar y transformar cadenas.
 
-Son especialmente útiles para gestionar listas de usuarios, productos, asignaturas, direcciones o cualquier conjunto de datos.
-
-PHP dispone de diferentes formas de trabajar con arrays.
-
-### Arrays indexados
-
-Los arrays indexados utilizan posiciones numéricas para identificar cada elemento.
-
-```php
-<?php
-    $frutas = ["Manzana", "Pera", "Naranja"];
-
-    echo $frutas[0];
-    echo $frutas[1];
-    echo $frutas[2];
-?>
-```
-
-Las posiciones comienzan normalmente en cero.
-
-Podemos añadir nuevos elementos:
-
-```php
-<?php
-    $frutas = ["Manzana", "Pera"];
-
-    $frutas[] = "Naranja";
-
-    print_r($frutas);
-?>
-```
-
-### Arrays asociativos
-
-Los arrays asociativos utilizan claves para identificar los elementos.
-
-```php
-<?php
-    $alumno = [
-        "nombre" => "Carlos",
-        "edad" => 20,
-        "curso" => "2º ASIR"
-    ];
-
-    echo $alumno["nombre"];
-    echo $alumno["edad"];
-    echo $alumno["curso"];
-?>
-```
-
-Este tipo de array resulta especialmente útil para representar registros con diferentes campos.
-
-### Arrays multidimensionales
-
-Permiten almacenar arrays dentro de otros arrays.
-
-```php
-<?php
-    $alumnos = [
-        [
-            "nombre" => "Carlos",
-            "nota" => 8
-        ],
-        [
-            "nombre" => "Laura",
-            "nota" => 9
-        ],
-        [
-            "nombre" => "Miguel",
-            "nota" => 7
-        ]
-    ];
-
-    echo $alumnos[0]["nombre"];
-    echo $alumnos[1]["nota"];
-?>
-```
-
-Podemos mostrar todos los elementos de un array mediante `print_r()` o `var_dump()`, especialmente durante el desarrollo y las pruebas.
-
-## 8. Entrada y salida de información
-
-Un programa necesita mecanismos para mostrar información y, en muchas ocasiones, recibir datos externos.
-
-En PHP podemos utilizar diferentes instrucciones y funciones para realizar estas operaciones.
-
-### Mostrar información con echo
-
-`echo` permite mostrar una o varias cadenas de texto.
-
-```php
-<?php
-    echo "Bienvenido a PHP";
-    echo "<h1>Panel de administración</h1>";
-?>
-```
-
-También podemos mostrar el contenido de variables:
-
-```php
-<?php
-    $nombre = "Laura";
-    $edad = 22;
-
-    echo "Nombre: " . $nombre;
-    echo "Edad: " . $edad;
-?>
-```
-
-### Mostrar información con print
-
-`print` también permite mostrar información.
-
-```php
-<?php
-    print "Hola, mundo";
-?>
-```
-
-La diferencia principal es que `print` devuelve el valor entero `1`, mientras que `echo` no devuelve ningún valor. En el uso habitual para mostrar contenido, ambos cumplen una función similar.
-
-### Obtener información del servidor
-
-PHP proporciona variables predefinidas que permiten consultar información sobre la petición y el entorno de ejecución.
-
-Por ejemplo:
-
-```php
-<?php
-    echo $_SERVER["SERVER_NAME"];
-    echo $_SERVER["PHP_SELF"];
-    echo $_SERVER["REQUEST_METHOD"];
-?>
-```
-
-Algunos índices habituales de `$_SERVER` son:
-
-| Índice | Información |
-|:--|:--|
-| `SERVER_NAME` | Nombre del servidor |
-| `SERVER_SOFTWARE` | Software del servidor web |
-| `PHP_SELF` | Ruta del archivo PHP ejecutado |
-| `REQUEST_METHOD` | Método HTTP utilizado |
-| `HTTP_HOST` | Valor de la cabecera Host recibida |
-
-El contenido de estas variables depende de la petición y de la configuración del servidor.
-
-### Depuración básica
-
-Durante el desarrollo es necesario comprobar el valor de las variables y detectar posibles errores.
-
-Podemos utilizar:
-
-- `var_dump()`: muestra el tipo y el valor de una variable.
-- `print_r()`: muestra información legible sobre arrays y objetos.
-- `error_reporting()`: permite configurar qué errores se notifican.
-- `ini_set()`: permite modificar determinadas opciones de configuración durante la ejecución.
+| Función | Descripción |
+|---|---|
+| `strlen()` | Devuelve la longitud en bytes |
+| `strtoupper()` | Convierte a mayúsculas |
+| `strtolower()` | Convierte a minúsculas |
+| `trim()` | Elimina espacios al principio y al final |
+| `str_replace()` | Sustituye partes de una cadena |
+| `strpos()` | Busca la posición de una cadena dentro de otra |
+| `substr()` | Extrae una parte de una cadena |
 
 Ejemplo:
 
 ```php
 <?php
-    error_reporting(E_ALL);
-    ini_set("display_errors", "1");
 
-    $usuario = [
-        "nombre" => "Carlos",
-        "edad" => 20
-    ];
+$producto = "  teclado mecanico  ";
 
-    var_dump($usuario);
-?>
+$producto = trim($producto);
+$producto = strtoupper($producto);
+
+echo $producto;
+
 ```
 
-La visualización de errores debe limitarse al entorno de desarrollo. En producción, los errores deben registrarse de forma controlada y no mostrarse directamente a los visitantes.
+El resultado será:
 
-## 9. Organización, estilo y errores básicos en PHP
+```text
+TECLADO MECANICO
+```
 
-Un código correctamente organizado facilita su comprensión, mantenimiento y ampliación.
+Para trabajar correctamente con caracteres UTF-8, como las letras acentuadas, es conveniente utilizar las funciones de la extensión `mbstring`, por ejemplo `mb_strlen()`.
 
-Aunque PHP permite escribir instrucciones de diferentes formas, es recomendable seguir unas normas de estilo.
-
-### Utilizar nombres descriptivos
-
-Los nombres de variables deben indicar claramente qué información almacenan.
+#### 6.4. Interpolación de variables
+También se pueden insertar variables directamente en cadenas de texto.
 
 ```php
 <?php
-    // Poco recomendable
-    $x = 250;
 
-    // Más recomendable
-    $precioProducto = 250;
-?>
+$producto = "Monitor";
+$precio = 199.99;
+
+echo "El producto $producto cuesta $precio euros";
+
 ```
 
-### Mantener una indentación correcta
+### 7. Arrays: almacenamiento de colecciones de datos
+Un array permite almacenar varios valores dentro de una única variable. Resulta especialmente útil para representar listas de productos, categorías, usuarios o cualquier conjunto de información relacionada.
 
-La indentación permite visualizar los bloques de código y comprender su estructura.
+#### 7.1. Arrays indexados
+Los arrays indexados utilizan posiciones numéricas que comienzan normalmente en cero.
 
 ```php
 <?php
-    $nombre = "Laura";
 
-    if ($nombre !== "") {
-        echo "Bienvenida, " . $nombre;
-    }
-?>
+$productos = [
+    "Teclado",
+    "Ratón",
+    "Monitor",
+    "Impresora"
+];
+
+echo $productos[0];
+echo $productos[2];
+
 ```
 
-### Evitar repetir código innecesariamente
+El resultado será:
 
-Cuando una operación se repite, conviene estudiar si puede organizarse de una manera más eficiente. En el siguiente criterio se profundizará en la creación y utilización de funciones.
+```text
+Teclado
+Monitor
+```
 
-### Errores habituales de sintaxis
+#### 7.2. Arrays asociativos
+Los arrays asociativos utilizan claves con nombre en lugar de posiciones numéricas.
 
-| Error | Ejemplo incorrecto | Corrección |
-|:--|:--|:--|
-| Olvidar `$` en una variable | `nombre = "Ana";` | `$nombre = "Ana";` |
-| Olvidar `;` | `echo "Hola"` | `echo "Hola";` |
-| Olvidar cerrar una cadena | `$nombre = "Ana;` | `$nombre = "Ana";` |
-| Utilizar una variable con otro nombre | `$Nombre` en lugar de `$nombre` | Respetar las mayúsculas y minúsculas |
-| Olvidar una llave | `if ($edad > 18) {` | Cerrar el bloque con `}` |
-| Utilizar `=` en una comparación | `if ($edad = 18)` | Utilizar `==` o `===` según corresponda |
+```php
+<?php
 
-### Tipos de errores
+$producto = [
+    "nombre" => "Portátil",
+    "precio" => 899.99,
+    "stock" => 10
+];
 
-Durante el desarrollo podemos encontrar diferentes tipos de errores:
+echo $producto["nombre"];
+echo $producto["precio"];
 
-- **Errores de sintaxis:** se producen cuando el código no respeta las reglas del lenguaje.
-- **Errores en tiempo de ejecución:** aparecen mientras se ejecuta el programa, por ejemplo, al intentar realizar una operación no válida.
-- **Errores lógicos:** el programa se ejecuta, pero los resultados no son los esperados.
+```
 
-Para desarrollar aplicaciones profesionales debemos aprender a identificar, interpretar y corregir estos errores.
+Son especialmente útiles para representar registros con diferentes propiedades.
 
-## 10. Actividad propuesta: creación de una ficha técnica de una empresa informática
+#### 7.3. Arrays multidimensionales
+Un array multidimensional contiene otros arrays.
 
-### Objetivo
+```php
+<?php
 
-Aplicar la sintaxis básica de PHP mediante la creación de un pequeño programa que utilice variables, constantes, tipos de datos, operadores, cadenas de texto y arrays.
+$productos = [
+    [
+        "nombre" => "Teclado",
+        "precio" => 35.50
+    ],
+    [
+        "nombre" => "Ratón",
+        "precio" => 19.99
+    ],
+    [
+        "nombre" => "Monitor",
+        "precio" => 149.99
+    ]
+];
 
-### Escenario
+echo $productos[0]["nombre"];
+echo $productos[2]["precio"];
 
-Una empresa informática necesita una página web que muestre su información corporativa y un pequeño catálogo de servicios.
+```
 
-Deberás desarrollar el archivo `index.php` utilizando PHP y HTML. La información principal deberá almacenarse en variables y arrays PHP para generar dinámicamente el contenido de la página.
+#### 7.4. Operaciones habituales con arrays
 
-### Desarrollo de la actividad
+| Función | Descripción |
+|---|---|
+| `count()` | Cuenta los elementos |
+| `array_push()` | Añade elementos al final |
+| `array_pop()` | Elimina el último elemento |
+| `array_keys()` | Devuelve las claves |
+| `array_values()` | Devuelve los valores |
+| `in_array()` | Comprueba si existe un valor |
+| `sort()` | Ordena un array |
+| `array_merge()` | Combina arrays |
 
-**1. Crear el proyecto**
+Ejemplo:
 
-Dentro de la carpeta `htdocs` de XAMPP, crea una carpeta llamada `UP5_3`.
+```php
+<?php
 
-Dentro de ella, crea el archivo `index.php`.
+$categorias = ["Informática", "Periféricos"];
 
-**2. Definir constantes**
+array_push($categorias, "Componentes");
 
-Crea las siguientes constantes:
+echo count($categorias);
 
-- `NOMBRE_EMPRESA`: nombre de la empresa.
-- `IVA`: porcentaje de IVA que aplica la empresa.
-- `CIUDAD`: localidad donde se encuentra la empresa.
+```
 
-**3. Crear variables**
+El resultado será `3`.
 
-Define las siguientes variables:
+### 8. Expresiones, precedencia y conversión de valores
+Una expresión es una combinación de valores, variables y operadores que produce un resultado. Por ejemplo:
 
-- Nombre del responsable.
-- Correo electrónico.
-- Teléfono de contacto.
-- Año de creación.
-- Número de empleados.
-- Estado de actividad de la empresa.
+```php
+<?php
 
-Utiliza tipos de datos adecuados para almacenar cada información.
+$precio = 100;
+$unidades = 3;
+$descuento = 15;
 
-**4. Realizar operaciones**
+$total = ($precio * $unidades) - $descuento;
 
-Define una variable con el precio de un servicio informático.
+echo $total;
 
-Calcula:
+```
 
-- El importe del IVA.
-- El precio final con IVA incluido.
-- El precio de dos servicios iguales.
-- El precio medio de tres servicios con diferentes importes.
+El resultado será `285`.
 
-Muestra todos los resultados en la página.
+#### 8.1. Precedencia de operadores
+Cuando una expresión contiene varios operadores, PHP sigue unas reglas de precedencia para determinar el orden de evaluación. Por ejemplo:
 
-**5. Trabajar con cadenas de texto**
+```php
+<?php
 
-Crea una variable con el nombre del responsable y realiza las siguientes operaciones:
+$resultado = 10 + 5 * 2;
 
-- Elimina los espacios sobrantes.
-- Muestra el nombre en mayúsculas.
-- Muestra el nombre en minúsculas.
-- Calcula la longitud de la cadena.
-- Concatena el nombre y los apellidos.
+echo $resultado;
 
-**6. Crear un array indexado**
+```
 
-Define un array con, al menos, cinco servicios informáticos ofrecidos por la empresa.
+El resultado será `20`, porque la multiplicación se realiza antes que la suma. Si queremos cambiar el orden, utilizamos paréntesis:
 
-Muestra todos sus elementos en una lista HTML utilizando `print_r()` o accediendo individualmente a sus posiciones.
+```php
+<?php
 
-**7. Crear un array asociativo**
+$resultado = (10 + 5) * 2;
 
-Crea un array que almacene los datos de un empleado:
+echo $resultado;
 
+```
+
+El resultado será `30`.
+
+#### 8.2. Conversión automática de valores
+PHP puede convertir automáticamente valores cuando realiza determinadas operaciones.
+
+```php
+<?php
+
+$precio = "50";
+$unidades = 2;
+
+$total = $precio * $unidades;
+
+echo $total;
+
+```
+
+El resultado será `100`. Aunque PHP permite estas conversiones, es recomendable comprobar y convertir explícitamente los datos cuando sea necesario para evitar resultados inesperados.
+
+#### 8.3. Valores nulos y comprobación de existencia
+El valor `null` representa la ausencia de un valor.
+
+```php
+<?php
+
+$descripcion = null;
+
+var_dump($descripcion);
+
+```
+
+Para comprobar si una variable existe y contiene un valor diferente de `null`, se puede utilizar `isset()`.
+
+```php
+<?php
+
+$producto = "Ratón";
+
+var_dump(isset($producto));
+
+```
+
+El resultado será `true`. También existe `empty()`, que permite comprobar si una variable está vacía según las reglas de PHP. Hay que tener en cuenta que considera vacíos valores como `0`, `"0"`, `false`, `null` y una cadena vacía.
+
+### 9. Configuración y ejecución de PHP en Ubuntu Server con Apache
+Durante la UP1, se instaló Ubuntu Server con Apache y PHP. En esta unidad utilizaremos ese mismo entorno para crear y ejecutar nuestros primeros archivos PHP.
+
+### 9.1. Comprobar la instalación de PHP
+Desde el terminal de Ubuntu Server ejecutamos:
+
+```bash
+php -v
+```
+
+Este comando muestra la versión de PHP instalada.
+
+Para comprobar los módulos disponibles:
+
+```bash
+php -m
+```
+
+También podemos comprobar que Apache está funcionando:
+
+```bash
+sudo systemctl status apache2
+```
+
+Si fuera necesario iniciar el servicio:
+
+```bash
+sudo systemctl start apache2
+```
+
+#### 9.2. Crear un archivo PHP
+El directorio habitual de publicación de Apache en Ubuntu Server es:
+
+```text
+/var/www/html/
+```
+
+Vamos a crear nuestro primer archivo:
+
+```bash
+sudo nano /var/www/html/prueba.php
+```
+
+Introducimos el siguiente contenido:
+
+```php
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba de PHP</title>
+</head>
+<body>
+
+    <h1>Mi primera página PHP</h1>
+
+    <?php
+
+    $nombre = "Alumno de ASIR";
+    $modulo = "Implantación de Aplicaciones Web";
+
+    echo "<p>Bienvenido, $nombre</p>";
+    echo "<p>Módulo: $modulo</p>";
+
+    ?>
+
+</body>
+</html>
+```
+
+Guardamos el archivo y salimos del editor.
+
+#### 9.3. Consultar la página desde el navegador
+Para consultar la página desde un navegador externo a la máquina virtual (configurada con **adaptador puente**) que tenga acceso al servidor, introducimos:
+
+```text
+http://DIRECCION_IP_DEL_SERVIDOR/prueba.php
+```
+Sustituimos `DIRECCION_IP_DEL_SERVIDOR` por la dirección IP real de nuestro Ubuntu Server.
+
+Para consultar la página desde el navegador de la máquina virtual de Ubuntu Server, introducimos:
+
+```text
+http://localhost/prueba.php
+```
+
+Si Apache y PHP están correctamente configurados, aparecerá la página con los datos generados por PHP.
+
+#### 9.4. Comprobar la ejecución de PHP
+Podemos crear otro archivo para comprobar la información de configuración:
+
+```bash
+sudo nano /var/www/html/info.php
+```
+
+Contenido:
+
+```php
+<?php
+
+phpinfo();
+
+```
+
+Accedemos desde el navegador:
+
+```text
+http://DIRECCION_IP_DEL_SERVIDOR/info.php
+```
+
+Aparecerá una página con información sobre PHP, su versión, configuración y módulos instalados.
+
+**Importante:** `phpinfo()` muestra información sensible sobre el entorno del servidor. Debemos eliminar este archivo después de realizar las comprobaciones.
+
+```bash
+sudo rm /var/www/html/info.php
+```
+
+#### 9.5. Comprobar errores de sintaxis
+PHP dispone de una herramienta para comprobar si un archivo contiene errores de sintaxis.
+
+```bash
+php -l /var/www/html/prueba.php
+```
+
+Si no hay errores, aparecerá un mensaje indicando que no se han detectado errores de sintaxis. También podemos consultar los registros de errores de Apache:
+
+```bash
+sudo tail -f /var/log/apache2/error.log
+```
+
+Esta información resulta útil para localizar problemas durante el desarrollo.
+
+### 10. Actividades propuestas
+Las siguientes actividades permitirán practicar la sintaxis básica de PHP utilizando Ubuntu Server, Apache y PHP, sin introducir todavía estructuras de control, funciones ni formularios. Todas las actividades se realizarán mediante archivos `.php` dentro del directorio `/var/www/html/`. 
+
+> **Importante:** Las actividades no se entregarán en Aules, solamente se utilizarán para practicar. Todos los criterios de este RA serán evaluados en un examen con papel y bolígrafo.
+
+#### Actividad 1. Primer documento PHP
+1. Crea un archivo llamado `actividad1.php`.
+2. Incluye la estructura básica de un documento HTML.
+3. Incorpora código PHP dentro del documento.
+4. Utiliza `echo` para mostrar tu nombre, el ciclo formativo y el módulo.
+5. Accede al documento desde el navegador.
+6. Incluye una captura de pantalla del resultado.
+
+#### Actividad 2. Variables y constantes
+Crea un archivo `actividad2.php` que represente la ficha de un producto informático. Debes declarar las siguientes variables:
+
+- Nombre del producto.
+- Marca.
+- Precio.
+- Número de unidades disponibles.
+- Estado de disponibilidad.
+
+Además, declara una constante llamada `IVA` con el valor correspondiente al 21 %. Muestra todos los datos mediante `echo`.
+
+#### Actividad 3. Tipos de datos
+Crea un archivo `actividad3.php` donde declares cinco variables con diferentes tipos de datos:
+
+- Una cadena de texto.
+- Un número entero.
+- Un número decimal.
+- Un valor booleano.
+- Un array.
+
+Utiliza `gettype()` y `var_dump()` para mostrar el tipo y el contenido de cada variable.
+
+#### Actividad 4. Operadores matemáticos
+Crea un archivo `actividad4.php` que calcule el importe de una compra informática. Utiliza las siguientes variables:
+
+| Concepto | Valor |
+|---|---:|
+| Precio del ordenador | 850 € |
+| Precio del monitor | 180 € |
+| Precio del teclado | 35 € |
+| Precio del ratón | 20 € |
+| Unidades del ordenador | 1 |
+| Unidades del monitor | 2 |
+| Unidades del teclado | 1 |
+| Unidades del ratón | 1 |
+
+Calcula y muestra:
+
+- El importe de cada producto.
+- El subtotal de la compra.
+- El IVA correspondiente.
+- El importe total.
+
+Utiliza operadores aritméticos y variables para almacenar los resultados.
+
+#### Actividad 5. Cadenas de texto
+Crea un archivo `actividad5.php` que almacene la información de un producto. Realiza las siguientes operaciones:
+
+1. Declara una variable con el nombre del producto incluyendo espacios al principio y al final.
+2. Elimina los espacios mediante `trim()`.
+3. Convierte el nombre a mayúsculas.
+4. Muestra la longitud del nombre.
+5. Sustituye una palabra del nombre utilizando `str_replace()`.
+6. Construye un mensaje utilizando la concatenación de cadenas.
+
+#### Actividad 6. Arrays de productos
+Crea un archivo `actividad6.php` que almacene cinco productos informáticos en un array indexado. Para cada producto, muestra su posición y su contenido mediante el acceso directo a sus índices. A continuación:
+
+- Añade un sexto producto utilizando `array_push()`.
+- Elimina el último producto mediante `array_pop()`.
+- Consulta el número de elementos con `count()`.
+- Muestra las claves y los valores del array.
+
+#### Actividad 7. Arrays asociativos
+Crea un archivo `actividad7.php` que represente la ficha de un producto utilizando un array asociativo. Debe contener:
+
+- Código del producto.
 - Nombre.
-- Apellidos.
-- Departamento.
-- Puesto.
-- Correo electrónico.
+- Marca.
+- Categoría.
+- Precio.
+- Unidades disponibles.
 
-Muestra la información en una tabla HTML.
+Muestra cada uno de los valores accediendo a su clave correspondiente.
 
-**8. Utilizar información del servidor**
+#### Actividad 8. Arrays multidimensionales
+Crea un archivo `actividad8.php` que almacene al menos cuatro productos informáticos en un array multidimensional. Cada producto tendrá:
 
-Muestra en la página los siguientes datos:
+- Código.
+- Nombre.
+- Marca.
+- Precio.
+- Stock.
 
-- Nombre del servidor.
-- Ruta del archivo PHP ejecutado.
-- Método HTTP de la petición.
+Accede directamente a los datos de cada producto utilizando sus índices y claves asociativas. Muestra el nombre y el precio de dos productos diferentes.
 
-Utiliza las variables predefinidas de PHP correspondientes.
+#### Actividad 9. Operaciones con datos
+Crea un archivo `actividad9.php` que represente una pequeña factura. Declara variables para almacenar:
 
-**9. Comprobar los resultados**
+- Nombre del cliente.
+- Nombre del producto.
+- Precio unitario.
+- Cantidad.
+- Porcentaje de descuento.
+- Porcentaje de IVA.
 
-Accede a la aplicación mediante:
-
-`http://localhost/UP5_3/`
-
-Comprueba que:
-
-- Todas las variables muestran su contenido correctamente.
-- Las constantes se utilizan correctamente.
-- Las operaciones matemáticas ofrecen los resultados esperados.
-- Las funciones de cadenas realizan las operaciones solicitadas.
-- Los arrays almacenan y muestran correctamente la información.
-- Los datos del servidor aparecen en la página.
-
-### Entrega
-
-Entrega un documento PDF que incluya:
-
-- Portada con los datos del alumno.
-- Explicación de la estructura del programa.
-- Código completo de `index.php`.
-- Capturas de pantalla del resultado obtenido.
-- Explicación de las variables y constantes utilizadas.
-- Justificación de los tipos de datos seleccionados.
-- Explicación de las operaciones realizadas.
-- Conclusiones personales.
-
-Las capturas deberán estar centradas, ser legibles y acompañarse de una descripción técnica. Debe incluirse una captura final donde se aprecie el resultado completo de la aplicación.
-
-**Criterio de evaluación:** c) Se ha reconocido la sintaxis básica de un lenguaje de guiones concreto.
-
-**Resultado esperado:** el alumno debe ser capaz de interpretar y escribir código PHP básico, utilizando correctamente sus etiquetas, comentarios, instrucciones, variables, constantes, tipos de datos, operadores, cadenas de texto y arrays.
-
--->
+Calcula el importe bruto, el descuento, la base imponible, el IVA y el total de la factura. Utiliza operadores aritméticos, asignaciones y concatenación para generar una factura legible en el navegador.

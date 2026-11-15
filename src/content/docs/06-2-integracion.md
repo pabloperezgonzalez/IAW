@@ -9,3 +9,7 @@ title: 🔀 UP6.2. Integración de PHP con sistemas gestores de bases de datos -
 | b) Se ha verificado la integración de los sistemas gestores de bases de datos con el lenguaje de guiones de servidor. | Práctico | 10% |
 
 ### 1. Introducción
+
+<!-- 
+
+-->
