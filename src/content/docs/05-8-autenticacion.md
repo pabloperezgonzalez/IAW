@@ -9,25 +9,14 @@ title: 🚀 UP5.8. Autenticación y control de acceso de usuarios - CE5.h)
 | h) Se ha identificado y asegurado a los usuarios que acceden al documento Web. | Práctico | 15 % |
 
 ### 1. Introducción
-<!-- 
-
-
-# UP5.8. Identificación y control de acceso de usuarios en documentos web mediante PHP
-
-## 1. Introducción a la identificación y autenticación de usuarios
-
-En muchas aplicaciones web no todos los usuarios deben tener acceso a los mismos documentos ni realizar las mismas operaciones.
-
-Por ejemplo, una aplicación puede disponer de:
-
+En muchas aplicaciones web no todos los usuarios deben tener acceso a los mismos documentos ni realizar las mismas operaciones. Por ejemplo, una aplicación puede disponer de:
 - Una zona pública, accesible para cualquier visitante.
 - Una zona privada, accesible únicamente para usuarios registrados.
 - Una zona de administración, reservada a usuarios con permisos especiales.
 
 Para controlar estos accesos necesitamos identificar a los usuarios, comprobar su identidad y determinar qué recursos pueden utilizar.
 
-### 1.1. Conceptos fundamentales
-
+#### 1.1. Conceptos fundamentales
 Es importante diferenciar tres conceptos:
 
 | Concepto | Significado | Ejemplo |
@@ -38,10 +27,8 @@ Es importante diferenciar tres conceptos:
 
 Estos tres procesos forman parte del control de acceso de una aplicación web.
 
-### 1.2. Funcionamiento general
-
+#### 1.2. Funcionamiento general
 El proceso habitual de acceso a una aplicación privada es:
-
 1. El usuario accede a un documento web.
 2. El servidor comprueba si existe una sesión autenticada.
 3. Si no existe, solicita las credenciales.
@@ -51,8 +38,7 @@ El proceso habitual de acceso a una aplicación privada es:
 7. El usuario puede acceder a los documentos autorizados.
 8. Cuando finaliza su actividad, cierra la sesión.
 
-### 1.3. Responsabilidades de cada tecnología
-
+#### 1.3. Responsabilidades de cada tecnología
 En nuestro entorno de trabajo utilizaremos:
 
 | Tecnología | Responsabilidad |
@@ -63,18 +49,12 @@ En nuestro entorno de trabajo utilizaremos:
 | MariaDB | Almacena los datos de los usuarios registrados |
 | HTTPS | Protege la comunicación entre el navegador y el servidor |
 
-En esta unidad trabajaremos exclusivamente con PHP como lenguaje de guiones de servidor.
+En esta unidad trabajaremos exclusivamente con PHP como lenguaje de guiones de servidor. El entorno será Ubuntu Server con Apache y PHP instalados durante la UP1.
 
-El entorno será Ubuntu Server con Apache y PHP instalados durante la UP1.
+### 2. Identificación de usuarios y almacenamiento de sus datos
+Para que una aplicación pueda identificar a sus usuarios, necesita disponer de un sistema de registro y almacenamiento de cuentas. Normalmente, esta información se conserva en una base de datos.
 
-## 2. Identificación de usuarios y almacenamiento de sus datos
-
-Para que una aplicación pueda identificar a sus usuarios, necesita disponer de un sistema de registro y almacenamiento de cuentas.
-
-Normalmente, esta información se conserva en una base de datos.
-
-### 2.1. Datos de un usuario
-
+#### 2.1. Datos de un usuario
 Una cuenta de usuario puede contener diferentes campos:
 
 | Campo | Descripción |
@@ -89,11 +69,8 @@ Una cuenta de usuario puede contener diferentes campos:
 
 No debemos almacenar las contraseñas originales. Debemos guardar un hash seguro de cada contraseña.
 
-### 2.2. Identificador de usuario
-
-Cada usuario debe disponer de un identificador único.
-
-Por ejemplo:
+#### 2.2. Identificador de usuario
+Cada usuario debe disponer de un identificador único. Por ejemplo:
 
 | id | usuario | rol |
 |---:|---|---|
@@ -103,41 +80,25 @@ Por ejemplo:
 
 El campo `id` permite identificar internamente cada cuenta sin depender del nombre de usuario.
 
-### 2.3. Diferencia entre usuario y rol
-
-El usuario identifica una cuenta concreta.
-
-El rol agrupa los permisos que tiene esa cuenta.
-
-Por ejemplo:
-
+#### 2.3. Diferencia entre usuario y rol
+El usuario identifica una cuenta concreta. El rol agrupa los permisos que tiene esa cuenta. Por ejemplo:
 - Un usuario normal puede consultar sus propios datos.
 - Un administrador puede gestionar determinadas cuentas.
 - Un usuario sin permisos no puede acceder a la zona privada.
 
 No debemos confundir la autenticación con la autorización: que una persona haya iniciado sesión no significa que tenga permiso para acceder a cualquier documento.
 
-### 2.4. Cuentas de usuario y cuentas de base de datos
-
+#### 2.4. Cuentas de usuario y cuentas de base de datos
 Debemos distinguir dos tipos de cuentas:
-
 - **Usuarios de la aplicación:** son las personas que acceden a nuestra página web.
 - **Usuarios de MariaDB:** son las cuentas que permiten a PHP conectarse al sistema gestor de bases de datos.
 
-Son independientes.
+Son independientes. Por ejemplo, un usuario llamado `ana` puede iniciar sesión en la aplicación, mientras que PHP utiliza una cuenta técnica de MariaDB para consultar la información. La contraseña de conexión a MariaDB nunca debe solicitarse al usuario final ni mostrarse en las páginas web.
 
-Por ejemplo, un usuario llamado `ana` puede iniciar sesión en la aplicación, mientras que PHP utiliza una cuenta técnica de MariaDB para consultar la información.
+### 3. Formularios de registro e identificación
+Para identificar a los usuarios necesitamos formularios que permitan introducir sus credenciales. Normalmente, estos formularios utilizan el método POST para enviar la información al servidor.
 
-La contraseña de conexión a MariaDB nunca debe solicitarse al usuario final ni mostrarse en las páginas web.
-
-## 3. Formularios de registro e identificación
-
-Para identificar a los usuarios necesitamos formularios que permitan introducir sus credenciales.
-
-Normalmente, estos formularios utilizan el método POST para enviar la información al servidor.
-
-### 3.1. Formulario de identificación
-
+#### 3.1. Formulario de identificación
 Creamos un documento llamado `login.php`:
 
 ```php
@@ -197,57 +158,32 @@ if (!empty($_SESSION["usuario_id"])) {
 ```
 
 El formulario solicita:
-
 - Nombre de usuario.
 - Contraseña.
 
 Los datos se envían mediante POST al documento `autenticar.php`.
 
-### 3.2. Por qué utilizar POST
+#### 3.2. Por qué utilizar POST
+Las credenciales no deben enviarse mediante parámetros GET porque podrían aparecer en la URL, el historial del navegador o determinados registros. POST evita que aparezcan como parámetros de la URL, pero no cifra la información. Para proteger las credenciales durante la transmisión debemos utilizar HTTPS.
 
-Las credenciales no deben enviarse mediante parámetros GET porque podrían aparecer en la URL, el historial del navegador o determinados registros.
-
-POST evita que aparezcan como parámetros de la URL, pero no cifra la información.
-
-Para proteger las credenciales durante la transmisión debemos utilizar HTTPS.
-
-### 3.3. Registro de usuarios
-
-Una aplicación también puede permitir que los usuarios creen sus propias cuentas.
-
-El formulario de registro puede solicitar:
-
+#### 3.3. Registro de usuarios
+Una aplicación también puede permitir que los usuarios creen sus propias cuentas. El formulario de registro puede solicitar:
 - Nombre.
 - Nombre de usuario.
 - Correo electrónico.
 - Contraseña.
 - Confirmación de contraseña.
 
-El servidor debe comprobar que los datos son válidos y que el nombre de usuario no está registrado previamente.
+El servidor debe comprobar que los datos son válidos y que el nombre de usuario no está registrado previamente. Las contraseñas deben almacenarse utilizando `password_hash()`, nunca en texto plano.
 
-Las contraseñas deben almacenarse utilizando `password_hash()`, nunca en texto plano.
+#### 3.4. No confiar en las comprobaciones del navegador
+Los atributos HTML como `required`, `maxlength` o `type="email"` mejoran la experiencia del usuario, pero no garantizan que los datos sean válidos. Cualquier usuario puede modificar una petición HTTP. Por eso, todas las comprobaciones importantes deben realizarse en PHP.
 
-### 3.4. No confiar en las comprobaciones del navegador
+### 4. Almacenamiento seguro de contraseñas mediante PHP
+Las contraseñas son uno de los datos más sensibles de una aplicación web. Nunca debemos guardarlas directamente en una base de datos. PHP proporciona funciones específicas para almacenarlas y verificarlas de forma segura.
 
-Los atributos HTML como `required`, `maxlength` o `type="email"` mejoran la experiencia del usuario, pero no garantizan que los datos sean válidos.
-
-Cualquier usuario puede modificar una petición HTTP.
-
-Por eso, todas las comprobaciones importantes deben realizarse en PHP.
-
-## 4. Almacenamiento seguro de contraseñas mediante PHP
-
-Las contraseñas son uno de los datos más sensibles de una aplicación web.
-
-Nunca debemos guardarlas directamente en una base de datos.
-
-PHP proporciona funciones específicas para almacenarlas y verificarlas de forma segura.
-
-### 4.1. Función password_hash()
-
-La función `password_hash()` genera un hash seguro de una contraseña.
-
-Ejemplo:
+#### 4.1. Función password_hash()
+La función `password_hash()` genera un hash seguro de una contraseña. Ejemplo:
 
 ```php
 <?php
@@ -260,17 +196,10 @@ echo $hash;
 
 ```
 
-El resultado es una cadena que representa el hash de la contraseña.
+El resultado es una cadena que representa el hash de la contraseña. No se trata de un cifrado reversible: no podemos recuperar la contraseña original a partir del hash. `PASSWORD_DEFAULT` permite utilizar el algoritmo predeterminado recomendado por PHP y facilita futuras actualizaciones.
 
-No se trata de un cifrado reversible: no podemos recuperar la contraseña original a partir del hash.
-
-`PASSWORD_DEFAULT` permite utilizar el algoritmo predeterminado recomendado por PHP y facilita futuras actualizaciones.
-
-### 4.2. Almacenar el hash
-
-El hash generado debe guardarse en la base de datos.
-
-Por ejemplo:
+#### 4.2. Almacenar el hash
+El hash generado debe guardarse en la base de datos. Por ejemplo:
 
 ```php
 $hash = password_hash($contrasena, PASSWORD_DEFAULT);
@@ -290,11 +219,8 @@ ClaveSegura123
 
 Debemos almacenar el resultado de `password_hash()`.
 
-### 4.3. Función password_verify()
-
-Cuando el usuario intenta iniciar sesión, necesitamos comprobar si la contraseña introducida coincide con el hash almacenado.
-
-Para ello utilizamos `password_verify()`.
+#### 4.3. Función password_verify()
+Cuando el usuario intenta iniciar sesión, necesitamos comprobar si la contraseña introducida coincide con el hash almacenado. Para ello utilizamos `password_verify()`.
 
 ```php
 <?php
@@ -315,17 +241,10 @@ if (password_verify($contrasenaIntroducida, $hashGuardado)) {
 
 ```
 
-El ejemplo del hash es ilustrativo: en una aplicación real recuperaremos el hash completo desde la base de datos.
+El ejemplo del hash es ilustrativo: en una aplicación real recuperaremos el hash completo desde la base de datos. No debemos comparar directamente la contraseña introducida con el hash.
 
-No debemos comparar directamente la contraseña introducida con el hash.
-
-### 4.4. Actualizar hashes de contraseñas
-
-PHP también proporciona `password_needs_rehash()`.
-
-Esta función permite comprobar si el hash almacenado necesita actualizarse porque ha cambiado el algoritmo o su configuración.
-
-Ejemplo:
+#### 4.4. Actualizar hashes de contraseñas
+PHP también proporciona `password_needs_rehash()`. Esta función permite comprobar si el hash almacenado necesita actualizarse porque ha cambiado el algoritmo o su configuración. Ejemplo:
 
 ```php
 <?php
@@ -342,10 +261,8 @@ if (password_needs_rehash($hashGuardado, PASSWORD_DEFAULT)) {
 
 La actualización debe realizarse después de verificar correctamente la contraseña.
 
-### 4.5. Buenas prácticas con las contraseñas
-
+#### 4.5. Buenas prácticas con las contraseñas
 Debemos seguir estas recomendaciones:
-
 - Nunca almacenar contraseñas en texto plano.
 - Utilizar `password_hash()` para generar los hashes.
 - Utilizar `password_verify()` para comprobar las contraseñas.
@@ -356,14 +273,10 @@ Debemos seguir estas recomendaciones:
 - Permitir contraseñas suficientemente largas.
 - No utilizar algoritmos de hash rápidos como MD5 o SHA-1 para almacenar contraseñas.
 
-## 5. Conexión con MariaDB y consulta de usuarios mediante PHP
+### 5. Conexión con MariaDB y consulta de usuarios mediante PHP
+Para comprobar la identidad de un usuario necesitamos consultar sus datos almacenados. En nuestro entorno utilizaremos MariaDB como sistema gestor de bases de datos y PDO como mecanismo de conexión desde PHP.
 
-Para comprobar la identidad de un usuario necesitamos consultar sus datos almacenados.
-
-En nuestro entorno utilizaremos MariaDB como sistema gestor de bases de datos y PDO como mecanismo de conexión desde PHP.
-
-### 5.1. Crear la base de datos
-
+#### 5.1. Crear la base de datos
 Accedemos a MariaDB desde Ubuntu Server:
 
 ```bash
@@ -384,8 +297,7 @@ Seleccionamos la base de datos:
 USE usuarios_web;
 ```
 
-### 5.2. Crear la tabla de usuarios
-
+#### 5.2. Crear la tabla de usuarios
 Creamos una tabla para almacenar las cuentas:
 
 ```sql
@@ -410,18 +322,14 @@ CREATE TABLE usuarios (
 ```
 
 Los campos más importantes son:
-
 - `id`: identificador único.
 - `usuario`: nombre de acceso.
 - `password`: hash de la contraseña.
 - `rol`: permisos asignados.
 - `activo`: permite habilitar o deshabilitar cuentas.
 
-### 5.3. Crear un usuario técnico para la aplicación
-
-No es recomendable que PHP se conecte a MariaDB utilizando la cuenta `root`.
-
-Creamos una cuenta específica:
+#### 5.3. Crear un usuario técnico para la aplicación
+No es recomendable que PHP se conecte a MariaDB utilizando la cuenta `root`. Creamos una cuenta específica:
 
 ```sql
 CREATE USER 'app_web'@'localhost'
@@ -436,9 +344,7 @@ ON usuarios_web.*
 TO 'app_web'@'localhost';
 ```
 
-Los permisos deben adaptarse a las operaciones que realmente necesite realizar la aplicación.
-
-Podemos consultar los permisos:
+Los permisos deben adaptarse a las operaciones que realmente necesite realizar la aplicación. Podemos consultar los permisos:
 
 ```sql
 SHOW GRANTS FOR 'app_web'@'localhost';
@@ -452,8 +358,7 @@ EXIT;
 
 La cuenta técnica de MariaDB es independiente de las cuentas de usuario de la aplicación.
 
-### 5.4. Crear el archivo de conexión
-
+#### 5.4. Crear el archivo de conexión
 Creamos un directorio para los archivos internos de la aplicación:
 
 ```bash
@@ -504,16 +409,14 @@ try {
 ```
 
 En este ejemplo:
-
 - `PDO` establece la conexión con MariaDB.
 - `ERRMODE_EXCEPTION` permite gestionar los errores mediante excepciones.
 - `FETCH_ASSOC` devuelve los resultados como arrays asociativos.
 - `EMULATE_PREPARES` desactiva las consultas preparadas emuladas.
 
-**Importante:** la contraseña del ejemplo es un marcador que debe sustituirse por una contraseña segura. En un entorno real, las credenciales deben mantenerse fuera del directorio público y no deben subirse a repositorios de código.
+> **Importante:** la contraseña del ejemplo es un marcador que debe sustituirse por una contraseña segura. En un entorno real, las credenciales deben mantenerse fuera del directorio público y no deben subirse a repositorios de código.
 
-### 5.5. Consultar un usuario
-
+#### 5.5. Consultar un usuario
 Para buscar una cuenta utilizaremos una consulta preparada.
 
 ```php
@@ -547,18 +450,12 @@ if ($datosUsuario) {
 
 ```
 
-Las consultas preparadas permiten separar la estructura SQL de los valores proporcionados por el usuario y ayudan a prevenir inyecciones SQL.
+Las consultas preparadas permiten separar la estructura SQL de los valores proporcionados por el usuario y ayudan a prevenir inyecciones SQL. No debemos construir consultas SQL concatenando directamente los datos recibidos desde formularios.
 
-No debemos construir consultas SQL concatenando directamente los datos recibidos desde formularios.
+### 6. Implementación del proceso de autenticación con PHP
+Una vez creada la base de datos y configurada la conexión, podemos desarrollar el proceso de autenticación. Este proceso comprobará si las credenciales introducidas corresponden a una cuenta registrada y activa.
 
-## 6. Implementación del proceso de autenticación con PHP
-
-Una vez creada la base de datos y configurada la conexión, podemos desarrollar el proceso de autenticación.
-
-Este proceso comprobará si las credenciales introducidas corresponden a una cuenta registrada y activa.
-
-### 6.1. Crear el documento de autenticación
-
+#### 6.1. Crear el documento de autenticación
 Creamos:
 
 ```bash
@@ -648,10 +545,8 @@ exit;
 
 ```
 
-### 6.2. Explicación del proceso
-
+#### 6.2. Explicación del proceso
 El documento realiza las siguientes operaciones:
-
 1. Inicia o recupera la sesión.
 2. Comprueba que la petición utiliza POST.
 3. Recupera el nombre de usuario y la contraseña.
@@ -665,42 +560,29 @@ El documento realiza las siguientes operaciones:
 
 La contraseña original no se almacena en la sesión.
 
-### 6.3. Evitar revelar qué credencial es incorrecta
-
+#### 6.3. Evitar revelar qué credencial es incorrecta
 Si el usuario introduce datos incorrectos, es preferible mostrar un mensaje genérico:
 
 ```text
 El usuario o la contraseña no son correctos.
 ```
 
-No debemos indicar si el nombre de usuario existe o si únicamente falla la contraseña.
+No debemos indicar si el nombre de usuario existe o si únicamente falla la contraseña. Así evitamos proporcionar información innecesaria a posibles atacantes.
 
-Así evitamos proporcionar información innecesaria a posibles atacantes.
-
-### 6.4. Limitar los intentos de acceso
-
-Una aplicación real debe controlar los intentos fallidos de autenticación.
-
-Podemos aplicar medidas como:
-
+#### 6.4. Limitar los intentos de acceso
+Una aplicación real debe controlar los intentos fallidos de autenticación. Podemos aplicar medidas como:
 - Limitar el número de intentos.
 - Introducir esperas progresivas.
 - Registrar los intentos fallidos.
 - Aplicar restricciones temporales.
 - Utilizar mecanismos adicionales de verificación cuando sea necesario.
 
-No debemos confiar únicamente en una variable de sesión para controlar intentos, ya que un atacante puede crear nuevas sesiones.
+No debemos confiar únicamente en una variable de sesión para controlar intentos, ya que un atacante puede crear nuevas sesiones. Para un control más sólido podemos registrar los intentos en la base de datos, utilizando criterios adecuados y evitando bloqueos permanentes que puedan facilitar ataques de denegación de servicio.
 
-Para un control más sólido podemos registrar los intentos en la base de datos, utilizando criterios adecuados y evitando bloqueos permanentes que puedan facilitar ataques de denegación de servicio.
+### 7. Control de acceso a documentos web mediante sesiones
+Una vez autenticado el usuario, debemos impedir que otros visitantes accedan a los documentos privados. Para ello utilizaremos las variables almacenadas en `$_SESSION`.
 
-## 7. Control de acceso a documentos web mediante sesiones
-
-Una vez autenticado el usuario, debemos impedir que otros visitantes accedan a los documentos privados.
-
-Para ello utilizaremos las variables almacenadas en `$_SESSION`.
-
-### 7.1. Comprobar si existe una sesión autenticada
-
+#### 7.1. Comprobar si existe una sesión autenticada
 Creamos un archivo reutilizable:
 
 ```bash
@@ -728,12 +610,9 @@ if (empty($_SESSION["usuario_id"])) {
 
 ```
 
-Este archivo comprueba que el usuario tiene una sesión autenticada.
+Este archivo comprueba que el usuario tiene una sesión autenticada. Si no existe, redirige al formulario de acceso.
 
-Si no existe, redirige al formulario de acceso.
-
-### 7.2. Proteger un documento privado
-
+#### 7.2. Proteger un documento privado
 Creamos:
 
 ```bash
@@ -778,15 +657,10 @@ require_once "/var/www/includes/requiere_login.php";
 </html>
 ```
 
-La primera instrucción carga el archivo de control de acceso.
+La primera instrucción carga el archivo de control de acceso. Si el usuario no está autenticado, no podrá visualizar el contenido privado.
 
-Si el usuario no está autenticado, no podrá visualizar el contenido privado.
-
-### 7.3. Proteger todos los documentos necesarios
-
-El archivo `requiere_login.php` puede reutilizarse desde diferentes documentos.
-
-Por ejemplo:
+#### 7.3. Proteger todos los documentos necesarios
+El archivo `requiere_login.php` puede reutilizarse desde diferentes documentos. Por ejemplo:
 
 ```php
 <?php
@@ -799,54 +673,33 @@ require_once "/var/www/includes/requiere_login.php";
 
 De esta forma evitamos repetir el mismo código en todas las páginas.
 
-### 7.4. No basta con ocultar enlaces
-
-Una medida de seguridad incorrecta sería ocultar los enlaces privados a los usuarios no autenticados.
-
-Por ejemplo, no es suficiente con no mostrar:
+#### 7.4. No basta con ocultar enlaces
+Una medida de seguridad incorrecta sería ocultar los enlaces privados a los usuarios no autenticados. Por ejemplo, no es suficiente con no mostrar:
 
 ```html
 <a href="privado.php">Zona privada</a>
 ```
 
-Un usuario podría escribir directamente la URL en el navegador.
+Un usuario podría escribir directamente la URL en el navegador. La comprobación debe realizarse en el propio documento PHP, antes de mostrar su contenido o ejecutar operaciones protegidas.
 
-La comprobación debe realizarse en el propio documento PHP, antes de mostrar su contenido o ejecutar operaciones protegidas.
+#### 7.5. Control de acceso a recursos concretos
+La autenticación no significa que todos los usuarios puedan acceder a todos los recursos. Por ejemplo, un usuario puede estar autenticado, pero no tener permiso para consultar un documento perteneciente a otra persona. Por tanto, además de comprobar la sesión, debemos comprobar los permisos correspondientes a cada operación.
 
-### 7.5. Control de acceso a recursos concretos
+### 8. Autorización mediante roles y permisos
+En una aplicación web podemos necesitar diferentes niveles de acceso. Para ello utilizamos roles y comprobaciones de autorización.
 
-La autenticación no significa que todos los usuarios puedan acceder a todos los recursos.
-
-Por ejemplo, un usuario puede estar autenticado, pero no tener permiso para consultar un documento perteneciente a otra persona.
-
-Por tanto, además de comprobar la sesión, debemos comprobar los permisos correspondientes a cada operación.
-
-## 8. Autorización mediante roles y permisos
-
-En una aplicación web podemos necesitar diferentes niveles de acceso.
-
-Para ello utilizamos roles y comprobaciones de autorización.
-
-### 8.1. ¿Qué es un rol?
-
-Un rol es una categoría que agrupa los permisos de un usuario.
-
-Por ejemplo:
+#### 8.1. ¿Qué es un rol?
+Un rol es una categoría que agrupa los permisos de un usuario. Por ejemplo:
 
 | Rol | Permisos |
 |---|---|
 | Usuario | Consultar y modificar sus propios datos |
 | Administrador | Gestionar usuarios y determinadas configuraciones |
 
-Los roles deben almacenarse y comprobarse en el servidor.
+Los roles deben almacenarse y comprobarse en el servidor. Nunca debemos confiar en un rol enviado desde un formulario o almacenado en un campo oculto.
 
-Nunca debemos confiar en un rol enviado desde un formulario o almacenado en un campo oculto.
-
-### 8.2. Comprobar el rol del usuario
-
-Podemos crear un archivo para proteger los documentos de administración.
-
-Creamos:
+#### 8.2. Comprobar el rol del usuario
+Podemos crear un archivo para proteger los documentos de administración. Creamos:
 
 ```bash
 sudo nano /var/www/includes/requiere_admin.php
@@ -870,14 +723,12 @@ if (($_SESSION["rol"] ?? "") !== "administrador") {
 ```
 
 Este documento realiza dos comprobaciones:
-
 1. Comprueba que el usuario está autenticado.
 2. Comprueba que su rol es `administrador`.
 
 El código HTTP `403 Forbidden` indica que el servidor entiende la petición, pero no permite el acceso al recurso.
 
-### 8.3. Proteger un documento de administración
-
+#### 8.3. Proteger un documento de administración
 Creamos:
 
 ```bash
@@ -915,15 +766,10 @@ require_once "/var/www/includes/requiere_admin.php";
 </html>
 ```
 
-Si el usuario tiene el rol adecuado podrá acceder.
+Si el usuario tiene el rol adecuado podrá acceder. Si es un usuario normal, recibirá una respuesta de acceso prohibido.
 
-Si es un usuario normal, recibirá una respuesta de acceso prohibido.
-
-### 8.4. Comprobar permisos sobre recursos propios
-
-Imaginemos que cada usuario puede consultar sus propias solicitudes.
-
-La tabla podría incluir:
+#### 8.4. Comprobar permisos sobre recursos propios
+Imaginemos que cada usuario puede consultar sus propias solicitudes. La tabla podría incluir:
 
 | Campo | Descripción |
 |---|---|
@@ -931,11 +777,7 @@ La tabla podría incluir:
 | `usuario_id` | Usuario propietario |
 | `descripcion` | Descripción de la solicitud |
 
-Cuando un usuario consulta una solicitud, no basta con comprobar que está autenticado.
-
-También debemos comprobar que la solicitud le pertenece.
-
-Ejemplo:
+Cuando un usuario consulta una solicitud, no basta con comprobar que está autenticado. También debemos comprobar que la solicitud le pertenece. Ejemplo:
 
 ```php
 <?php
@@ -988,20 +830,13 @@ echo htmlspecialchars(
 ```
 
 La consulta comprueba simultáneamente:
-
 - Que la solicitud tiene el identificador indicado.
 - Que pertenece al usuario autenticado.
 
-El identificador del usuario se obtiene de la sesión, no de un parámetro enviado por el navegador.
+El identificador del usuario se obtiene de la sesión, no de un parámetro enviado por el navegador. Esta medida evita que un usuario pueda acceder a recursos de otra persona modificando simplemente el identificador de la URL.
 
-Esta medida evita que un usuario pueda acceder a recursos de otra persona modificando simplemente el identificador de la URL.
-
-### 8.5. Principio de mínimo privilegio
-
-Debemos conceder a cada usuario únicamente los permisos que necesita.
-
-Por ejemplo:
-
+#### 8.5. Principio de mínimo privilegio
+Debemos conceder a cada usuario únicamente los permisos que necesita. Por ejemplo:
 - Un usuario normal no debe poder modificar roles.
 - Un usuario normal no debe poder crear cuentas de administrador.
 - Un administrador debe disponer únicamente de las funciones administrativas necesarias.
@@ -1009,12 +844,10 @@ Por ejemplo:
 
 La autorización debe comprobarse en el servidor en cada operación protegida.
 
-## 9. Cierre de sesión, seguridad y pruebas del sistema
-
+### 9. Cierre de sesión, seguridad y pruebas del sistema
 La autenticación y autorización deben complementarse con medidas que protejan las sesiones y los documentos web.
 
-### 9.1. Cerrar correctamente una sesión
-
+#### 9.1. Cerrar correctamente una sesión
 Creamos el documento:
 
 ```bash
@@ -1065,8 +898,7 @@ exit;
 
 El cierre de sesión debe eliminar tanto los datos almacenados en el servidor como la cookie que permite identificar la sesión.
 
-### 9.2. Configurar la seguridad de las cookies de sesión
-
+#### 9.2. Configurar la seguridad de las cookies de sesión
 En una aplicación que utilice HTTPS podemos configurar los parámetros de la cookie antes de iniciar la sesión:
 
 ```php
@@ -1093,12 +925,9 @@ Los atributos principales son:
 | `samesite` | Limita el envío de cookies en determinadas peticiones externas |
 | `lifetime` | Establece la duración de la cookie |
 
-La configuración debe realizarse antes de iniciar la sesión.
+La configuración debe realizarse antes de iniciar la sesión. En un entorno local que utilice HTTP, `secure` deberá adaptarse temporalmente para realizar pruebas. En producción debe utilizarse HTTPS.
 
-En un entorno local que utilice HTTP, `secure` deberá adaptarse temporalmente para realizar pruebas. En producción debe utilizarse HTTPS.
-
-### 9.3. Protección frente a ataques habituales
-
+#### 9.3. Protección frente a ataques habituales
 Debemos conocer algunos de los ataques que pueden afectar a los sistemas de autenticación.
 
 | Ataque | Descripción | Medida de protección |
@@ -1111,12 +940,8 @@ Debemos conocer algunos de los ataques que pueden afectar a los sistemas de aute
 | CSRF | Se induce al usuario a realizar operaciones no deseadas | Tokens CSRF |
 | Acceso no autorizado | Se intenta consultar un documento sin permisos | Comprobaciones de autenticación y autorización |
 
-### 9.4. Proteger las operaciones que modifican información
-
-Las operaciones que modifican datos deben utilizar POST y protección CSRF.
-
-Por ejemplo:
-
+#### 9.4. Proteger las operaciones que modifican información
+Las operaciones que modifican datos deben utilizar POST y protección CSRF. Por ejemplo:
 - Cambiar la contraseña.
 - Modificar el perfil.
 - Eliminar una solicitud.
@@ -1124,25 +949,18 @@ Por ejemplo:
 
 No debemos realizar estas operaciones mediante simples enlaces GET.
 
-### 9.5. Utilizar HTTPS
+#### 9.5. Utilizar HTTPS
+HTTPS protege la comunicación entre el navegador y Apache. Es imprescindible para transmitir credenciales y cookies de autenticación de forma segura. En un servidor de producción debemos configurar un certificado TLS válido y redirigir el tráfico HTTP a HTTPS.
 
-HTTPS protege la comunicación entre el navegador y Apache.
-
-Es imprescindible para transmitir credenciales y cookies de autenticación de forma segura.
-
-En un servidor de producción debemos configurar un certificado TLS válido y redirigir el tráfico HTTP a HTTPS.
-
-### 9.6. Registrar errores sin revelar información
-
+#### 9.6. Registrar errores sin revelar información
 No debemos mostrar al usuario errores internos como:
-
 - Consultas SQL completas.
 - Rutas del sistema.
 - Contraseñas.
 - Mensajes detallados de excepciones.
 - Información de configuración.
 
-Los errores técnicos deben registrarse en los archivos de registro del servidor.
+Los errores técnicos deben registrarse en los archivos de registro del servidor. 
 
 En Ubuntu Server podemos consultar los errores de Apache mediante:
 
@@ -1150,8 +968,7 @@ En Ubuntu Server podemos consultar los errores de Apache mediante:
 sudo tail -f /var/log/apache2/error.log
 ```
 
-### 9.7. Pruebas de funcionamiento
-
+#### 9.7. Pruebas de funcionamiento
 Debemos realizar pruebas para comprobar que el sistema controla correctamente los accesos.
 
 | Prueba | Resultado esperado |
@@ -1166,18 +983,11 @@ Debemos realizar pruebas para comprobar que el sistema controla correctamente lo
 | Modificar el identificador de una solicitud ajena | Acceso denegado |
 | Enviar datos manipulados | PHP debe validarlos y rechazarlos cuando corresponda |
 
-## 10. Actividades propuestas
+### 10. Actividades propuestas
+Las siguientes actividades permitirán desarrollar un sistema de identificación y control de acceso mediante PHP, MariaDB, sesiones y Apache. Todas se realizarán en Ubuntu Server utilizando el entorno instalado durante la UP1.
 
-Las siguientes actividades permitirán desarrollar un sistema de identificación y control de acceso mediante PHP, MariaDB, sesiones y Apache.
-
-Todas se realizarán en Ubuntu Server utilizando el entorno instalado durante la UP1.
-
-### Actividad 1. Crear la estructura de usuarios
-
-Crea una base de datos llamada `usuarios_web`.
-
-Dentro de ella, crea una tabla `usuarios` que incluya:
-
+#### Actividad 1. Crear la estructura de usuarios
+Crea una base de datos llamada `usuarios_web`. Dentro de ella, crea una tabla `usuarios` que incluya:
 - Identificador.
 - Nombre.
 - Nombre de usuario.
@@ -1186,14 +996,10 @@ Dentro de ella, crea una tabla `usuarios` que incluya:
 - Rol.
 - Estado de la cuenta.
 
-Establece las claves y restricciones necesarias.
+Establece las claves y restricciones necesarias. El campo de nombre de usuario y el correo electrónico deberán ser únicos.
 
-El campo de nombre de usuario y el correo electrónico deberán ser únicos.
-
-### Actividad 2. Crear un formulario de registro
-
+#### Actividad 2. Crear un formulario de registro
 Crea un documento `registro.php` que permita introducir:
-
 - Nombre.
 - Nombre de usuario.
 - Correo electrónico.
@@ -1203,7 +1009,6 @@ Crea un documento `registro.php` que permita introducir:
 Crea también `registrar.php` para procesar los datos.
 
 El documento PHP deberá:
-
 1. Comprobar que se utiliza POST.
 2. Validar los campos obligatorios.
 3. Validar el formato del correo electrónico.
@@ -1217,17 +1022,12 @@ El documento PHP deberá:
 
 Utiliza consultas preparadas.
 
-### Actividad 3. Crear el formulario de identificación
-
+#### Actividad 3. Crear el formulario de identificación
 Crea un documento `login.php` con los campos:
-
 - Nombre de usuario.
 - Contraseña.
 
-Crea `autenticar.php` para procesar las credenciales.
-
-El documento deberá:
-
+Crea `autenticar.php` para procesar las credenciales. El documento deberá:
 1. Comprobar que la petición utiliza POST.
 2. Recuperar las credenciales.
 3. Consultar el usuario en MariaDB.
@@ -1239,12 +1039,9 @@ El documento deberá:
 9. Redirigir a la zona privada.
 10. No almacenar la contraseña original en la sesión.
 
-### Actividad 4. Crear una zona privada
+#### Actividad 4. Crear una zona privada
 
-Crea un documento `privado.php` que solamente pueda consultarse cuando el usuario haya iniciado sesión.
-
-El documento deberá:
-
+Crea un documento `privado.php` que solamente pueda consultarse cuando el usuario haya iniciado sesión. El documento deberá:
 - Comprobar la existencia de una sesión autenticada.
 - Mostrar el nombre del usuario.
 - Mostrar su rol.
@@ -1252,31 +1049,20 @@ El documento deberá:
 
 Si el usuario intenta acceder directamente sin autenticarse, deberá ser redirigido a `login.php`.
 
-### Actividad 5. Crear un sistema de roles
-
+#### Actividad 5. Crear un sistema de roles
 Amplía la aplicación para disponer de dos roles:
-
 - Usuario.
 - Administrador.
 
-Crea un documento `administracion.php` que solamente permita acceder a los usuarios con rol de administrador.
-
-Crea un archivo reutilizable `requiere_admin.php` que compruebe los permisos.
-
-Comprueba que:
-
+Crea un documento `administracion.php` que solamente permita acceder a los usuarios con rol de administrador. Crea un archivo reutilizable `requiere_admin.php` que compruebe los permisos. Comprueba que:
 - Un usuario no autenticado no puede acceder.
 - Un usuario normal no puede acceder.
 - Un administrador puede acceder.
 
 No basta con ocultar el enlace de administración: el propio documento PHP debe comprobar los permisos.
 
-### Actividad 6. Controlar los intentos de autenticación
-
-Modifica el proceso de acceso para registrar los intentos fallidos.
-
-Debes diseñar un mecanismo que:
-
+#### Actividad 6. Controlar los intentos de autenticación
+Modifica el proceso de acceso para registrar los intentos fallidos. Debes diseñar un mecanismo que:
 1. Registre los intentos de acceso.
 2. Identifique la cuenta sobre la que se producen.
 3. Limite los intentos en un periodo de tiempo.
@@ -1286,12 +1072,8 @@ Debes diseñar un mecanismo que:
 
 El control deberá realizarse en el servidor, utilizando PHP y MariaDB.
 
-### Actividad 7. Implementar el cierre de sesión
-
-Crea un documento `salir.php` que permita cerrar correctamente la sesión.
-
-Deberá:
-
+#### Actividad 7. Implementar el cierre de sesión
+Crea un documento `salir.php` que permita cerrar correctamente la sesión. Deberá:
 1. Vaciar las variables de sesión.
 2. Eliminar la cookie de sesión.
 3. Destruir la sesión en el servidor.
@@ -1299,25 +1081,17 @@ Deberá:
 
 Comprueba que, después de cerrar sesión, no es posible acceder a los documentos privados sin volver a identificarse.
 
-### Actividad 8. Controlar la propiedad de los datos
-
+#### Actividad 8. Controlar la propiedad de los datos
 Crea una tabla `solicitudes` con los siguientes campos:
-
 - Identificador.
 - Identificador del usuario propietario.
 - Descripción.
 - Fecha de creación.
 
-Permite que cada usuario consulte sus propias solicitudes.
+Permite que cada usuario consulte sus propias solicitudes. La consulta deberá utilizar el identificador del usuario almacenado en `$_SESSION`. Comprueba que un usuario no puede consultar las solicitudes de otro modificando el identificador recibido mediante GET.
 
-La consulta deberá utilizar el identificador del usuario almacenado en `$_SESSION`.
-
-Comprueba que un usuario no puede consultar las solicitudes de otro modificando el identificador recibido mediante GET.
-
-### Actividad 9. Mejorar la seguridad del sistema
-
+#### Actividad 9. Mejorar la seguridad del sistema
 Revisa la aplicación completa y aplica las siguientes medidas:
-
 1. Utiliza HTTPS en el entorno de publicación.
 2. Configura las cookies de sesión con `secure`, `httponly` y `samesite`.
 3. Regenera el identificador de sesión después de autenticar.
@@ -1331,21 +1105,16 @@ Revisa la aplicación completa y aplica las siguientes medidas:
 
 Documenta las medidas que has aplicado y realiza pruebas para comprobar su funcionamiento.
 
-### Actividad 10. Desarrollo de una aplicación web con identificación y control de acceso
-
-Desarrolla una aplicación web que permita a los usuarios registrar y consultar solicitudes de asistencia técnica.
-
-La aplicación deberá incluir:
+#### Actividad 10. Desarrollo de una aplicación web con identificación y control de acceso
+Desarrolla una aplicación web que permita a los usuarios registrar y consultar solicitudes de asistencia técnica. La aplicación deberá incluir:
 
 **Zona pública:**
-
 - `registro.php`: formulario de registro.
 - `registrar.php`: procesamiento del registro.
 - `login.php`: formulario de identificación.
 - `autenticar.php`: comprobación de credenciales.
 
 **Zona privada:**
-
 - `privado.php`: página principal del usuario.
 - `nueva_solicitud.php`: formulario para registrar solicitudes.
 - `guardar_solicitud.php`: almacenamiento de solicitudes.
@@ -1353,13 +1122,11 @@ La aplicación deberá incluir:
 - `salir.php`: cierre de sesión.
 
 **Zona de administración:**
-
 - `administracion.php`: panel de administración.
 - `usuarios.php`: consulta de usuarios.
 - `gestionar_solicitudes.php`: consulta y gestión de solicitudes.
 
 La aplicación deberá cumplir los siguientes requisitos:
-
 1. Permitir registrar usuarios con contraseñas almacenadas mediante `password_hash()`.
 2. Permitir iniciar sesión mediante usuario y contraseña.
 3. Comprobar las credenciales mediante `password_verify()`.
@@ -1375,22 +1142,3 @@ La aplicación deberá cumplir los siguientes requisitos:
 13. Escapar los datos antes de mostrarlos en HTML.
 14. Mostrar mensajes de error que no revelen información interna.
 15. Documentar y probar los mecanismos de seguridad implementados.
-
-**Entrega de las actividades:**
-
-El alumnado entregará un documento PDF que incluya:
-
-1. El enunciado de cada actividad.
-2. El diseño de la base de datos y sus tablas.
-3. La estructura de archivos PHP.
-4. El código utilizado para registrar usuarios.
-5. El código utilizado para autenticar usuarios.
-6. Las capturas de los formularios y de las zonas privadas.
-7. Las pruebas de acceso con diferentes roles.
-8. Las pruebas de acceso no autorizado.
-9. Los errores encontrados y las soluciones aplicadas.
-10. Una explicación de las medidas de seguridad implementadas.
-
-Las capturas deberán ser legibles, estar centradas y acompañadas de una descripción técnica.
-
-Se valorará especialmente que el alumnado comprenda la diferencia entre identificación, autenticación y autorización, que sea capaz de implementar un sistema de acceso mediante PHP y que proteja correctamente los documentos web y los datos de los usuarios.

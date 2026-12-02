@@ -9,18 +9,7 @@ title: 🚀 UP5.6. Formularios HTML y procesamiento de datos con PHP - CE5.f)
 | f) Se han utilizado formularios para introducir información. | Práctico | 10 % |
 
 ### 1. Introducción
-<!-- 
-
-# UP5.6. Utilización de formularios para introducir información mediante PHP
-
-## 1. Introducción a los formularios en aplicaciones web
-
-Los formularios HTML permiten introducir información en una página web y enviarla al servidor para que pueda ser procesada mediante PHP.
-
-Son uno de los mecanismos fundamentales de comunicación entre el usuario y una aplicación web.
-
-A través de los formularios podemos recoger información como:
-
+Los formularios HTML permiten introducir información en una página web y enviarla al servidor para que pueda ser procesada mediante PHP.Son uno de los mecanismos fundamentales de comunicación entre el usuario y una aplicación web. A través de los formularios podemos recoger información como:
 - Nombre y apellidos.
 - Dirección de correo electrónico.
 - Edad y fecha de nacimiento.
@@ -30,7 +19,6 @@ A través de los formularios podemos recoger información como:
 - Datos necesarios para realizar operaciones.
 
 El funcionamiento básico de un formulario web es el siguiente:
-
 1. El usuario accede a una página web que contiene un formulario.
 2. El navegador muestra los campos disponibles.
 3. El usuario introduce la información.
@@ -48,18 +36,11 @@ Es importante diferenciar las responsabilidades de cada tecnología:
 | Apache | Recibe las peticiones HTTP y ejecuta PHP mediante su integración |
 | Navegador | Muestra el formulario y permite introducir los datos |
 
-En esta unidad trabajaremos con formularios HTML procesados exclusivamente mediante PHP, utilizando Ubuntu Server con Apache y PHP instalados durante la UP1.
+### 2. Estructura básica de un formulario HTML
+Para crear un formulario utilizamos la etiqueta HTML `<form>`. Esta etiqueta agrupa los campos que el usuario debe completar y establece cómo se enviará la información al servidor.
 
-## 2. Estructura básica de un formulario HTML
-
-Para crear un formulario utilizamos la etiqueta HTML `<form>`.
-
-Esta etiqueta agrupa los campos que el usuario debe completar y establece cómo se enviará la información al servidor.
-
-### 2.1. Etiqueta form
-
+#### 2.1. Etiqueta form
 Los dos atributos principales son:
-
 - `action`: indica el documento del servidor al que se enviarán los datos.
 - `method`: establece el método HTTP utilizado para transmitirlos.
 
@@ -69,18 +50,14 @@ Ejemplo:
 <form action="procesar.php" method="post">
 
     <!-- Campos del formulario -->
-<!-- 
     <button type="submit">Enviar</button>
 
 </form>
 ```
 
-Cuando el usuario pulsa el botón de envío, el navegador transmite los datos a `procesar.php` mediante una petición POST.
+Cuando el usuario pulsa el botón de envío, el navegador transmite los datos a `procesar.php` mediante una petición POST. Si el atributo `action` se omite o está vacío, los datos se envían al documento actual.
 
-Si el atributo `action` se omite o está vacío, los datos se envían al documento actual.
-
-### 2.2. Etiqueta label
-
+#### 2.2. Etiqueta label
 La etiqueta `<label>` permite asociar un texto descriptivo a un campo del formulario.
 
 ```html
@@ -89,12 +66,9 @@ La etiqueta `<label>` permite asociar un texto descriptivo a un campo del formul
 <input type="text" id="nombre" name="nombre">
 ```
 
-El atributo `for` debe coincidir con el `id` del campo.
+El atributo `for` debe coincidir con el `id` del campo. Esto mejora la accesibilidad y facilita la interacción con el formulario.
 
-Esto mejora la accesibilidad y facilita la interacción con el formulario.
-
-### 2.3. Atributo name
-
+#### 2.3. Atributo name
 El atributo `name` es especialmente importante porque identifica cada dato cuando se envía al servidor.
 
 ```html
@@ -117,7 +91,7 @@ Es importante no confundir los atributos:
 
 Si un campo no tiene atributo `name`, normalmente no se incluirá en los datos enviados.
 
-### 2.4. Ejemplo de formulario completo
+#### 2.4. Ejemplo de formulario completo
 
 ```html
 <form action="procesar.php" method="post">
@@ -137,18 +111,12 @@ Si un campo no tiene atributo `name`, normalmente no se incluirá en los datos e
 </form>
 ```
 
-Este formulario permite introducir un nombre y una dirección de correo electrónico.
+Este formulario permite introducir un nombre y una dirección de correo electrónico. Los datos serán enviados al documento `procesar.php`.
 
-Los datos serán enviados al documento `procesar.php`.
+### 3. Tipos de campos disponibles en los formularios
+HTML dispone de diferentes tipos de campos para recoger información. La elección del campo adecuado facilita la introducción de datos y permite establecer algunas restricciones en el navegador.
 
-## 3. Tipos de campos disponibles en los formularios
-
-HTML dispone de diferentes tipos de campos para recoger información.
-
-La elección del campo adecuado facilita la introducción de datos y permite establecer algunas restricciones en el navegador.
-
-### 3.1. Campos de texto
-
+#### 3.1. Campos de texto
 El campo `text` permite introducir cadenas de texto.
 
 ```html
@@ -162,8 +130,7 @@ También podemos limitar la longitud del contenido:
 <input type="text" name="nombre" maxlength="50">
 ```
 
-### 3.2. Contraseñas
-
+#### 3.2. Contraseñas
 El campo `password` permite introducir contraseñas ocultando visualmente los caracteres.
 
 ```html
@@ -173,8 +140,7 @@ El campo `password` permite introducir contraseñas ocultando visualmente los ca
 
 El campo oculta los caracteres en pantalla, pero esto no cifra ni protege por sí mismo la información transmitida. Para protegerla durante el envío debe utilizarse HTTPS.
 
-### 3.3. Correo electrónico
-
+#### 3.3. Correo electrónico
 El campo `email` permite introducir direcciones de correo electrónico.
 
 ```html
@@ -184,8 +150,7 @@ El campo `email` permite introducir direcciones de correo electrónico.
 
 El navegador puede comprobar que el formato tiene una estructura de correo electrónico, pero PHP también debe validar el dato recibido.
 
-### 3.4. Números
-
+#### 3.4. Números
 El campo `number` permite introducir valores numéricos.
 
 ```html
@@ -195,8 +160,7 @@ El campo `number` permite introducir valores numéricos.
 
 Los atributos `min`, `max` y `step` permiten establecer límites y saltos.
 
-### 3.5. Fechas
-
+#### 3.5. Fechas
 El campo `date` permite seleccionar una fecha.
 
 ```html
@@ -204,8 +168,7 @@ El campo `date` permite seleccionar una fecha.
 <input type="date" id="nacimiento" name="nacimiento">
 ```
 
-### 3.6. Áreas de texto
-
+#### 3.6. Áreas de texto
 La etiqueta `textarea` permite introducir textos de varias líneas.
 
 ```html
@@ -216,8 +179,7 @@ La etiqueta `textarea` permite introducir textos de varias líneas.
 
 Se utiliza habitualmente para recoger opiniones, incidencias o descripciones.
 
-### 3.7. Casillas de verificación
-
+#### 3.7. Casillas de verificación
 El campo `checkbox` permite seleccionar una o varias opciones.
 
 ```html
@@ -235,8 +197,7 @@ El campo `checkbox` permite seleccionar una o varias opciones.
 
 El uso de `servicios[]` permite enviar varias selecciones como un array.
 
-### 3.8. Botones de opción
-
+#### 3.8. Botones de opción
 El campo `radio` permite seleccionar una única opción dentro de un grupo.
 
 ```html
@@ -251,8 +212,7 @@ El campo `radio` permite seleccionar una única opción dentro de un grupo.
 
 Los campos deben compartir el mismo atributo `name` para formar parte del mismo grupo.
 
-### 3.9. Listas desplegables
-
+#### 3.9. Listas desplegables
 La etiqueta `select` permite seleccionar una opción de una lista.
 
 ```html
@@ -267,8 +227,7 @@ La etiqueta `select` permite seleccionar una opción de una lista.
 </select>
 ```
 
-### 3.10. Campo oculto
-
+#### 3.10. Campo oculto
 El campo `hidden` permite enviar un valor que no se muestra visualmente en el formulario.
 
 ```html
@@ -277,17 +236,11 @@ El campo `hidden` permite enviar un valor que no se muestra visualmente en el fo
 
 Aunque el usuario no lo vea directamente en la página, puede modificarlo utilizando las herramientas del navegador. Por tanto, nunca debe utilizarse para transmitir información que el servidor deba considerar fiable, como permisos, precios o identificadores de usuario autorizados.
 
-## 4. Métodos GET y POST para enviar información
+### 4. Métodos GET y POST para enviar información
+Los formularios HTML utilizan principalmente dos métodos HTTP para enviar información al servidor: GET y POST. La elección depende del tipo de operación que queramos realizar.
 
-Los formularios HTML utilizan principalmente dos métodos HTTP para enviar información al servidor: GET y POST.
-
-La elección depende del tipo de operación que queramos realizar.
-
-### 4.1. Método GET
-
-El método GET transmite los datos como parte de la URL.
-
-Ejemplo:
+#### 4.1. Método GET
+El método GET transmite los datos como parte de la URL. Ejemplo:
 
 ```html
 <form action="buscar.php" method="get">
@@ -310,7 +263,6 @@ http://servidor/buscar.php?termino=PHP
 PHP puede recuperar el dato mediante `$_GET`.
 
 **Características de GET:**
-
 - Los datos aparecen en la URL.
 - Las peticiones pueden guardarse en favoritos.
 - Los parámetros pueden compartirse mediante enlaces.
@@ -318,11 +270,8 @@ PHP puede recuperar el dato mediante `$_GET`.
 - Resulta apropiado para búsquedas y filtros.
 - La longitud de la URL está limitada por los navegadores y servidores.
 
-### 4.2. Método POST
-
-El método POST transmite los datos en el cuerpo de la petición HTTP, no como parámetros de la URL.
-
-Ejemplo:
+#### 4.2. Método POST
+El método POST transmite los datos en el cuerpo de la petición HTTP, no como parámetros de la URL. Ejemplo:
 
 ```html
 <form action="registrar.php" method="post">
@@ -339,7 +288,6 @@ Ejemplo:
 PHP puede recuperar el dato mediante `$_POST`.
 
 **Características de POST:**
-
 - Los datos no aparecen en la URL.
 - Permite enviar cantidades mayores de información que GET, dentro de los límites configurados.
 - Es apropiado para operaciones que modifican información.
@@ -348,7 +296,7 @@ PHP puede recuperar el dato mediante `$_POST`.
 
 **Importante:** utilizar POST no significa que la información sea segura. Para proteger los datos transmitidos, especialmente contraseñas y datos personales, debemos utilizar HTTPS.
 
-### 4.3. Comparación entre GET y POST
+#### 4.3. Comparación entre GET y POST
 
 | Característica | GET | POST |
 |---|---|---|
@@ -359,42 +307,28 @@ PHP puede recuperar el dato mediante `$_POST`.
 | Adecuado para contraseñas | No | Sí, utilizando HTTPS |
 | Modificación de información | No debería utilizarse para ello | Habitual |
 
-### 4.4. Cuándo utilizar cada método
-
-Utilizaremos GET cuando queramos consultar información sin modificar el estado de la aplicación.
-
-Por ejemplo:
-
+#### 4.4. Cuándo utilizar cada método
+Utilizaremos GET cuando queramos consultar información sin modificar el estado de la aplicación. Por ejemplo:
 - Buscar una dirección.
 - Consultar una noticia.
 - Filtrar una lista.
 - Consultar información de un registro.
 
-Utilizaremos POST cuando queramos enviar información para procesarla o modificar el estado de la aplicación.
-
-Por ejemplo:
-
+Utilizaremos POST cuando queramos enviar información para procesarla o modificar el estado de la aplicación. Por ejemplo:
 - Registrar un usuario.
 - Enviar un comentario.
 - Solicitar una cita.
 - Modificar datos personales.
 - Enviar una incidencia.
 
-## 5. Recepción de datos mediante PHP: $_GET y $_POST
-
-Cuando un formulario envía información, PHP permite acceder a los datos mediante variables superglobales.
-
-Las variables superglobales están disponibles en cualquier ámbito del programa sin necesidad de declararlas previamente.
-
-Las más importantes para trabajar con formularios son:
-
+### 5. Recepción de datos mediante PHP: $_GET y $_POST
+Cuando un formulario envía información, PHP permite acceder a los datos mediante variables superglobales. Las variables superglobales están disponibles en cualquier ámbito del programa sin necesidad de declararlas previamente. Las más importantes para trabajar con formularios son:
 - `$_GET`: contiene los parámetros recibidos mediante GET.
 - `$_POST`: contiene los datos recibidos mediante POST.
 - `$_SERVER`: contiene información sobre la petición y el entorno del servidor.
 - `$_FILES`: contiene información sobre los archivos enviados mediante formularios.
 
-### 5.1. Recuperar información mediante GET
-
+#### 5.1. Recuperar información mediante GET
 Formulario `buscar.html`:
 
 ```html
@@ -428,12 +362,9 @@ if (isset($_GET["ciudad"])) {
 
 ```
 
-La función `isset()` comprueba que el parámetro existe y no tiene valor `null`.
+La función `isset()` comprueba que el parámetro existe y no tiene valor `null`. La función `htmlspecialchars()` transforma determinados caracteres especiales para evitar que se interpreten como código HTML cuando se muestran en la página.
 
-La función `htmlspecialchars()` transforma determinados caracteres especiales para evitar que se interpreten como código HTML cuando se muestran en la página.
-
-### 5.2. Recuperar información mediante POST
-
+#### 5.2. Recuperar información mediante POST
 Formulario `contacto.html`:
 
 ```html
@@ -477,19 +408,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ```
 
 En este ejemplo:
-
 - `$_SERVER["REQUEST_METHOD"]` permite conocer el método HTTP utilizado.
 - `$_POST` contiene los datos enviados.
 - El operador `??` proporciona un valor alternativo cuando una variable o índice no está definido.
 - `htmlspecialchars()` permite mostrar los datos de forma segura en HTML.
 
-### 5.3. Comprobar la existencia de campos
-
-No debemos suponer que todos los campos del formulario siempre estarán presentes.
-
-Un usuario puede enviar una petición modificada manualmente o acceder directamente al documento PHP.
-
-Por eso debemos comprobar los datos recibidos.
+#### 5.3. Comprobar la existencia de campos
+No debemos suponer que todos los campos del formulario siempre estarán presentes. Un usuario puede enviar una petición modificada manualmente o acceder directamente al documento PHP. Por eso debemos comprobar los datos recibidos.
 
 ```php
 <?php
@@ -508,11 +433,8 @@ if ($nombre === null) {
 
 ```
 
-### 5.4. Recuperar varias opciones de un formulario
-
-Cuando utilizamos casillas de verificación con nombres terminados en `[]`, PHP recibe un array.
-
-Formulario:
+#### 5.4. Recuperar varias opciones de un formulario
+Cuando utilizamos casillas de verificación con nombres terminados en `[]`, PHP recibe un array. Formulario:
 
 ```html
 <form action="servicios.php" method="post">
@@ -552,18 +474,10 @@ if (is_array($servicios)) {
 
 Es importante comprobar que el dato recibido tiene el tipo esperado antes de utilizarlo.
 
-## 6. Validación de los datos recibidos mediante PHP
+### 6. Validación de los datos recibidos mediante PHP
+La validación consiste en comprobar que los datos recibidos cumplen las condiciones que necesita nuestra aplicación. No debemos confiar exclusivamente en las comprobaciones realizadas por el navegador. Los atributos HTML como `required`, `min`, `max` o `maxlength` mejoran la experiencia del usuario, pero pueden modificarse o evitarse. Por tanto, PHP debe realizar sus propias comprobaciones.
 
-La validación consiste en comprobar que los datos recibidos cumplen las condiciones que necesita nuestra aplicación.
-
-No debemos confiar exclusivamente en las comprobaciones realizadas por el navegador.
-
-Los atributos HTML como `required`, `min`, `max` o `maxlength` mejoran la experiencia del usuario, pero pueden modificarse o evitarse.
-
-Por tanto, PHP debe realizar sus propias comprobaciones.
-
-### 6.1. Comprobar campos obligatorios
-
+#### 6.1. Comprobar campos obligatorios
 Podemos utilizar `trim()` para eliminar los espacios al principio y al final de una cadena.
 
 ```php
@@ -583,8 +497,7 @@ if ($nombre === "") {
 
 ```
 
-### 6.2. Validar una dirección de correo electrónico
-
+#### 6.2. Validar una dirección de correo electrónico
 PHP dispone de `filter_var()` para comprobar diferentes formatos.
 
 ```php
@@ -606,8 +519,7 @@ if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
 
 Esta comprobación valida el formato, pero no garantiza que la dirección exista ni que pertenezca al usuario.
 
-### 6.3. Validar números enteros
-
+#### 6.3. Validar números enteros
 Podemos utilizar `FILTER_VALIDATE_INT` para comprobar si un dato es un número entero válido.
 
 ```php
@@ -636,8 +548,7 @@ if ($edad === false || $edad === null) {
 
 Es importante utilizar comparaciones estrictas con `false`, porque el valor entero `0` puede ser válido para determinados campos.
 
-### 6.4. Validar una longitud máxima
-
+#### 6.4. Validar una longitud máxima
 Podemos comprobar que una cadena no supere una longitud determinada.
 
 ```php
@@ -663,11 +574,8 @@ if ($comentario === "") {
 
 `strlen()` mide bytes, no necesariamente caracteres. Para limitar caracteres en textos UTF-8 debemos utilizar `mb_strlen()` si está instalada la extensión `mbstring`.
 
-### 6.5. Validar valores permitidos
-
-En ocasiones, el usuario solo puede seleccionar determinados valores.
-
-No debemos confiar en que el navegador envíe exclusivamente las opciones que hemos definido.
+#### 6.5. Validar valores permitidos
+En ocasiones, el usuario solo puede seleccionar determinados valores. No debemos confiar en que el navegador envíe exclusivamente las opciones que hemos definido.
 
 ```php
 <?php
@@ -690,8 +598,7 @@ if (in_array($turno, $turnosPermitidos, true)) {
 
 El tercer argumento de `in_array()` establece una comparación estricta.
 
-### 6.6. Recoger y mostrar errores de validación
-
+#### 6.6. Recoger y mostrar errores de validación
 En lugar de mostrar los errores de manera independiente, podemos almacenarlos en un array.
 
 ```php
@@ -732,18 +639,11 @@ if (count($errores) > 0) {
 
 Este sistema permite informar al usuario de todos los errores encontrados en lugar de detenerse en el primero.
 
-## 7. Seguridad en el procesamiento de formularios
+### 7. Seguridad en el procesamiento de formularios
+Los formularios son una de las principales vías de entrada de información en una aplicación web. Por eso debemos aplicar medidas de seguridad tanto en el navegador como en el servidor.
 
-Los formularios son una de las principales vías de entrada de información en una aplicación web.
-
-Por eso debemos aplicar medidas de seguridad tanto en el navegador como en el servidor.
-
-### 7.1. No confiar en los datos recibidos
-
-Todos los datos enviados desde el navegador deben considerarse no confiables.
-
-Un usuario puede modificar:
-
+#### 7.1. No confiar en los datos recibidos
+Todos los datos enviados desde el navegador deben considerarse no confiables. Un usuario puede modificar:
 - Los valores de los campos.
 - Los nombres de los parámetros.
 - Los campos ocultos.
@@ -753,19 +653,14 @@ Un usuario puede modificar:
 
 Por tanto, las validaciones deben realizarse siempre en PHP.
 
-### 7.2. Evitar ataques XSS
-
-Un ataque XSS (*Cross-Site Scripting*) puede producirse cuando una aplicación muestra información proporcionada por un usuario sin tratarla correctamente.
-
-Por ejemplo, un usuario podría enviar:
+#### 7.2. Evitar ataques XSS
+Un ataque XSS (*Cross-Site Scripting*) puede producirse cuando una aplicación muestra información proporcionada por un usuario sin tratarla correctamente. Por ejemplo, un usuario podría enviar:
 
 ```html
 <script>alert("Ataque")</script>
 ```
 
-Si la aplicación muestra directamente ese contenido como HTML, el navegador podría interpretarlo como código.
-
-Para evitarlo, debemos escapar los datos antes de mostrarlos en HTML.
+Si la aplicación muestra directamente ese contenido como HTML, el navegador podría interpretarlo como código. Para evitarlo, debemos escapar los datos antes de mostrarlos en HTML.
 
 ```php
 <?php
@@ -778,15 +673,8 @@ echo htmlspecialchars($comentario, ENT_QUOTES, "UTF-8");
 
 Esta operación convierte caracteres especiales en entidades HTML para que se muestren como texto.
 
-### 7.3. Protección frente a CSRF
-
-Un ataque CSRF (*Cross-Site Request Forgery*) intenta conseguir que un usuario autenticado realice una operación sin que lo pretenda.
-
-Para proteger los formularios que modifican información podemos utilizar tokens CSRF.
-
-Un token CSRF es un valor aleatorio generado por el servidor y asociado a la sesión del usuario.
-
-Ejemplo simplificado de generación del token:
+#### 7.3. Protección frente a CSRF
+Un ataque CSRF (*Cross-Site Request Forgery*) intenta conseguir que un usuario autenticado realice una operación sin que lo pretenda. Para proteger los formularios que modifican información podemos utilizar tokens CSRF. Un token CSRF es un valor aleatorio generado por el servidor y asociado a la sesión del usuario. Ejemplo simplificado de generación del token:
 
 ```php
 <?php
@@ -833,12 +721,8 @@ if (
 
 En una aplicación real, la comprobación debe integrarse con el procesamiento del formulario y realizarse antes de ejecutar cualquier operación que modifique información.
 
-### 7.4. Protección de contraseñas
-
-Si un formulario recoge contraseñas, nunca debemos almacenarlas directamente en texto plano.
-
-PHP dispone de funciones específicas para gestionar contraseñas:
-
+#### 7.4. Protección de contraseñas
+Si un formulario recoge contraseñas, nunca debemos almacenarlas directamente en texto plano. PHP dispone de funciones específicas para gestionar contraseñas:
 - `password_hash()`: genera un hash seguro de la contraseña.
 - `password_verify()`: comprueba una contraseña frente a su hash.
 - `password_needs_rehash()`: permite comprobar si un hash necesita actualizarse.
@@ -858,14 +742,8 @@ echo $hash;
 
 El hash es lo que debe almacenarse, nunca la contraseña original.
 
-### 7.5. Utilizar HTTPS
-
-Los formularios que transmiten información sensible deben utilizar HTTPS.
-
-HTTPS protege la comunicación entre el navegador y el servidor mediante cifrado TLS.
-
-Es especialmente importante cuando se transmiten:
-
+#### 7.5. Utilizar HTTPS
+Los formularios que transmiten información sensible deben utilizar HTTPS. HTTPS protege la comunicación entre el navegador y el servidor mediante cifrado TLS. Es especialmente importante cuando se transmiten:
 - Contraseñas.
 - Datos personales.
 - Información privada.
@@ -874,12 +752,8 @@ Es especialmente importante cuando se transmiten:
 
 POST no cifra la información. HTTPS es el mecanismo que protege los datos durante el transporte.
 
-### 7.6. Evitar mostrar errores internos
-
-No debemos mostrar al usuario mensajes que revelen información técnica del servidor.
-
-Por ejemplo, no debemos mostrar:
-
+#### 7.6. Evitar mostrar errores internos
+No debemos mostrar al usuario mensajes que revelen información técnica del servidor. Por ejemplo, no debemos mostrar:
 - Rutas internas del sistema.
 - Consultas SQL.
 - Contraseñas.
@@ -888,14 +762,11 @@ Por ejemplo, no debemos mostrar:
 
 Los errores técnicos deben registrarse en los archivos de registro del servidor y mostrarse al usuario mensajes comprensibles.
 
-## 8. Formularios avanzados: archivos y envío de información
-
+### 8. Formularios avanzados: archivos y envío de información
 Además de los campos habituales, HTML permite enviar archivos al servidor y transmitir conjuntos de datos más complejos.
 
-### 8.1. Envío de archivos mediante formularios
-
+#### 8.1. Envío de archivos mediante formularios
 Para enviar archivos debemos utilizar:
-
 - El método `POST`.
 - El atributo `enctype="multipart/form-data"`.
 - Un campo de tipo `file`.
@@ -916,8 +787,7 @@ Ejemplo:
 
 El archivo se recibe mediante la variable superglobal `$_FILES`.
 
-### 8.2. Información recibida en $_FILES
-
+#### 8.2. Información recibida en $_FILES
 PHP proporciona diferentes datos sobre el archivo enviado.
 
 | Índice | Información |
@@ -930,8 +800,7 @@ PHP proporciona diferentes datos sobre el archivo enviado.
 
 El valor `type` proporcionado por el navegador no debe considerarse fiable. El servidor debe comprobar el tipo real del archivo.
 
-### 8.3. Ejemplo de recepción de un archivo
-
+#### 8.3. Ejemplo de recepción de un archivo
 Documento `subir.php`:
 
 ```php
@@ -1005,17 +874,10 @@ if (move_uploaded_file($archivo["tmp_name"], $rutaDestino)) {
 
 ```
 
-Este ejemplo requiere que la extensión `fileinfo` esté disponible y que el usuario con el que se ejecuta PHP tenga permisos de escritura en el directorio.
+Este ejemplo requiere que la extensión `fileinfo` esté disponible y que el usuario con el que se ejecuta PHP tenga permisos de escritura en el directorio. El directorio de destino se encuentra fuera de `/var/www/html`, por lo que los archivos no quedan publicados directamente en la web. En una aplicación real también debemos establecer límites de subida en PHP y Apache, comprobar permisos y evitar que los archivos puedan ejecutarse como código.
 
-El directorio de destino se encuentra fuera de `/var/www/html`, por lo que los archivos no quedan publicados directamente en la web.
-
-En una aplicación real también debemos establecer límites de subida en PHP y Apache, comprobar permisos y evitar que los archivos puedan ejecutarse como código.
-
-### 8.4. Configuración de PHP para subir archivos
-
-PHP dispone de diferentes parámetros de configuración relacionados con la subida de archivos.
-
-Podemos consultarlos mediante:
+#### 8.4. Configuración de PHP para subir archivos
+PHP dispone de diferentes parámetros de configuración relacionados con la subida de archivos. Podemos consultarlos mediante:
 
 ```bash
 php -i | grep -E "file_uploads|upload_max_filesize|post_max_size|upload_tmp_dir"
@@ -1030,24 +892,16 @@ Los parámetros principales son:
 | `post_max_size` | Tamaño máximo de los datos POST |
 | `upload_tmp_dir` | Directorio temporal de los archivos |
 
-El valor de `post_max_size` debe ser suficiente para contener el archivo y el resto de los datos del formulario.
+El valor de `post_max_size` debe ser suficiente para contener el archivo y el resto de los datos del formulario. Los cambios de configuración deben realizarse en el archivo `php.ini` correspondiente a la versión de PHP utilizada por Apache. Después de modificarlo, debemos reiniciar Apache.
 
-Los cambios de configuración deben realizarse en el archivo `php.ini` correspondiente a la versión de PHP utilizada por Apache. Después de modificarlo, debemos reiniciar Apache.
-
-## 9. Aplicación práctica en Ubuntu Server con Apache y PHP
-
-Vamos a desarrollar un formulario de contacto que permita introducir información y procesarla mediante PHP.
-
-Utilizaremos el entorno instalado durante la UP1.
-
-Los archivos PHP y HTML se guardarán en el directorio habitual de publicación de Apache:
+### 9. Aplicación práctica en Ubuntu Server con Apache y PHP
+Vamos a desarrollar un formulario de contacto que permita introducir información y procesarla mediante PHP. Utilizaremos el entorno instalado durante la UP1. Los archivos PHP y HTML se guardarán en el directorio habitual de publicación de Apache:
 
 ```text
 /var/www/html/
 ```
 
-### 9.1. Comprobar el entorno
-
+#### 9.1. Comprobar el entorno
 Comprobamos la versión de PHP:
 
 ```bash
@@ -1066,8 +920,7 @@ Si el servicio está detenido:
 sudo systemctl start apache2
 ```
 
-### 9.2. Crear el formulario
-
+#### 9.2. Crear el formulario
 Creamos el archivo:
 
 ```bash
@@ -1177,8 +1030,7 @@ Introducimos el siguiente contenido:
 </html>
 ```
 
-### 9.3. Crear el documento PHP que procesa el formulario
-
+#### 9.3. Crear el documento PHP que procesa el formulario
 Creamos el archivo:
 
 ```bash
@@ -1337,11 +1189,8 @@ if (count($errores) > 0) {
 
 Este ejemplo valida los datos recibidos y muestra el resultado. No almacena la información de manera permanente.
 
-### 9.4. Comprobar los permisos
-
-Los archivos deben poder ser leídos por Apache.
-
-Podemos establecer permisos adecuados:
+#### 9.4. Comprobar los permisos
+Los archivos deben poder ser leídos por Apache. Podemos establecer permisos adecuados:
 
 ```bash
 sudo chown root:root /var/www/html/formulario.html
@@ -1353,22 +1202,16 @@ sudo chmod 644 /var/www/html/procesar.php
 
 No es necesario conceder permisos de escritura a Apache para este ejemplo.
 
-### 9.5. Acceder desde el navegador
-
+#### 9.5. Acceder desde el navegador
 Desde un equipo con acceso al servidor, introducimos:
 
 ```text
 http://DIRECCION_IP_DEL_SERVIDOR/formulario.html
 ```
 
-Sustituimos `DIRECCION_IP_DEL_SERVIDOR` por la dirección IP real del servidor Ubuntu.
+Sustituimos `DIRECCION_IP_DEL_SERVIDOR` por la dirección IP real del servidor Ubuntu. Introducimos diferentes datos y pulsamos el botón de envío. Apache ejecutará `procesar.php`, que recibirá la información, comprobará los valores y generará una respuesta HTML.
 
-Introducimos diferentes datos y pulsamos el botón de envío.
-
-Apache ejecutará `procesar.php`, que recibirá la información, comprobará los valores y generará una respuesta HTML.
-
-### 9.6. Comprobar errores
-
+#### 9.6. Comprobar errores
 Podemos comprobar la sintaxis del archivo PHP:
 
 ```bash
@@ -1383,33 +1226,20 @@ sudo tail -f /var/log/apache2/error.log
 
 También podemos comprobar la configuración de PHP utilizada por Apache mediante un archivo temporal con `phpinfo()`, pero debemos eliminarlo después de realizar las pruebas porque puede revelar información sensible del servidor.
 
-## 10. Actividades propuestas
+### 10. Actividades propuestas
+Las siguientes actividades permitirán practicar la creación, recepción y validación de formularios mediante PHP. Todas se realizarán en Ubuntu Server con Apache y PHP, utilizando archivos independientes.
 
-Las siguientes actividades permitirán practicar la creación, recepción y validación de formularios mediante PHP.
-
-Todas se realizarán en Ubuntu Server con Apache y PHP, utilizando archivos independientes.
-
-### Actividad 1. Formulario de datos personales
-
+#### Actividad 1. Formulario de datos personales
 Crea un formulario HTML que solicite:
-
 - Nombre.
 - Apellidos.
 - Edad.
 - Ciudad de residencia.
 
-Envía los datos mediante POST a un documento PHP.
+Envía los datos mediante POST a un documento PHP. El documento PHP deberá recuperar la información y mostrarla en el navegador.
 
-El documento PHP deberá recuperar la información y mostrarla en el navegador.
-
-### Actividad 2. Formulario de búsqueda
-
-Crea un formulario que permita introducir el nombre de una ciudad.
-
-Utiliza el método GET para enviar la información a `buscar.php`.
-
-El documento PHP deberá:
-
+#### Actividad 2. Formulario de búsqueda
+Crea un formulario que permita introducir el nombre de una ciudad. Utiliza el método GET para enviar la información a `buscar.php`. El documento PHP deberá:
 - Comprobar si se ha recibido el parámetro.
 - Recuperar el nombre de la ciudad.
 - Mostrar el resultado de forma segura.
@@ -1417,34 +1247,23 @@ El documento PHP deberá:
 
 Comprueba cómo cambia la URL al realizar diferentes búsquedas.
 
-### Actividad 3. Formulario de contacto
-
+#### Actividad 3. Formulario de contacto
 Crea un formulario que solicite:
-
 - Nombre.
 - Correo electrónico.
 - Asunto.
 - Mensaje.
 
-Procesa la información mediante PHP.
+Procesa la información mediante PHP. Comprueba que los campos obligatorios no estén vacíos y que el correo electrónico tenga un formato válido. Si existen errores, deberán mostrarse todos ellos.
 
-Comprueba que los campos obligatorios no estén vacíos y que el correo electrónico tenga un formato válido.
-
-Si existen errores, deberán mostrarse todos ellos.
-
-### Actividad 4. Formulario de calificaciones
-
+#### Actividad 4. Formulario de calificaciones
 Crea un formulario que permita introducir:
-
 - Nombre del alumno.
 - Primera calificación.
 - Segunda calificación.
 - Tercera calificación.
 
-Envía la información mediante POST.
-
-En PHP deberás:
-
+Envía la información mediante POST. En PHP deberás:
 1. Comprobar que las calificaciones son numéricas.
 2. Verificar que están comprendidas entre 0 y 10.
 3. Calcular la media.
@@ -1453,45 +1272,32 @@ En PHP deberás:
 
 No debes realizar los cálculos si los datos no son válidos.
 
-### Actividad 5. Formulario de selección de servicios
-
+#### Actividad 5. Formulario de selección de servicios
 Crea un formulario con varias casillas de verificación:
-
 - Desarrollo web.
 - Administración de redes.
 - Ciberseguridad.
 - Administración de sistemas.
 - Bases de datos.
 
-El usuario podrá seleccionar varios servicios.
+El usuario podrá seleccionar varios servicios. Envía la información mediante POST y utiliza PHP para mostrar todas las opciones seleccionadas. Comprueba qué ocurre cuando no se selecciona ninguna opción.
 
-Envía la información mediante POST y utiliza PHP para mostrar todas las opciones seleccionadas.
-
-Comprueba qué ocurre cuando no se selecciona ninguna opción.
-
-### Actividad 6. Formulario de preferencias
-
+#### Actividad 6. Formulario de preferencias
 Crea un formulario que permita seleccionar:
-
 - Turno preferido: mañana o tarde.
 - Modalidad: presencial o semipresencial.
 - Provincia: Valencia, Alicante o Castellón.
 
-Utiliza botones `radio` para el turno, una lista desplegable para la provincia y los campos adecuados para el resto de información.
+Utiliza botones `radio` para el turno, una lista desplegable para la provincia y los campos adecuados para el resto de información. En PHP comprueba que los valores recibidos pertenecen a las opciones permitidas.
 
-En PHP comprueba que los valores recibidos pertenecen a las opciones permitidas.
-
-### Actividad 7. Formulario de registro
-
+#### Actividad 7. Formulario de registro
 Crea un formulario que solicite:
-
 - Nombre de usuario.
 - Correo electrónico.
 - Contraseña.
 - Confirmación de contraseña.
 
 En PHP deberás:
-
 1. Comprobar que todos los campos están presentes.
 2. Validar el formato del correo.
 3. Comprobar que la contraseña cumple una longitud mínima de 10 caracteres.
@@ -1500,18 +1306,13 @@ En PHP deberás:
 
 No muestres la contraseña ni el hash en la página de resultados. En esta actividad no es necesario guardar los datos en una base de datos.
 
-### Actividad 8. Formulario de envío de archivos
-
-Crea un formulario que permita subir un documento PDF.
-
-El formulario deberá utilizar:
-
+#### Actividad 8. Formulario de envío de archivos
+Crea un formulario que permita subir un documento PDF. El formulario deberá utilizar:
 - Método POST.
 - `enctype="multipart/form-data"`.
 - Campo de tipo file.
 
 El documento PHP deberá:
-
 1. Comprobar que se ha recibido un archivo.
 2. Comprobar que no se ha producido ningún error.
 3. Limitar el tamaño máximo a 2 MB.
@@ -1521,14 +1322,8 @@ El documento PHP deberá:
 
 No debes confiar en la extensión del nombre original ni en el tipo MIME declarado por el navegador.
 
-### Actividad 9. Protección de un formulario mediante token CSRF
-
-Crea un formulario que permita enviar una sugerencia.
-
-Implementa un sistema de protección CSRF mediante sesiones PHP.
-
-Deberás:
-
+#### Actividad 9. Protección de un formulario mediante token CSRF
+Crea un formulario que permita enviar una sugerencia. Implementa un sistema de protección CSRF mediante sesiones PHP. Deberás:
 1. Iniciar una sesión.
 2. Generar un token aleatorio con `random_bytes()`.
 3. Mostrar el token en un campo oculto.
@@ -1538,12 +1333,8 @@ Deberás:
 
 Comprueba el funcionamiento modificando o eliminando el token enviado.
 
-### Actividad 10. Desarrollo de un sistema de recogida de incidencias
-
-Desarrolla un pequeño sistema web para recoger incidencias técnicas.
-
-El formulario deberá solicitar:
-
+#### Actividad 10. Desarrollo de un sistema de recogida de incidencias
+Desarrolla un pequeño sistema web para recoger incidencias técnicas. El formulario deberá solicitar:
 - Nombre de la persona que comunica la incidencia.
 - Correo electrónico.
 - Tipo de incidencia: hardware, software, red o seguridad.
@@ -1552,7 +1343,6 @@ El formulario deberá solicitar:
 - Descripción detallada.
 
 El documento PHP deberá:
-
 1. Comprobar que la petición se ha enviado mediante POST.
 2. Recuperar todos los campos.
 3. Validar los campos obligatorios.
@@ -1563,24 +1353,3 @@ El documento PHP deberá:
 8. Mostrar todos los errores encontrados.
 9. Mostrar los datos recibidos cuando sean correctos.
 10. Escapar correctamente los datos antes de mostrarlos en HTML.
-
-Añade un token CSRF para proteger el envío del formulario.
-
-**Entrega de las actividades:**
-
-El alumnado entregará un documento PDF que incluya:
-
-1. El enunciado de cada actividad.
-2. El código HTML de los formularios.
-3. El código PHP utilizado para recibir y procesar los datos.
-4. Capturas de pantalla de los formularios en el navegador.
-5. Capturas de los resultados obtenidos.
-6. Pruebas realizadas con datos correctos e incorrectos.
-7. Explicación de las diferencias entre GET y POST.
-8. Explicación de las validaciones realizadas.
-9. Los errores encontrados y la solución aplicada.
-10. Una breve explicación de las medidas de seguridad utilizadas.
-
-Las capturas deberán ser legibles, estar centradas y acompañadas de una descripción técnica.
-
-Se valorará especialmente que el alumnado sea capaz de crear formularios funcionales, recibir correctamente la información mediante PHP, validar los datos en el servidor y aplicar medidas básicas de seguridad.

@@ -787,7 +787,7 @@ Las siguientes actividades permitirán practicar la sintaxis básica de PHP util
 > **Importante:** Las actividades no se entregarán en Aules, solamente se utilizarán para practicar. Todos los criterios de este RA serán evaluados en un examen con papel y bolígrafo.
 
 #### Actividad 1. Primer documento PHP
-1. Crea un archivo llamado `actividad1.php`.
+1. Crea un archivo llamado `actividad-c1.php`.
 2. Incluye la estructura básica de un documento HTML.
 3. Incorpora código PHP dentro del documento.
 4. Utiliza `echo` para mostrar tu nombre, el ciclo formativo y el módulo.
@@ -795,7 +795,7 @@ Las siguientes actividades permitirán practicar la sintaxis básica de PHP util
 6. Incluye una captura de pantalla del resultado.
 
 #### Actividad 2. Variables y constantes
-Crea un archivo `actividad2.php` que represente la ficha de un producto informático. Debes declarar las siguientes variables:
+Crea un archivo `actividad-c2.php` que represente la ficha de un producto informático. Debes declarar las siguientes variables:
 
 - Nombre del producto.
 - Marca.
@@ -806,7 +806,7 @@ Crea un archivo `actividad2.php` que represente la ficha de un producto informá
 Además, declara una constante llamada `IVA` con el valor correspondiente al 21 %. Muestra todos los datos mediante `echo`.
 
 #### Actividad 3. Tipos de datos
-Crea un archivo `actividad3.php` donde declares cinco variables con diferentes tipos de datos:
+Crea un archivo `actividad-c3.php` donde declares cinco variables con diferentes tipos de datos:
 
 - Una cadena de texto.
 - Un número entero.
@@ -817,7 +817,7 @@ Crea un archivo `actividad3.php` donde declares cinco variables con diferentes t
 Utiliza `gettype()` y `var_dump()` para mostrar el tipo y el contenido de cada variable.
 
 #### Actividad 4. Operadores matemáticos
-Crea un archivo `actividad4.php` que calcule el importe de una compra informática. Utiliza las siguientes variables:
+Crea un archivo `actividad-c4.php` que calcule el importe de una compra informática. Utiliza las siguientes variables:
 
 | Concepto | Valor |
 |---|---:|
@@ -840,7 +840,7 @@ Calcula y muestra:
 Utiliza operadores aritméticos y variables para almacenar los resultados.
 
 #### Actividad 5. Cadenas de texto
-Crea un archivo `actividad5.php` que almacene la información de un producto. Realiza las siguientes operaciones:
+Crea un archivo `actividad-c5.php` que almacene la información de un producto. Realiza las siguientes operaciones:
 
 1. Declara una variable con el nombre del producto incluyendo espacios al principio y al final.
 2. Elimina los espacios mediante `trim()`.
@@ -850,7 +850,7 @@ Crea un archivo `actividad5.php` que almacene la información de un producto. Re
 6. Construye un mensaje utilizando la concatenación de cadenas.
 
 #### Actividad 6. Arrays de productos
-Crea un archivo `actividad6.php` que almacene cinco productos informáticos en un array indexado. Para cada producto, muestra su posición y su contenido mediante el acceso directo a sus índices. A continuación:
+Crea un archivo `actividad-c6.php` que almacene cinco productos informáticos en un array indexado. Para cada producto, muestra su posición y su contenido mediante el acceso directo a sus índices. A continuación:
 
 - Añade un sexto producto utilizando `array_push()`.
 - Elimina el último producto mediante `array_pop()`.
@@ -858,7 +858,7 @@ Crea un archivo `actividad6.php` que almacene cinco productos informáticos en u
 - Muestra las claves y los valores del array.
 
 #### Actividad 7. Arrays asociativos
-Crea un archivo `actividad7.php` que represente la ficha de un producto utilizando un array asociativo. Debe contener:
+Crea un archivo `actividad-c7.php` que represente la ficha de un producto utilizando un array asociativo. Debe contener:
 
 - Código del producto.
 - Nombre.
@@ -870,7 +870,7 @@ Crea un archivo `actividad7.php` que represente la ficha de un producto utilizan
 Muestra cada uno de los valores accediendo a su clave correspondiente.
 
 #### Actividad 8. Arrays multidimensionales
-Crea un archivo `actividad8.php` que almacene al menos cuatro productos informáticos en un array multidimensional. Cada producto tendrá:
+Crea un archivo `actividad-c8.php` que almacene al menos cuatro productos informáticos en un array multidimensional. Cada producto tendrá:
 
 - Código.
 - Nombre.
@@ -881,7 +881,7 @@ Crea un archivo `actividad8.php` que almacene al menos cuatro productos informá
 Accede directamente a los datos de cada producto utilizando sus índices y claves asociativas. Muestra el nombre y el precio de dos productos diferentes.
 
 #### Actividad 9. Operaciones con datos
-Crea un archivo `actividad9.php` que represente una pequeña factura. Declara variables para almacenar:
+Crea un archivo `actividad-c9.php` que represente una pequeña factura. Declara variables para almacenar:
 
 - Nombre del cliente.
 - Nombre del producto.

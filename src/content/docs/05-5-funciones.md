@@ -8,15 +8,9 @@ title: 🚀 UP5.5. Funciones y organización del código PHP - CE5.e)
 |:-----------|:-----:|:-----:|
 | e) Se han definido y utilizado funciones. | Práctico | 10 % |
 
-### 1. Introducción
-<!-- 
 **⚠️⚠️ Guarden los móviles, cierren las ventanas del navegador que os distraigan y abróchense los cinturones, porque lo que vamos a ver en esta unidad es el ABC del PHP. Si esta UP no la entendéis, dad por suspendidos los RA5 y RA6 ⚠️⚠️.**
 
-
-# UP5.5. Definición y utilización de funciones en PHP
-
-## 1. Introducción a las funciones en PHP
-
+### 1. Introducción
 Una función es un bloque de código que realiza una tarea específica y que puede ejecutarse tantas veces como sea necesario desde diferentes partes de un programa.
 
 Las funciones permiten organizar el código, evitar repeticiones y facilitar el mantenimiento de las aplicaciones.
@@ -46,7 +40,7 @@ En lugar de escribir las mismas instrucciones cada vez que necesitamos realizar 
 
 En esta unidad trabajaremos con funciones PHP utilizando el entorno Ubuntu Server con Apache y PHP instalado durante la UP1.
 
-## 2. Definición y llamada de funciones
+### 2. Definición y llamada de funciones
 
 Para crear una función en PHP utilizamos la palabra reservada `function`, seguida del nombre de la función y unos paréntesis.
 
@@ -64,7 +58,7 @@ Una vez definida, podemos ejecutar la función escribiendo su nombre seguido de 
 
 A esta operación se le denomina llamada o invocación de la función.
 
-### 2.1. Primera función
+#### 2.1. Primera función
 
 ```php
 <?php
@@ -88,7 +82,7 @@ En este ejemplo:
 
 Si no llamamos a una función, su código no se ejecuta simplemente por haberla definido.
 
-### 2.2. Funciones con varias instrucciones
+#### 2.2. Funciones con varias instrucciones
 
 Una función puede contener tantas instrucciones como sean necesarias.
 
@@ -107,7 +101,7 @@ mostrarInformacion();
 
 ```
 
-### 2.3. Nombres de las funciones
+#### 2.3. Nombres de las funciones
 
 Para definir nombres de funciones debemos respetar determinadas reglas:
 
@@ -138,7 +132,7 @@ function comprobarDireccionIP() {
 
 En PHP, los nombres de las funciones no distinguen entre mayúsculas y minúsculas, aunque es recomendable mantener siempre la misma escritura.
 
-## 3. Parámetros y argumentos
+### 3. Parámetros y argumentos
 
 Las funciones pueden recibir información para realizar sus operaciones.
 
@@ -146,7 +140,7 @@ Los **parámetros** son las variables que aparecen en la definición de la funci
 
 Los **argumentos** son los valores que proporcionamos cuando llamamos a la función.
 
-### 3.1. Funciones con un parámetro
+#### 3.1. Funciones con un parámetro
 
 ```php
 <?php
@@ -167,7 +161,7 @@ En este ejemplo:
 - `"Carlos"` es el argumento.
 - La función utiliza el valor recibido para generar el mensaje.
 
-### 3.2. Funciones con varios parámetros
+#### 3.2. Funciones con varios parámetros
 
 Una función puede recibir varios parámetros separados por comas.
 
@@ -186,7 +180,7 @@ calcularSuma(15, 25);
 
 El resultado será `40`.
 
-### 3.3. Parámetros con valores predeterminados
+#### 3.3. Parámetros con valores predeterminados
 
 Podemos establecer valores por defecto para los parámetros.
 
@@ -217,7 +211,7 @@ Hola, Laura
 
 Cuando se utilizan parámetros opcionales, los parámetros con valores predeterminados deben situarse después de los parámetros obligatorios.
 
-### 3.4. Argumentos con nombre
+#### 3.4. Argumentos con nombre
 
 Desde PHP 8 podemos indicar el nombre del parámetro al proporcionar el argumento.
 
@@ -240,7 +234,7 @@ presentarPersona(
 
 Esta característica permite mejorar la legibilidad cuando una función recibe varios parámetros.
 
-## 4. Devolución de valores mediante return
+### 4. Devolución de valores mediante return
 
 Las funciones pueden realizar operaciones y devolver un resultado mediante la instrucción `return`.
 
@@ -249,7 +243,7 @@ Es importante diferenciar entre mostrar información y devolver un valor.
 - `echo` muestra información en la salida generada por PHP.
 - `return` devuelve un resultado al lugar desde el que se ha llamado a la función y finaliza su ejecución.
 
-### 4.1. Función que devuelve un resultado
+#### 4.1. Función que devuelve un resultado
 
 ```php
 <?php
@@ -272,7 +266,7 @@ En este ejemplo, la función calcula el cuadrado de un número y devuelve el res
 
 Posteriormente, ese resultado se almacena en la variable `$resultado`.
 
-### 4.2. Utilizar el resultado en diferentes operaciones
+#### 4.2. Utilizar el resultado en diferentes operaciones
 
 El valor devuelto por una función puede almacenarse, mostrarse o utilizarse en otras operaciones.
 
@@ -295,7 +289,7 @@ echo "Doble del área: $doble";
 
 ```
 
-### 4.3. Finalización de una función
+#### 4.3. Finalización de una función
 
 Cuando PHP encuentra una instrucción `return`, finaliza inmediatamente la ejecución de esa función.
 
@@ -316,7 +310,7 @@ echo obtenerMensaje();
 
 La segunda instrucción `echo` de la función nunca se ejecutará.
 
-### 4.4. Funciones sin return
+#### 4.4. Funciones sin return
 
 No todas las funciones necesitan devolver un resultado.
 
@@ -337,13 +331,13 @@ mostrarFechaActual();
 
 En este caso, la función muestra la fecha, pero no devuelve explícitamente un valor.
 
-## 5. Tipos de datos y declaración de tipos en funciones
+### 5. Tipos de datos y declaración de tipos en funciones
 
 PHP es un lenguaje de tipado dinámico, pero permite declarar los tipos de los parámetros y de los valores devueltos por las funciones.
 
 Esta característica ayuda a evitar errores y facilita comprender qué información necesita una función.
 
-### 5.1. Declaración del tipo de los parámetros
+#### 5.1. Declaración del tipo de los parámetros
 
 Podemos indicar el tipo de dato que debe recibir cada parámetro.
 
@@ -375,7 +369,7 @@ Algunos tipos habituales son:
 | `mixed` | Cualquier tipo de dato |
 | `void` | La función no devuelve un valor |
 
-### 5.2. Declaración del tipo de retorno
+#### 5.2. Declaración del tipo de retorno
 
 Podemos indicar qué tipo de dato devuelve una función utilizando `:` después de los paréntesis.
 
@@ -396,7 +390,7 @@ echo $resultado;
 
 La función declara que devuelve un valor de tipo `float`.
 
-### 5.3. Funciones que no devuelven valores
+#### 5.3. Funciones que no devuelven valores
 
 Cuando una función no debe devolver ningún valor, podemos declarar el tipo de retorno `void`.
 
@@ -415,7 +409,7 @@ mostrarAviso();
 
 Una función declarada como `void` no debe devolver un valor mediante `return`.
 
-### 5.4. Tipado estricto
+#### 5.4. Tipado estricto
 
 PHP permite activar el modo de tipado estricto mediante `declare(strict_types=1)`.
 
@@ -440,13 +434,13 @@ Con el tipado estricto, PHP exige mayor precisión al pasar argumentos y devolve
 
 Esto ayuda a detectar errores relacionados con los tipos de datos.
 
-## 6. Ámbito de las variables y paso de parámetros
+### 6. Ámbito de las variables y paso de parámetros
 
 El ámbito de una variable determina desde qué partes del programa puede utilizarse.
 
 En PHP es importante diferenciar entre las variables locales y las variables globales.
 
-### 6.1. Variables locales
+#### 6.1. Variables locales
 
 Una variable declarada dentro de una función es local a esa función.
 
@@ -469,7 +463,7 @@ mostrarEdad();
 
 La variable `$edad` se crea dentro de la función y no está disponible directamente fuera de ella.
 
-### 6.2. Variables globales
+#### 6.2. Variables globales
 
 Una variable declarada fuera de una función tiene ámbito global.
 
@@ -496,7 +490,7 @@ La palabra reservada `global` permite acceder a la variable global desde el inte
 
 Aunque es posible utilizar variables globales, es recomendable evitarlas cuando no sean necesarias. Es preferible pasar la información mediante parámetros.
 
-### 6.3. Paso de parámetros por valor
+#### 6.3. Paso de parámetros por valor
 
 Por defecto, PHP pasa los argumentos a las funciones por valor.
 
@@ -528,7 +522,7 @@ Dentro de la función: 20
 Fuera de la función: 10
 ```
 
-### 6.4. Paso de parámetros por referencia
+#### 6.4. Paso de parámetros por referencia
 
 Si necesitamos modificar directamente la variable original, podemos utilizar el operador `&` en la definición del parámetro.
 
@@ -555,7 +549,7 @@ La función modifica directamente la variable original.
 
 El paso por referencia debe utilizarse cuando exista una necesidad concreta de modificar el valor recibido. En general, es preferible devolver un resultado mediante `return`.
 
-## 7. Funciones predefinidas de PHP
+### 7. Funciones predefinidas de PHP
 
 PHP incorpora una gran cantidad de funciones que permiten realizar operaciones habituales sin necesidad de programarlas desde cero.
 
@@ -563,7 +557,7 @@ Estas funciones se denominan funciones predefinidas o funciones internas.
 
 Podemos utilizarlas directamente desde nuestros programas.
 
-### 7.1. Funciones matemáticas
+#### 7.1. Funciones matemáticas
 
 | Función | Descripción | Ejemplo |
 |---|---|---|
@@ -595,7 +589,7 @@ echo sqrt(144);
 
 ```
 
-### 7.2. Funciones para cadenas de texto
+#### 7.2. Funciones para cadenas de texto
 
 | Función | Descripción |
 |---|---|
@@ -631,7 +625,7 @@ PROGRAMACION WEB CON PHP
 
 Para trabajar correctamente con caracteres UTF-8, como las letras acentuadas, podemos utilizar funciones de la extensión `mbstring`, por ejemplo `mb_strlen()`.
 
-### 7.3. Funciones para arrays
+#### 7.3. Funciones para arrays
 
 | Función | Descripción |
 |---|---|
@@ -662,7 +656,7 @@ var_dump($numeros);
 
 ```
 
-### 7.4. Funciones para fechas y horas
+#### 7.4. Funciones para fechas y horas
 
 PHP incorpora funciones para consultar y manipular fechas.
 
@@ -697,7 +691,7 @@ echo date("d/m/Y H:i:s");
 
 ```
 
-### 7.5. Funciones para comprobar variables
+#### 7.5. Funciones para comprobar variables
 
 | Función | Descripción |
 |---|---|
@@ -724,13 +718,13 @@ if (is_int($edad)) {
 
 ```
 
-## 8. Organización y reutilización de funciones en diferentes archivos
+### 8. Organización y reutilización de funciones en diferentes archivos
 
 En una aplicación web es habitual utilizar muchas funciones. Para mantener el código organizado, podemos guardar las funciones en archivos independientes y utilizarlas desde otros documentos PHP.
 
 PHP dispone de varias instrucciones para incorporar archivos externos.
 
-### 8.1. Instrucción include
+#### 8.1. Instrucción include
 
 `include` permite incorporar el contenido de otro archivo PHP.
 
@@ -764,7 +758,7 @@ mostrarBienvenida();
 
 Cuando se ejecuta `inicio.php`, PHP incorpora el código de `mensajes.php` y puede utilizar la función definida en él.
 
-### 8.2. Instrucción require
+#### 8.2. Instrucción require
 
 `require` también permite incorporar archivos externos.
 
@@ -785,7 +779,7 @@ Por ejemplo:
 - Archivo con funciones esenciales.
 - Archivo de conexión a una base de datos.
 
-### 8.3. Instrucciones include_once y require_once
+#### 8.3. Instrucciones include_once y require_once
 
 Estas instrucciones evitan que un mismo archivo se incorpore varias veces durante una ejecución.
 
@@ -798,7 +792,7 @@ require_once "funciones.php";
 
 Es especialmente útil cuando diferentes archivos incorporan dependencias comunes.
 
-### 8.4. Organización de un proyecto PHP
+#### 8.4. Organización de un proyecto PHP
 
 Podemos organizar una aplicación mediante diferentes directorios:
 
@@ -860,7 +854,7 @@ echo "Temperatura: $temperatura ºF";
 
 La constante mágica `__DIR__` devuelve el directorio del archivo actual y permite construir rutas de inclusión más fiables.
 
-### 8.5. Buenas prácticas de organización
+#### 8.5. Buenas prácticas de organización
 
 - Agrupar las funciones relacionadas en archivos independientes.
 - Utilizar nombres descriptivos.
@@ -870,7 +864,7 @@ La constante mágica `__DIR__` devuelve el directorio del archivo actual y permi
 - No incluir archivos mediante rutas proporcionadas directamente por usuarios.
 - Mantener los archivos internos fuera del acceso público cuando sea posible.
 
-## 9. Aplicación práctica en Ubuntu Server con Apache y PHP
+### 9. Aplicación práctica en Ubuntu Server con Apache y PHP
 
 Vamos a desarrollar un pequeño conjunto de funciones y comprobar su funcionamiento utilizando el entorno instalado durante la UP1.
 
@@ -880,7 +874,7 @@ Los archivos PHP se guardarán en el directorio habitual de publicación de Apac
 /var/www/html/
 ```
 
-### 9.1. Comprobar el entorno
+#### 9.1. Comprobar el entorno
 
 Comprobamos la versión de PHP:
 
@@ -900,7 +894,7 @@ Si el servicio está detenido:
 sudo systemctl start apache2
 ```
 
-### 9.2. Crear el archivo de funciones
+#### 9.2. Crear el archivo de funciones
 
 Creamos un directorio para almacenar las funciones:
 
@@ -961,7 +955,7 @@ function obtenerClasificacion($nota): string {
 
 ```
 
-### 9.3. Crear el documento principal
+#### 9.3. Crear el documento principal
 
 Creamos el archivo:
 
@@ -1014,7 +1008,7 @@ Introducimos:
 </html>
 ```
 
-### 9.4. Acceder desde el navegador
+#### 9.4. Acceder desde el navegador
 
 Desde un equipo con acceso al servidor, introducimos:
 
@@ -1026,7 +1020,7 @@ Sustituimos `DIRECCION_IP_DEL_SERVIDOR` por la dirección IP real del servidor U
 
 Apache ejecutará el archivo PHP y mostrará los resultados generados por las funciones.
 
-### 9.5. Comprobar errores de sintaxis
+#### 9.5. Comprobar errores de sintaxis
 
 Podemos comprobar los archivos desde el terminal:
 
@@ -1048,7 +1042,7 @@ Para consultar los errores registrados por Apache:
 sudo tail -f /var/log/apache2/error.log
 ```
 
-### 9.6. Buenas prácticas de seguridad
+#### 9.6. Buenas prácticas de seguridad
 
 Al trabajar con funciones PHP debemos tener en cuenta:
 
@@ -1061,13 +1055,12 @@ Al trabajar con funciones PHP debemos tener en cuenta:
 - Comprobar que las funciones realizan las operaciones para las que han sido diseñadas.
 - Evitar que una función dependa innecesariamente de variables globales.
 
-## 10. Actividades propuestas
+### 10. Actividades propuestas
+Las siguientes actividades permitirán practicar la definición y utilización de funciones en PHP utilizando Ubuntu Server y Apache. Todos los ejercicios se realizarán mediante archivos `.php` independientes, sin desarrollar una aplicación completa.
 
-Las siguientes actividades permitirán practicar la definición y utilización de funciones en PHP utilizando Ubuntu Server y Apache.
+> **Importante:** Las actividades no se entregarán en Aules, solamente se utilizarán para practicar. Todos los criterios de este RA serán evaluados en un examen con papel y bolígrafo.
 
-Todos los ejercicios se realizarán mediante archivos `.php` independientes, sin desarrollar una aplicación completa.
-
-### Actividad 1. Función de bienvenida
+#### Actividad 1. Función de bienvenida
 
 Crea un archivo `actividad1.php`.
 
@@ -1077,7 +1070,7 @@ Llama a la función desde el programa principal.
 
 A continuación, modifica la función para que muestre también el nombre del ciclo formativo.
 
-### Actividad 2. Función para calcular una suma
+#### Actividad 2. Función para calcular una suma
 
 Crea un archivo `actividad2.php`.
 
@@ -1091,7 +1084,7 @@ Realiza las siguientes pruebas:
 
 Muestra los resultados mediante `echo`.
 
-### Actividad 3. Función para calcular una media
+#### Actividad 3. Función para calcular una media
 
 Crea un archivo `actividad3.php`.
 
@@ -1101,7 +1094,7 @@ Realiza varias llamadas utilizando diferentes valores.
 
 Almacena el resultado en una variable y muestra la media con dos decimales.
 
-### Actividad 4. Función para convertir temperaturas
+#### Actividad 4. Función para convertir temperaturas
 
 Crea un archivo `actividad4.php`.
 
@@ -1117,7 +1110,7 @@ Utiliza las siguientes fórmulas:
 
 Prueba ambas funciones con diferentes temperaturas.
 
-### Actividad 5. Función para calcular áreas
+#### Actividad 5. Función para calcular áreas
 
 Crea un archivo `actividad5.php`.
 
@@ -1129,7 +1122,7 @@ Define tres funciones:
 
 Todas las funciones deberán devolver el resultado mediante `return`.
 
-### Actividad 6. Función para clasificar calificaciones
+#### Actividad 6. Función para clasificar calificaciones
 
 Crea un archivo `actividad6.php`.
 
@@ -1144,7 +1137,7 @@ Realiza diferentes llamadas a la función y comprueba todos los resultados posib
 
 Incluye una comprobación para evitar calificaciones inferiores a 0 o superiores a 10.
 
-### Actividad 7. Funciones para trabajar con cadenas
+#### Actividad 7. Funciones para trabajar con cadenas
 
 Crea un archivo `actividad7.php`.
 
@@ -1159,7 +1152,7 @@ Utiliza diferentes cadenas de texto para comprobar su funcionamiento.
 
 Ten en cuenta que `strlen()` mide bytes. Si trabajas con caracteres UTF-8, utiliza `mb_strlen()` cuando esté disponible la extensión correspondiente.
 
-### Actividad 8. Función para analizar arrays
+#### Actividad 8. Función para analizar arrays
 
 Crea un archivo `actividad8.php`.
 
@@ -1174,7 +1167,7 @@ Utiliza un array con al menos diez números y comprueba los resultados.
 
 Debes tener en cuenta que las funciones que calculan máximos, mínimos y medias necesitan recibir arrays no vacíos.
 
-### Actividad 9. Biblioteca de funciones
+#### Actividad 9. Biblioteca de funciones
 
 Crea un directorio llamado `includes` y dentro un archivo `operaciones.php`.
 
@@ -1192,7 +1185,7 @@ Incluye `operaciones.php` mediante `require_once` y utiliza todas las funciones 
 
 En la operación de división, comprueba que el divisor no sea cero y gestiona correctamente esa situación.
 
-### Actividad 10. Desarrollo de una biblioteca de funciones reutilizables
+#### Actividad 10. Desarrollo de una biblioteca de funciones reutilizables
 
 Crea un pequeño proyecto PHP organizado en diferentes archivos.
 
@@ -1236,20 +1229,3 @@ En `index.php`:
 3. Utiliza diferentes argumentos.
 4. Almacena los resultados en variables.
 5. Muestra los resultados mediante HTML.
-
-**Entrega de las actividades:**
-
-El alumnado entregará un documento PDF que incluya:
-
-1. El enunciado de cada actividad.
-2. El código PHP desarrollado.
-3. Capturas de pantalla del código ejecutado.
-4. Capturas de los resultados obtenidos en el navegador.
-5. Una explicación técnica de las funciones definidas.
-6. Los parámetros utilizados y los valores devueltos.
-7. La explicación de los archivos externos incluidos.
-8. Los errores encontrados y la solución aplicada.
-
-Las capturas deberán ser legibles, estar centradas y acompañadas de una descripción técnica.
-
-Se valorará especialmente que el alumnado sea capaz de definir funciones reutilizables, utilizar correctamente parámetros y valores de retorno, organizar el código en diferentes archivos y comprobar que las funciones realizan correctamente las operaciones previstas.
