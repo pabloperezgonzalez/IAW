@@ -154,18 +154,6 @@ Los siguientes datos son ficticios y muestran cómo se podría presentar un resu
 | Errores `5xx` | 20 |
 
 En este ejemplo, las categorías suman 1.200 solicitudes. Podemos calcular el porcentaje de errores `4xx` mediante la fórmula:
-
-\[
-\text{Porcentaje de errores 4xx} =
-\frac{\text{Solicitudes 4xx}}{\text{Solicitudes totales}}\times 100
-\]
-
-Sustituyendo los valores:
-
-\[
-\frac{80}{1200}\times 100 \approx 6{,}67\%
-\]
-
 Por tanto, aproximadamente el 6,67 % de las solicitudes registradas devolvieron una respuesta `4xx`. Este resultado no significa necesariamente que el 6,67 % de los usuarios hayan tenido problemas. Una misma persona puede realizar numerosas solicitudes y un único error puede afectar a un recurso secundario, como una imagen.
 
 #### 6.2. Herramientas para analizar registros
