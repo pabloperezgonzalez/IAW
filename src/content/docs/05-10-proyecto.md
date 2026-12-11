@@ -1,5 +1,5 @@
 ---
-title: 🚀 Proyecto RA5: Desarrollo de una tienda informática online con PHP
+title: 🚀 Proyecto RA5 - Desarrollo de una tienda informática online con PHP
 ---
 
 ### 1. Descripción general del proyecto
