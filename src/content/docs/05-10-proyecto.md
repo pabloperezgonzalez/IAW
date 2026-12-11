@@ -20,7 +20,7 @@ El proyecto se desarrollará progresivamente. En cada criterio de evaluación in
 
 Durante este RA5 no utilizaremos bases de datos. Los productos y usuarios se almacenarán inicialmente mediante estructuras de PHP y archivos. En el RA6 incorporaremos MariaDB para gestionar la información de forma permanente.
 
-#### Organización del proyecto
+### 2. Organización del proyecto
 
 Todas las actividades se realizarán sobre el mismo proyecto, que tendrá inicialmente esta estructura:
 
@@ -55,83 +55,6 @@ tienda_informatica/
 ```
 
 No es necesario crear todos los archivos desde el principio. En cada actividad se indicará cuáles hay que crear y cuáles hay que modificar.
-
-### 2. Actividad RA5.a: Selección de la tecnología para desarrollar la tienda
-
-**Criterio:** Se han identificado los lenguajes de guiones de servidor.
-
-#### Situación inicial
-
-Una empresa quiere desarrollar una tienda informática online y necesita elegir las tecnologías que se utilizarán para construir su aplicación web.
-
-El equipo de desarrollo ha decidido utilizar un servidor Ubuntu Server con Apache, pero todavía debe justificar qué lenguaje de programación de servidor utilizará.
-
-#### Tareas que debes realizar
-
-**Tarea 1. Identificación de lenguajes de servidor**
-
-Investiga los siguientes lenguajes y tecnologías:
-
-- PHP.
-- Python.
-- JavaScript mediante Node.js.
-- Java.
-- ASP.NET.
-
-Para cada uno, identifica:
-
-1. Si permite ejecutar código en el servidor.
-2. En qué tipo de aplicaciones se utiliza.
-3. Qué servidor o entorno necesita para funcionar.
-4. Una ventaja.
-5. Un posible inconveniente.
-
-**Tarea 2. Comparación de tecnologías**
-
-Elabora una tabla comparativa con los cinco lenguajes anteriores.
-
-Utiliza estos campos:
-
-| Lenguaje | Entorno de ejecución | Aplicaciones habituales | Ventaja | Inconveniente |
-|---|---|---|---|---|
-| PHP | | | | |
-| Python | | | | |
-| JavaScript (Node.js) | | | | |
-| Java | | | | |
-| ASP.NET | | | | |
-
-**Tarea 3. Selección de PHP**
-
-La empresa ha decidido que la tienda se desarrollará utilizando PHP.
-
-Explica brevemente:
-
-1. Qué función tendrá Ubuntu Server.
-2. Qué función tendrá Apache.
-3. Qué función tendrá PHP.
-4. Qué diferencia existe entre el código que ejecuta PHP en el servidor y el HTML que recibe el navegador.
-
-**Tarea 4. Preparación del entorno de trabajo**
-
-En Ubuntu Server, comprueba que Apache y PHP están instalados.
-
-Ejecuta:
-
-```bash
-php -v
-```
-
-```bash
-sudo systemctl status apache2
-```
-
-Comprueba también que puedes acceder a una página PHP desde el navegador.
-
-#### Resultado esperado
-
-Al finalizar esta actividad tendrás identificadas las tecnologías que utilizarás durante el proyecto y habrás comprobado que el entorno de trabajo de la UP1 funciona correctamente.
-
-Todavía no es necesario desarrollar funcionalidades de la tienda.
 
 ### 3. Actividad RA5.b: Creación de la estructura de la tienda informática
 
