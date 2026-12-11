@@ -143,6 +143,7 @@ export default defineConfig({
                 { slug: '05-7-persistencia', label: 'UP5.7. Persistencia de información mediante sesiones y cookies - CE5.g)' },
                 { slug: '05-8-autenticacion', label: 'UP5.8. Autenticación y control de acceso de usuarios - CE5.h)' },
                 { slug: '05-9-seguridad', label: 'UP5.9. Aislamiento y seguridad del entorno de cada usuario - CE5.i)' },
+                { slug: '05-10-proyecto', label: 'Proyecto RA5: Desarrollo de una tienda informática online con PHP' },
               ],
             },
             {

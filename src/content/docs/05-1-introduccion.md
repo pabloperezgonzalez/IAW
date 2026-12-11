@@ -78,7 +78,7 @@ Bienvenido a nuestra página web, Carlos
 
 El navegador no recibe las instrucciones PHP, sino el contenido generado por ellas.
 
-**Entorno de trabajo:** durante este módulo utilizaremos PHP para aprender programación del lado del servidor. Podremos ejecutar nuestros programas mediante el entorno XAMPP, que incluye Apache, PHP y MariaDB, o utilizando el servidor web Apache instalado en nuestra máquina virtual.
+**Entorno de trabajo:** durante este módulo utilizaremos PHP para aprender programación del lado del servidor. Podremos ejecutar nuestros programas mediante el servidor web Apache instalado en nuestra máquina virtual.
 
 ### 5. Python: desarrollo web mediante frameworks
 **Python** es un lenguaje de programación de propósito general que también permite desarrollar aplicaciones web del lado del servidor. Destaca por tener una sintaxis sencilla y legible, por lo que resulta adecuado para aprender conceptos de programación y desarrollar aplicaciones de diferentes tipos. Para desarrollar aplicaciones web con Python se utilizan habitualmente frameworks, que proporcionan herramientas y estructuras para organizar el código. Algunos de los más conocidos son:
