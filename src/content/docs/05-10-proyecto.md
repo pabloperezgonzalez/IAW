@@ -4,14 +4,9 @@ title: 🚀 Proyecto RA5 - Desarrollo de una tienda informática online con PHP
 
 ### 1. Descripción general del proyecto
 
-Durante este RA5 vamos a desarrollar una aplicación web para gestionar una tienda informática online.
-
-La aplicación permitirá a los usuarios consultar un catálogo de productos, buscar artículos, añadir productos a un carrito de compra, registrarse mediante un sistema de acceso y consultar su información personal.
-
-El proyecto se desarrollará progresivamente. En cada criterio de evaluación incorporaremos nuevas funcionalidades a la misma aplicación.
+Durante este RA5 vamos a desarrollar una aplicación web para gestionar una tienda informática online. La aplicación permitirá a los usuarios consultar un catálogo de productos, buscar artículos, añadir productos a un carrito de compra, registrarse mediante un sistema de acceso y consultar su información personal. El proyecto se desarrollará progresivamente. En cada criterio de evaluación incorporaremos nuevas funcionalidades a la misma aplicación.
 
 **Tecnologías que utilizaremos:**
-
 - Ubuntu Server como sistema operativo del servidor.
 - Apache como servidor web.
 - PHP como lenguaje de programación del servidor.
@@ -21,7 +16,6 @@ El proyecto se desarrollará progresivamente. En cada criterio de evaluación in
 Durante este RA5 no utilizaremos bases de datos. Los productos y usuarios se almacenarán inicialmente mediante estructuras de PHP y archivos. En el RA6 incorporaremos MariaDB para gestionar la información de forma permanente.
 
 ### 2. Organización del proyecto
-
 Todas las actividades se realizarán sobre el mismo proyecto, que tendrá inicialmente esta estructura:
 
 ```text
@@ -57,22 +51,12 @@ tienda_informatica/
 No es necesario crear todos los archivos desde el principio. En cada actividad se indicará cuáles hay que crear y cuáles hay que modificar.
 
 ### 3. Actividad RA5.b: Creación de la estructura de la tienda informática
-
-**Criterio:** Se ha reconocido la relación existente entre los lenguajes de guiones de servidor y los lenguajes de marcas utilizados en los documentos web.
-
 #### Situación inicial
-
-La empresa ya ha seleccionado PHP y necesita una primera versión de su tienda informática.
-
-La aplicación deberá disponer de una página principal, un menú de navegación y una página donde se muestren los productos disponibles.
+La empresa ya ha seleccionado PHP y necesita una primera versión de su tienda informática. La aplicación deberá disponer de una página principal, un menú de navegación y una página donde se muestren los productos disponibles.
 
 #### Tareas que debes realizar
-
 **Tarea 1. Crear la estructura del proyecto**
-
-En el directorio web de Apache, crea una carpeta llamada `tienda_informatica`.
-
-Dentro de ella, crea los siguientes archivos y directorios:
+En el directorio web de Apache, crea una carpeta llamada `tienda_informatica`. Dentro de ella, crea los siguientes archivos y directorios:
 
 ```text
 tienda_informatica/
@@ -90,37 +74,86 @@ tienda_informatica/
 ```
 
 **Tarea 2. Crear la cabecera de la tienda**
-
 En `includes/cabecera.php`, incorpora:
-
 - El nombre comercial de la tienda: `TecnoMarket`.
 - Un título para la página.
 - La referencia al archivo CSS.
 - La estructura HTML necesaria para comenzar el documento.
 
-**Tarea 3. Crear el menú de navegación**
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <title>TecnoMarket - Tienda informática</title>
+
+    <meta name="description" content="TecnoMarket, tu tienda online de informática y tecnología.">
+
+    <link rel="stylesheet" href="/tienda_informatica/css/estilos.css">
+</head>
+<body>
+
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1>TecnoMarket</h1>
+            <p>Tu tienda online de informática y tecnología</p>
+        </div>
+    </header>
+```
+
+**Tarea 3. Crear el menú de navegación**
 En `includes/menu.php`, crea un menú con los siguientes enlaces:
 
 - Inicio.
 - Catálogo.
 - Carrito.
-- Iniciar sesión.
+- Contacto.
+
+```html
+<nav class="menu">
+    <div class="contenedor">
+        <ul>
+            <li>
+                <a href="/tienda_informatica/index.php">Inicio</a>
+            </li>
+            <li>
+                <a href="/tienda_informatica/catalogo.php">Catálogo</a>
+            </li>
+            <li>
+                <a href="/tienda_informatica/carrito.php">Carrito</a>
+            </li>
+            <li>
+                <a href="/tienda_informatica/contacto.php">Contacto</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+```
 
 De momento, los enlaces que todavía no tengan página funcional pueden apuntar a archivos que crearás en actividades posteriores.
 
 **Tarea 4. Crear el pie de página**
-
 En `includes/pie.php`, incorpora:
-
 - El nombre de la tienda.
 - Un texto de copyright.
 - El año actual obtenido mediante PHP.
 
+```html
+    <footer class="pie">
+        <div class="contenedor">
+            <p>&copy; <?php echo date("Y"); ?> TecnoMarket.</p>
+            <p>Tu tienda online de informática y tecnología.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
+```
+
 **Tarea 5. Crear la página principal**
-
 En `index.php`:
-
 1. Incorpora la cabecera mediante `require`.
 2. Incorpora el menú.
 3. Añade un título de bienvenida.
@@ -130,10 +163,33 @@ En `index.php`:
 
 La página deberá combinar HTML y PHP.
 
+```html
+<?php
+    require_once "includes/cabecera.php";
+    require_once "includes/menu.php";
+?>
+
+<main class="contenedor">
+    <h2>Bienvenido a TecnoMarket</h2>
+
+    <p>
+        Descubre nuestro catálogo de productos informáticos
+        y encuentra todo lo que necesitas.
+    </p>
+
+    <p>
+        En nuestra tienda encontrarás ordenadores,
+        componentes, periféricos y accesorios.
+    </p>
+</main>
+
+<?php
+    require_once "includes/pie.php";
+?>
+```
+
 **Tarea 6. Crear el catálogo inicial**
-
 En `catalogo.php`:
-
 1. Incorpora la misma cabecera.
 2. Añade el menú de navegación.
 3. Crea una sección titulada «Nuestro catálogo».
@@ -149,26 +205,173 @@ Los productos iniciales serán:
 | Disco SSD 1 TB | Componentes | 79,90 € |
 
 **Tarea 7. Aplicar estilos CSS**
-
 En `css/estilos.css`, define al menos:
+1. Una configuración general.
+2. Un diseño para la cabecera.
+3. Un diseño para el menú.
+4. Un diseño para el contenido general.
+5. Un diseño para las tarjetas de productos.
+6. Un diseño para el pie.
 
-- Un tipo de letra para toda la web.
-- Un color de fondo.
-- Un diseño para la cabecera.
-- Un diseño para el menú.
-- Un diseño para las tarjetas de productos.
-- Un diseño para el pie de página.
+```css
+/* =========================================
+   1. CONFIGURACIÓN GENERAL
+   ========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6f9;
+    color: #333333;
+    line-height: 1.6;
+}
+
+.contenedor {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+/* =========================================
+   2. CABECERA
+   ========================================= */
+
+.cabecera {
+    background-color: #172b4d;
+    color: white;
+    padding: 30px 0;
+    text-align: center;
+}
+
+.cabecera h1 {
+    font-size: 36px;
+    margin-bottom: 5px;
+}
+
+.cabecera p {
+    color: #dce6f5;
+    font-size: 16px;
+}
+
+
+/* =========================================
+   3. MENÚ
+   ========================================= */
+
+.menu {
+    background-color: #243f68;
+}
+
+.menu ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.menu li {
+    margin: 0;
+}
+
+.menu a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 15px 25px;
+    transition: background-color 0.3s;
+}
+
+.menu a:hover {
+    background-color: #3478c8;
+}
+
+
+/* =========================================
+   4. CONTENIDO PRINCIPAL
+   ========================================= */
+
+main {
+    min-height: 400px;
+    padding: 40px 0;
+}
+
+main h2 {
+    color: #172b4d;
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+main p {
+    margin-bottom: 15px;
+}
+
+
+/* =========================================
+   5. TARJETAS DE PRODUCTOS
+   ========================================= */
+
+.productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.producto {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.producto h3 {
+    color: #172b4d;
+    margin-bottom: 10px;
+}
+
+.producto p {
+    margin-bottom: 10px;
+}
+
+.producto .precio {
+    color: #187a45;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+/* =========================================
+   6. PIE
+   ========================================= */
+
+.pie {
+    background-color: #172b4d;
+    color: white;
+    text-align: center;
+    padding: 25px 0;
+    margin-top: 30px;
+}
+
+.pie p {
+    margin: 5px 0;
+}
+```
 
 #### Comprobación final
 
 Accede desde el navegador a:
 
 ```text
-http://IP_DEL_SERVIDOR/tienda_informatica/
+http://localhost/tienda_informatica/
 ```
 
 Comprueba que:
-
 - Se muestra la página principal.
 - El menú aparece correctamente.
 - Puedes acceder al catálogo.
@@ -176,7 +379,6 @@ Comprueba que:
 - El contenido HTML generado por PHP se visualiza correctamente.
 
 #### Resultado esperado
-
 Dispondrás de una primera versión visual de TecnoMarket con dos páginas funcionales: inicio y catálogo.
 
 ### 4. Actividad RA5.c: Incorporación de productos mediante variables PHP

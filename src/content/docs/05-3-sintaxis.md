@@ -8,8 +8,6 @@ title: 🚀 UP5.3. Sintaxis básica de PHP y gestión de datos - CE5.c)
 |:-----------|:-----:|:-----:|
 | c) Se ha reconocido la sintaxis básica de un lenguaje de guiones concreto. | Práctico | 15 % |
 
-**⚠️⚠️ Guarden los móviles, cierren las ventanas del navegador que os distraigan y abróchense los cinturones, porque lo que vamos a ver en esta unidad es el ABC del PHP. Si esta UP no la entendéis, dad por suspendidos los RA5 y RA6 ⚠️⚠️.**
-
 ### 1. Introducción
 PHP (*PHP: Hypertext Preprocessor*) es un lenguaje de programación diseñado principalmente para desarrollar aplicaciones web que se ejecutan en el servidor. A diferencia de HTML, que describe la estructura y el contenido de una página web, PHP permite generar contenido dinámico y realizar operaciones en el servidor.
 

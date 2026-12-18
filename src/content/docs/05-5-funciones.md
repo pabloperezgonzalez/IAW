@@ -8,8 +8,6 @@ title: 🚀 UP5.5. Funciones y organización del código PHP - CE5.e)
 |:-----------|:-----:|:-----:|
 | e) Se han definido y utilizado funciones. | Práctico | 10 % |
 
-**⚠️⚠️ Guarden los móviles, cierren las ventanas del navegador que os distraigan y abróchense los cinturones, porque lo que vamos a ver en esta unidad es el ABC del PHP. Si esta UP no la entendéis, dad por suspendidos los RA5 y RA6 ⚠️⚠️.**
-
 ### 1. Introducción
 Una función es un bloque de código que realiza una tarea específica y que puede ejecutarse tantas veces como sea necesario desde diferentes partes de un programa.
 

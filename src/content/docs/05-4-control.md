@@ -8,8 +8,6 @@ title: 🚀 UP5.4. Estructuras de control en PHP - CE5.d)
 |:-----------|:-----:|:-----:|
 | d) Se han utilizado estructuras de control del lenguaje. | Práctico | 15 % |
 
-**⚠️⚠️ Guarden los móviles, cierren las ventanas del navegador que os distraigan y abróchense los cinturones, porque lo que vamos a ver en esta unidad es el ABC del PHP. Si esta UP no la entendéis, dad por suspendidos los RA5 y RA6 ⚠️⚠️.**
-
 ### 1. Introducción
 Las estructuras de control permiten modificar el orden de ejecución de las instrucciones de un programa. Gracias a ellas, PHP puede tomar decisiones, repetir operaciones y ejecutar diferentes bloques de código dependiendo de determinadas condiciones. Hasta ahora hemos trabajado con los elementos básicos del lenguaje PHP:
 
