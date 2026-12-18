@@ -566,6 +566,10 @@ Comprueba que:
 - Al cambiar el identificador de la URL se muestra el producto correspondiente.
 - Si se introduce un identificador inexistente, se muestra un mensaje de error.
 
+Recuerda que:
+- productos.php: contiene el array con todos los productos.
+- producto.php: muestra la ficha individual de un producto.
+
 #### Resultado esperado
 El catálogo ya no dependerá de contenido HTML escrito manualmente. Los productos estarán definidos en estructuras de PHP y se mostrarán dinámicamente.
 
