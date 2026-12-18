@@ -51,10 +51,9 @@ tienda_informatica/
 No es necesario crear todos los archivos desde el principio. En cada actividad se indicará cuáles hay que crear y cuáles hay que modificar.
 
 ### 3. Actividad RA5.b: Creación de la estructura de la tienda informática
-#### Situación inicial
 La empresa ya ha seleccionado PHP y necesita una primera versión de su tienda informática. La aplicación deberá disponer de una página principal, un menú de navegación y una página donde se muestren los productos disponibles.
 
-#### Tareas que debes realizar
+#### Tareas
 **Tarea 1. Crear la estructura del proyecto**
 En el directorio web de Apache, crea una carpeta llamada `tienda_informatica`. Dentro de ella, crea los siguientes archivos y directorios:
 
@@ -192,17 +191,143 @@ La página deberá combinar HTML y PHP.
 En `catalogo.php`:
 1. Incorpora la misma cabecera.
 2. Añade el menú de navegación.
-3. Crea una sección titulada «Nuestro catálogo».
-4. Introduce inicialmente tres productos mediante contenido HTML.
-5. Añade el pie de página.
+3. Introduce 6 productos mediante contenido HTML.
+4. Añade el pie de página.
 
-Los productos iniciales serán:
+```html
+<?php
+    require_once "includes/cabecera.php";
+    require_once "includes/menu.php";
+?>
 
-| Producto | Categoría | Precio |
-|---|---|---:|
-| Ordenador sobremesa | Ordenadores | 799,99 € |
-| Teclado mecánico | Periféricos | 59,90 € |
-| Disco SSD 1 TB | Componentes | 79,90 € |
+<main class="contenedor">
+
+    <h2>Catálogo de productos</h2>
+
+    <p>
+        Bienvenido al catálogo de TecnoMarket.
+        Descubre nuestros productos informáticos y encuentra
+        todo lo que necesitas.
+    </p>
+
+    <div class="productos">
+
+        <!-- Producto 1 -->
+        <div class="producto">
+
+            <h3>Ordenador portátil HP</h3>
+
+            <p>
+                Portátil con procesador Intel Core i5,
+                16 GB de memoria RAM y disco SSD de 512 GB.
+            </p>
+
+            <p><strong>Categoría:</strong> Ordenadores</p>
+
+            <p class="precio">699,99 €</p>
+
+            <a href="#" class="boton">Ver producto</a>
+
+        </div>
+
+        <!-- Producto 2 -->
+        <div class="producto">
+
+            <h3>Ordenador de sobremesa</h3>
+
+            <p>
+                Equipo de sobremesa con procesador Intel Core i7,
+                16 GB de memoria RAM y disco SSD de 1 TB.
+            </p>
+
+            <p><strong>Categoría:</strong> Ordenadores</p>
+
+            <p class="precio">849,99 €</p>
+
+            <a href="#" class="boton">Ver producto</a>
+
+        </div>
+
+        <!-- Producto 3 -->
+        <div class="producto">
+
+            <h3>Teclado mecánico RGB</h3>
+
+            <p>
+                Teclado mecánico con interruptores de alta precisión
+                e iluminación RGB personalizable.
+            </p>
+
+            <p><strong>Categoría:</strong> Periféricos</p>
+
+            <p class="precio">59,99 €</p>
+
+            <a href="#" class="boton">Ver producto</a>
+
+        </div>
+
+        <!-- Producto 4 -->
+        <div class="producto">
+
+            <h3>Ratón inalámbrico Logitech</h3>
+
+            <p>
+                Ratón inalámbrico ergonómico con sensor óptico
+                de alta precisión y conexión USB.
+            </p>
+
+            <p><strong>Categoría:</strong> Periféricos</p>
+
+            <p class="precio">24,99 €</p>
+
+            <a href="#" class="boton">Ver producto</a>
+
+        </div>
+
+        <!-- Producto 5 -->
+        <div class="producto">
+
+            <h3>Monitor Samsung 27"</h3>
+
+            <p>
+                Monitor Full HD de 27 pulgadas con tecnología
+                LED y frecuencia de actualización de 75 Hz.
+            </p>
+
+            <p><strong>Categoría:</strong> Monitores</p>
+
+            <p class="precio">179,99 €</p>
+
+            <a href="#" class="boton">Ver producto</a>
+
+        </div>
+
+        <!-- Producto 6 -->
+        <div class="producto">
+
+            <h3>Disco SSD Kingston 1 TB</h3>
+
+            <p>
+                Unidad de almacenamiento SSD de 1 TB
+                con conexión SATA para ordenadores.
+            </p>
+
+            <p><strong>Categoría:</strong> Componentes</p>
+
+            <p class="precio">89,99 €</p>
+
+            <a href="#" class="boton">Ver producto</a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<?php
+    require_once "includes/pie.php";
+?>
+```
 
 **Tarea 7. Aplicar estilos CSS**
 En `css/estilos.css`, define al menos:
@@ -364,14 +489,7 @@ main p {
 ```
 
 #### Comprobación final
-
-Accede desde el navegador a:
-
-```text
-http://localhost/tienda_informatica/
-```
-
-Comprueba que:
+Accede desde el navegador a: `http://localhost/tienda_informatica/` y comprueba que:
 - Se muestra la página principal.
 - El menú aparece correctamente.
 - Puedes acceder al catálogo.
@@ -382,19 +500,10 @@ Comprueba que:
 Dispondrás de una primera versión visual de TecnoMarket con dos páginas funcionales: inicio y catálogo.
 
 ### 4. Actividad RA5.c: Incorporación de productos mediante variables PHP
+El catálogo contiene productos escritos directamente en HTML. La empresa quiere que los productos se almacenen mediante estructuras de PHP para facilitar su modificación y posterior integración con una base de datos.
 
-**Criterio:** Se han utilizado variables y estructuras de datos del lenguaje.
-
-#### Situación inicial
-
-El catálogo contiene productos escritos directamente en HTML.
-
-La empresa quiere que los productos se almacenen mediante estructuras de PHP para facilitar su modificación y posterior integración con una base de datos.
-
-#### Tareas que debes realizar
-
+#### Tareas
 **Tarea 1. Crear el archivo de productos**
-
 Crea el archivo:
 
 ```text
@@ -402,17 +511,16 @@ includes/productos.php
 ```
 
 En este archivo definirás un array llamado `$productos` que contendrá los siguientes cinco productos:
-
 | ID | Nombre | Categoría | Precio | Stock |
 |---:|---|---|---:|---:|
-| 1 | Ordenador sobremesa | Ordenadores | 799,99 | 5 |
-| 2 | Teclado mecánico | Periféricos | 59,90 | 12 |
-| 3 | Ratón inalámbrico | Periféricos | 24,50 | 20 |
-| 4 | Disco SSD 1 TB | Componentes | 79,90 | 8 |
-| 5 | Monitor 27 pulgadas | Monitores | 189,90 | 4 |
+| 1 | Ordenador portátil HP | Ordenadores | 699,99 | 10 |
+| 2 | Ordenador de sobremesa | Ordenadores | 849,99 | 5 |
+| 3 | Teclado mecánico RGB | Periféricos | 59,99 | 12 |
+| 4 | Ratón inalámbrico Logitech | Periféricos | 24,99 | 20 |
+| 5 | Monitor Samsung 27" | Monitores | 179,99 | 8 |
+| 6 | Disco SSD Kingston 1 TB | Componentes | 89,99 | 15 |
 
 Cada producto deberá tener los siguientes campos:
-
 - `id`
 - `nombre`
 - `descripcion`
@@ -421,21 +529,13 @@ Cada producto deberá tener los siguientes campos:
 - `stock`
 
 **Tarea 2. Crear los arrays de productos**
-
-Representa los productos mediante arrays asociativos.
-
-Cada producto tendrá su propio array y todos ellos estarán agrupados en `$productos`.
+Representa los productos mediante arrays asociativos. Cada producto tendrá su propio array y todos ellos estarán agrupados en `$productos`.
 
 **Tarea 3. Incorporar el catálogo al proyecto**
-
-Modifica `catalogo.php` para incluir el archivo `productos.php`.
-
-De momento, puedes mostrar el nombre de los productos utilizando `echo` y acceder a sus datos mediante sus índices asociativos.
+Modifica `catalogo.php` para incluir el archivo `productos.php`. De momento, puedes mostrar el nombre de los productos utilizando `echo` y acceder a sus datos mediante sus índices asociativos.
 
 **Tarea 4. Mostrar la ficha de cada producto**
-
 Modifica el contenido de cada tarjeta del catálogo para mostrar:
-
 - Nombre.
 - Descripción.
 - Categoría.
@@ -445,10 +545,7 @@ Modifica el contenido de cada tarjeta del catálogo para mostrar:
 Los precios deberán mostrarse con dos decimales y el símbolo del euro.
 
 **Tarea 5. Crear una página de detalles**
-
-Crea el archivo `producto.php`.
-
-Esta página recibirá el identificador de un producto mediante un parámetro GET.
+Crea el archivo `producto.php`. Esta página recibirá el identificador de un producto mediante un parámetro GET.
 
 Por ejemplo:
 
@@ -456,18 +553,13 @@ Por ejemplo:
 producto.php?id=2
 ```
 
-Deberá localizar el producto correspondiente y mostrar toda su información.
-
-Si el identificador no corresponde a ningún producto, deberá mostrar un mensaje indicando que el producto no existe.
+Deberá localizar el producto correspondiente y mostrar toda su información. Si el identificador no corresponde a ningún producto, deberá mostrar un mensaje indicando que el producto no existe.
 
 **Tarea 6. Incorporar enlaces desde el catálogo**
-
 Modifica `catalogo.php` para que cada producto tenga un enlace «Ver detalles» que abra su correspondiente ficha.
 
 #### Comprobación final
-
 Comprueba que:
-
 - Aparecen los cinco productos en el catálogo.
 - Los precios se muestran correctamente.
 - Cada producto tiene una ficha individual.
@@ -475,7 +567,6 @@ Comprueba que:
 - Si se introduce un identificador inexistente, se muestra un mensaje de error.
 
 #### Resultado esperado
-
 El catálogo ya no dependerá de contenido HTML escrito manualmente. Los productos estarán definidos en estructuras de PHP y se mostrarán dinámicamente.
 
 ### 5. Actividad RA5.d: Incorporación de estructuras de control
@@ -486,7 +577,7 @@ El catálogo ya no dependerá de contenido HTML escrito manualmente. Los product
 
 El catálogo ya muestra productos mediante PHP, pero necesita incorporar lógica para controlar su disponibilidad, destacar determinados artículos y calcular importes.
 
-#### Tareas que debes realizar
+#### Tareas
 
 **Tarea 1. Mostrar todos los productos mediante un bucle**
 
@@ -575,7 +666,7 @@ Por ejemplo, la información de los productos se muestra en el catálogo y en la
 
 Vamos a organizar estas operaciones mediante funciones.
 
-#### Tareas que debes realizar
+#### Tareas
 
 **Tarea 1. Crear el archivo de funciones**
 
@@ -682,7 +773,7 @@ Los usuarios ya pueden consultar los productos, pero necesitan interactuar con l
 
 Vamos a incorporar formularios para buscar productos y seleccionar las unidades que desean comprar.
 
-#### Tareas que debes realizar
+#### Tareas
 
 **Tarea 1. Crear un formulario de búsqueda**
 
@@ -785,7 +876,7 @@ La tienda necesita un carrito que mantenga los productos mientras el usuario nav
 
 Para ello utilizaremos sesiones PHP.
 
-#### Tareas que debes realizar
+#### Tareas
 
 **Tarea 1. Iniciar las sesiones**
 
@@ -916,7 +1007,7 @@ Ahora necesitamos que los usuarios puedan identificarse para acceder a su perfil
 
 Durante esta actividad trabajaremos con usuarios de prueba almacenados provisionalmente en un archivo JSON. En el RA6 utilizaremos MariaDB para gestionar los usuarios de forma permanente.
 
-#### Tareas que debes realizar
+#### Tareas
 
 **Tarea 1. Crear el archivo de usuarios**
 
@@ -1062,7 +1153,7 @@ Ahora debemos comprobar que cada usuario trabaja con su propia información y qu
 
 No es suficiente con que dos usuarios tengan nombres de usuario diferentes: debemos comprobar que la aplicación mantiene sus datos separados.
 
-#### Tareas que debes realizar
+#### Tareas
 
 **Tarea 1. Comprobar la independencia de las sesiones**
 
