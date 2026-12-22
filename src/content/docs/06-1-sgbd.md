@@ -9,706 +9,261 @@ title: 🔀 UP6.1. Sistemas gestores de bases de datos en entornos Web - CE6.a)
 | a) Se han identificado los sistemas gestores de bases de datos más utilizados en entornos Web. | Teórico | 10% |
 
 ### 1. Introducción
+Una **base de datos** es un conjunto organizado de información que se almacena de forma estructurada para facilitar su consulta, modificación, eliminación y administración. En una aplicación web, las bases de datos permiten almacenar información que debe mantenerse disponible aunque el usuario cierre el navegador o el servidor se reinicie. 
 
-<!-- 
+Por ejemplo, una tienda informática como TecnoMarket necesita almacenar información sobre:
+- **Productos:** nombre, descripción, precio, categoría y stock.
+- **Usuarios:** nombre, correo electrónico y contraseña.
+- **Pedidos:** fecha, importe y estado.
+- **Clientes:** datos personales y direcciones.
+- **Categorías:** clasificación de los productos.
 
-# RA6. Sistemas gestores de bases de datos en entornos web
+Sin una base de datos, sería complicado gestionar toda esta información mediante archivos PHP o documentos de texto, especialmente cuando el número de usuarios y productos aumenta. Las bases de datos permiten centralizar la información y facilitan que diferentes páginas de una misma aplicación puedan consultar y utilizar los mismos datos.
 
-## Criterio de evaluación a) Se han identificado los sistemas gestores de bases de datos más utilizados en entornos Web
-
-### 1. Introducción a las bases de datos en entornos web
-
-La mayoría de las aplicaciones web necesitan almacenar información para poder consultarla, modificarla y eliminarla posteriormente.
-
-Por ejemplo, una tienda informática puede necesitar almacenar:
-
-- Los datos de sus clientes.
-- El catálogo de productos.
-- Las categorías de los productos.
-- Los pedidos realizados.
-- Las líneas que componen cada pedido.
-- Los datos de los proveedores.
-
-Esta información no suele almacenarse directamente en los archivos PHP, sino en una **base de datos**.
-
-Una base de datos es un conjunto organizado de información que permite almacenar y recuperar datos de forma estructurada.
-
-Para gestionar una base de datos se utiliza un **Sistema Gestor de Bases de Datos (SGBD)**.
-
-Un SGBD es un programa que permite:
-
+### 2. ¿Qué es un sistema gestor de bases de datos (SGBD)?
+Un **Sistema Gestor de Bases de Datos (SGBD)** es un programa que permite crear, administrar y utilizar bases de datos. El SGBD actúa como intermediario entre las aplicaciones y los datos almacenados. Entre sus principales funciones encontramos:
 - Crear y eliminar bases de datos.
 - Crear, modificar y eliminar tablas.
 - Insertar, consultar, actualizar y borrar información.
-- Controlar el acceso de los usuarios.
-- Mantener la integridad de los datos.
-- Realizar copias de seguridad y recuperar información.
+- Controlar los usuarios y sus permisos.
+- Garantizar la integridad de los datos.
 - Gestionar el acceso simultáneo de diferentes usuarios.
+- Realizar copias de seguridad y recuperar información.
+- Controlar y optimizar las consultas.
 
-En una aplicación web, PHP puede comunicarse con un SGBD para guardar y recuperar información.
+Por ejemplo, cuando un cliente consulta un producto en TecnoMarket, PHP solicita al SGBD la información correspondiente. El gestor localiza los datos y devuelve el resultado a la aplicación. Es importante diferenciar ambos conceptos:
 
-La arquitectura básica sería:
+| Concepto | Función |
+|---|---|
+| Base de datos | Almacena la información. |
+| SGBD | Gestiona y administra la base de datos. |
+| Aplicación web | Utiliza los datos mediante peticiones al SGBD. |
 
-```text
-        USUARIO
-           |
-           | Solicitud HTTP
-           v
-      NAVEGADOR WEB
-           |
-           | Petición
-           v
-      SERVIDOR APACHE
-           |
-           | Ejecuta
-           v
-       APLICACIÓN PHP
-           |
-           | Consulta SQL
-           v
-     SISTEMA GESTOR
-   DE BASES DE DATOS
-        (MariaDB)
-           |
-           v
-       BASE DE DATOS
-```
-
-En nuestro entorno de trabajo utilizaremos:
-
+### 3. Funcionamiento de una base de datos en una aplicación web
+En una aplicación web dinámica, el servidor web, el lenguaje de programación y el SGBD trabajan conjuntamente. En nuestro entorno utilizaremos:
 - **Ubuntu Server:** sistema operativo del servidor.
 - **Apache:** servidor web que recibe las peticiones HTTP.
-- **PHP:** lenguaje utilizado para desarrollar la aplicación web.
-- **MariaDB:** sistema gestor de bases de datos que almacena la información.
+- **PHP:** lenguaje de programación que ejecuta la lógica de la aplicación.
+- **MariaDB:** sistema gestor que almacena y administra los datos.
 
-Todos estos componentes ya se instalaron y configuraron en la UP1.
+El funcionamiento general es el siguiente:
+1. El usuario accede a una página web desde su navegador.
+2. El navegador realiza una petición HTTP al servidor Apache.
+3. Apache ejecuta el archivo PHP solicitado.
+4. PHP realiza una consulta al SGBD cuando necesita información.
+5. MariaDB procesa la consulta y devuelve los resultados.
+6. PHP utiliza los datos recibidos para generar el contenido HTML.
+7. Apache devuelve la respuesta al navegador.
 
-### 2. Características principales de un SGBD
+Ejemplo: un cliente accede al catálogo de TecnoMarket. PHP solicita a MariaDB los productos disponibles y genera una página con sus nombres, precios y existencias. Por tanto, el usuario no necesita conocer cómo se almacenan internamente los datos.
 
-Aunque existen diferentes sistemas gestores de bases de datos, la mayoría ofrecen funcionalidades similares.
+### 4. Clasificación de los sistemas gestores de bases de datos
+Existen diferentes tipos de SGBD según la forma en la que organizan y almacenan la información.
 
-Las características más importantes son:
+**SGBD relacionales (SQL)**: Organizan la información en tablas relacionadas entre sí mediante campos comunes. Sus principales características son:
+- Los datos se organizan en filas y columnas.
+- Las tablas pueden relacionarse mediante claves primarias y foráneas.
+- Utilizan SQL para consultar y modificar información.
+- Permiten establecer restricciones para mantener la integridad de los datos.
 
-**Almacenamiento estructurado**
+> Ejemplo: una tienda online puede utilizar tablas de clientes, productos, pedidos y detalles de pedidos.
 
-Permiten organizar la información para facilitar su consulta y modificación. En los sistemas relacionales, los datos se distribuyen en tablas formadas por filas y columnas.
+**SGBD no relacionales (NoSQL)**: Almacenan información mediante estructuras diferentes a las tablas relacionales tradicionales. Pueden utilizar documentos, pares clave-valor, grafos o estructuras orientadas a columnas. Sus principales características son:
+- Permiten almacenar datos con estructuras flexibles.
+- Pueden facilitar la distribución de grandes cantidades de información.
+- Se adaptan a determinados escenarios con datos poco estructurados o cambiantes.
+- No todos utilizan SQL como lenguaje principal de consulta.
 
-**Consultas de información**
+> Ejemplo: una aplicación que almacena documentos JSON con información de usuarios puede utilizar una base de datos documental.
 
-Permiten recuperar los datos almacenados mediante lenguajes de consulta. En las bases de datos relacionales se utiliza principalmente SQL.
+### 5. Principales SGBD relacionales utilizados en entornos web
+Los gestores relacionales son muy habituales en el desarrollo de aplicaciones web. Entre los más conocidos encontramos:
 
-**Control de usuarios y permisos**
+**MariaDB**
+<AsyncImage query="MariaDB database dolphin logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es un SGBD relacional de código abierto.
+- Es compatible con gran parte de las aplicaciones y herramientas de MySQL.
+- Utiliza SQL para gestionar la información.
+- Ofrece motores de almacenamiento como InnoDB.
+- Es habitual en servidores Linux y aplicaciones web.
 
-Permiten crear diferentes cuentas de usuario y establecer qué operaciones puede realizar cada una.
+Es el gestor que utilizaremos en este módulo.
 
-Por ejemplo, un usuario puede tener permiso para consultar información, mientras que otro puede insertar y modificar registros.
-
-**Integridad de los datos**
-
-Incorporan mecanismos para evitar información incorrecta o relaciones incoherentes.
-
-Por ejemplo, un pedido debe estar asociado a un cliente que exista en la base de datos.
-
-**Concurrencia**
-
-Permiten que varios usuarios o aplicaciones accedan simultáneamente a la información.
-
-**Seguridad y recuperación**
-
-Ofrecen mecanismos de autenticación, control de acceso, copias de seguridad y recuperación ante fallos.
-
-**Rendimiento**
-
-Incorporan índices y mecanismos de optimización para acelerar las consultas y gestionar grandes cantidades de información.
-
-### 3. Clasificación de los sistemas gestores de bases de datos
-
-Los SGBD pueden clasificarse atendiendo a diferentes criterios. Una de las clasificaciones más habituales distingue entre bases de datos relacionales y no relacionales.
-
-#### 3.1. Sistemas gestores relacionales (SQL)
-
-Los sistemas relacionales organizan la información en tablas relacionadas entre sí.
-
-Cada tabla contiene registros (filas) y campos (columnas).
-
-Por ejemplo, una tienda informática podría utilizar las siguientes tablas:
-
-**Tabla `clientes`**
-
-| id | nombre | correo |
-|---|---|---|
-| 1 | Ana | ana@ejemplo.com |
-| 2 | Luis | luis@ejemplo.com |
-
-**Tabla `productos`**
-
-| id | nombre | precio |
-|---|---|---|
-| 1 | Teclado | 25.50 |
-| 2 | Monitor | 149.99 |
-| 3 | Ratón | 18.00 |
-
-**Tabla `pedidos`**
-
-| id | cliente_id | fecha |
-|---|---|---|
-| 1 | 1 | 2026-10-15 |
-| 2 | 2 | 2026-10-16 |
-
-El campo `cliente_id` permite relacionar cada pedido con el cliente que lo ha realizado.
-
-Las bases de datos relacionales suelen utilizar SQL (*Structured Query Language*) para trabajar con la información.
-
-Algunas de sus características son:
-
-- Organización mediante tablas.
-- Relaciones entre tablas mediante claves primarias y foráneas.
-- Uso del lenguaje SQL.
-- Control de integridad mediante restricciones.
-- Soporte de transacciones.
-- Adecuadas para información estructurada.
-
-Son especialmente útiles cuando la información tiene relaciones bien definidas y es importante mantener su coherencia.
-
-#### 3.2. Sistemas gestores no relacionales (NoSQL)
-
-Las bases de datos NoSQL utilizan modelos de almacenamiento diferentes al modelo tradicional de tablas relacionadas.
-
-Pueden organizar la información mediante documentos, pares clave-valor, columnas o grafos.
-
-Algunas características habituales son:
-
-- Estructuras de almacenamiento flexibles.
-- Posibilidad de trabajar con datos semiestructurados o no estructurados.
-- Escalabilidad horizontal en determinados sistemas.
-- Modelos de consulta diferentes a SQL.
-- Especial utilidad en aplicaciones con grandes volúmenes de datos o estructuras cambiantes.
-
-No significa que todas las bases de datos NoSQL sean más rápidas o mejores que las relacionales. La elección depende de las necesidades de cada aplicación.
-
-### 4. Sistemas gestores relacionales más utilizados
-
-Estos son algunos de los SGBD relacionales más conocidos en el desarrollo de aplicaciones web.
-
-#### 4.1. MariaDB
-
-MariaDB es un sistema gestor de bases de datos relacional de código abierto, desarrollado como una alternativa compatible con MySQL.
-
-Características principales:
-
-- Código abierto.
+**MySQL**
+<AsyncImage query="MySQL database logo dolphin" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es uno de los gestores relacionales más conocidos en entornos web.
 - Utiliza SQL.
-- Compatible con numerosas aplicaciones desarrolladas para MySQL.
-- Ofrece transacciones y claves foráneas mediante el motor InnoDB.
-- Permite gestionar usuarios y permisos.
-- Se integra fácilmente con PHP.
-- Está disponible en diferentes sistemas operativos.
+- Se utiliza habitualmente con PHP.
+- Dispone de versiones y servicios comerciales y comunitarios.
+- Es frecuente encontrarlo en aplicaciones web y plataformas de gestión de contenidos.
 
-Es el sistema gestor que utilizaremos durante este RA.
+**PostgreSQL**
+<AsyncImage query="PostgreSQL elephant logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es un SGBD relacional de código abierto.
+- Destaca por sus capacidades avanzadas y su cumplimiento de estándares SQL.
+- Permite trabajar con datos complejos y diferentes tipos de información.
+- Incorpora mecanismos avanzados de integridad y concurrencia.
+- Se utiliza en aplicaciones web empresariales y sistemas que requieren operaciones complejas.
 
-#### 4.2. MySQL
+**Microsoft SQL Server**
+<AsyncImage query="Microsoft SQL Server logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es un SGBD relacional desarrollado por Microsoft.
+- Utiliza Transact-SQL (T-SQL).
+- Dispone de herramientas de administración y análisis.
+- Se integra especialmente bien con tecnologías del ecosistema Microsoft.
+- Se utiliza en aplicaciones empresariales y plataformas web.
 
-MySQL es uno de los sistemas gestores relacionales más conocidos en el desarrollo web.
+**Oracle Database**
+<AsyncImage query="Oracle Database red logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es un SGBD relacional desarrollado por Oracle.
+- Está orientado especialmente a entornos empresariales.
+- Ofrece mecanismos avanzados de seguridad, disponibilidad y rendimiento.
+- Utiliza SQL y PL/SQL.
+- Se utiliza en organizaciones que gestionan grandes volúmenes de información y procesos críticos.
 
-Características principales:
+### 6. Principales SGBD no relacionales utilizados en entornos web
+Además de los gestores relacionales, existen sistemas NoSQL que permiten trabajar con diferentes modelos de datos.
 
-- Amplia utilización en servidores web.
-- Utiliza SQL.
-- Dispone de versiones y ediciones con diferentes licencias.
-- Se integra con PHP y otros lenguajes.
-- Cuenta con una amplia comunidad y documentación.
-
-MySQL y MariaDB comparten una importante compatibilidad, aunque han evolucionado de forma independiente y no son completamente idénticos en todas sus versiones y funcionalidades.
-
-#### 4.3. PostgreSQL
-
-PostgreSQL es un sistema gestor relacional de código abierto que destaca por sus funcionalidades avanzadas y su cumplimiento de estándares.
-
-Características principales:
-
-- Código abierto.
-- Soporte avanzado de SQL.
-- Integridad referencial.
-- Transacciones.
-- Tipos de datos avanzados.
-- Funciones y procedimientos.
-- Extensibilidad.
-
-Se utiliza en aplicaciones web que necesitan funcionalidades avanzadas y una gestión robusta de la información.
-
-#### 4.4. Microsoft SQL Server
-
-Microsoft SQL Server es un sistema gestor relacional desarrollado por Microsoft.
-
-Características principales:
-
-- Integración con tecnologías del entorno Microsoft.
-- Herramientas de administración.
-- Gestión de usuarios y permisos.
-- Soporte de transacciones.
-- Herramientas de análisis y generación de informes.
-- Diferentes ediciones y modelos de licencia.
-
-Se utiliza tanto en aplicaciones empresariales como en soluciones web.
-
-#### 4.5. Oracle Database
-
-Oracle Database es un sistema gestor relacional desarrollado por Oracle.
-
-Características principales:
-
-- Orientado a entornos empresariales.
-- Amplias capacidades de administración.
-- Gestión avanzada de usuarios y permisos.
-- Soporte de grandes volúmenes de información.
-- Herramientas de alta disponibilidad.
-- Funcionalidades avanzadas de seguridad y rendimiento.
-
-Se utiliza especialmente en organizaciones que necesitan gestionar sistemas de información complejos.
-
-#### 4.6. SQLite
-
-SQLite es un sistema gestor relacional que almacena la base de datos directamente en un archivo.
-
-Características principales:
-
-- No necesita un servidor independiente.
-- Ocupa pocos recursos.
-- Es sencillo de configurar.
-- Utiliza SQL.
-- Resulta adecuado para aplicaciones pequeñas y dispositivos móviles.
-- Permite trabajar con bases de datos locales.
-
-A diferencia de MariaDB o PostgreSQL, SQLite no utiliza una arquitectura cliente-servidor tradicional.
-
-### 5. Sistemas gestores no relacionales más utilizados
-
-Además de los sistemas relacionales, existen gestores NoSQL que se utilizan en diferentes tipos de aplicaciones web.
-
-#### 5.1. MongoDB
-
-MongoDB es un sistema gestor NoSQL orientado a documentos.
-
-Almacena la información en documentos con una estructura similar a JSON, utilizando internamente BSON.
+**MongoDB**
+<AsyncImage query="MongoDB green leaf logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es una base de datos documental.
+- Almacena información en documentos BSON, una representación binaria de JSON.
+- Permite trabajar con documentos que no tienen necesariamente la misma estructura.
+- Se utiliza en aplicaciones web que necesitan flexibilidad en el almacenamiento de datos.
 
 Ejemplo de documento:
 
 ```json
 {
-  "nombre": "Ana",
-  "correo": "ana@ejemplo.com",
-  "preferencias": {
-    "idioma": "es",
-    "notificaciones": true
-  }
+    "nombre": "Ordenador portátil HP",
+    "precio": 699.99,
+    "stock": 10,
+    "categoria": "Ordenadores"
 }
 ```
 
-Características principales:
+**Redis**
+<AsyncImage query="Redis database red logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es un almacén de datos en memoria.
+- Trabaja principalmente con estructuras clave-valor.
+- Destaca por su rapidez de acceso.
+- Se utiliza habitualmente para caché, sesiones y otros datos que necesitan consultas rápidas.
 
-- Almacenamiento mediante documentos.
-- Estructura flexible.
-- Consultas sobre documentos.
-- Posibilidad de distribuir los datos entre diferentes servidores.
-- Utilizado en aplicaciones con datos semiestructurados.
+**Apache Cassandra**
+<AsyncImage query="Apache Cassandra database logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es una base de datos NoSQL distribuida.
+- Está orientada a gestionar grandes cantidades de información.
+- Permite distribuir los datos entre diferentes nodos.
+- Está diseñada para ofrecer alta disponibilidad y escalabilidad.
 
-#### 5.2. Redis
+**Neo4j**
+<AsyncImage query="Neo4j graph database logo" aspectRatio="16:9" fit="contain" maxHeight={100}/>
+- Es una base de datos orientada a grafos.
+- Almacena información mediante nodos y relaciones.
+- Resulta adecuada para representar conexiones entre elementos.
+- Se utiliza, por ejemplo, en redes sociales, sistemas de recomendaciones y análisis de relaciones.
 
-Redis es un sistema de almacenamiento NoSQL basado principalmente en pares clave-valor.
-
-Ejemplo:
-
-```text
-producto:1 -> Teclado
-producto:2 -> Monitor
-producto:3 -> Ratón
-```
-
-Características principales:
-
-- Acceso muy rápido a los datos.
-- Almacenamiento principalmente en memoria.
-- Diferentes estructuras de datos.
-- Utilizado para caché.
-- Puede utilizarse para gestionar sesiones y colas de tareas.
-
-#### 5.3. Apache Cassandra
-
-Cassandra es un sistema gestor NoSQL orientado a columnas.
-
-Características principales:
-
-- Diseñado para distribuir información entre diferentes servidores.
-- Alta disponibilidad.
-- Escalabilidad horizontal.
-- Adecuado para grandes volúmenes de información.
-- Utilizado en aplicaciones distribuidas.
-
-#### 5.4. Neo4j
-
-Neo4j es un sistema gestor NoSQL orientado a grafos.
-
-Organiza la información mediante nodos, relaciones y propiedades.
-
-Características principales:
-
-- Representación de relaciones complejas.
-- Consultas sobre conexiones entre datos.
-- Utilizado en redes sociales.
-- Sistemas de recomendación.
-- Detección de relaciones y patrones.
-
-### 6. Comparación de los principales SGBD
-
-La elección de un sistema gestor depende de las características de la aplicación y de los requisitos técnicos.
+### 7. Comparativa de los principales sistemas gestores
+A continuación, se resumen algunas características de los SGBD más utilizados:
 
 | SGBD | Tipo | Modelo de almacenamiento | Uso habitual |
 |---|---|---|---|
 | MariaDB | Relacional | Tablas | Aplicaciones web |
-| MySQL | Relacional | Tablas | Sitios y aplicaciones web |
-| PostgreSQL | Relacional | Tablas | Aplicaciones complejas |
-| SQL Server | Relacional | Tablas | Aplicaciones empresariales |
-| Oracle Database | Relacional | Tablas | Grandes sistemas empresariales |
-| SQLite | Relacional | Archivo local | Aplicaciones pequeñas |
+| MySQL | Relacional | Tablas | Tiendas online y CMS |
+| PostgreSQL | Relacional | Tablas | Aplicaciones empresariales |
+| SQL Server | Relacional | Tablas | Entornos empresariales Microsoft |
+| Oracle Database | Relacional | Tablas | Sistemas empresariales críticos |
 | MongoDB | NoSQL | Documentos | Aplicaciones con datos flexibles |
 | Redis | NoSQL | Clave-valor | Caché y sesiones |
-| Cassandra | NoSQL | Columnas | Sistemas distribuidos |
-| Neo4j | NoSQL | Grafos | Relaciones complejas |
+| Cassandra | NoSQL | Columnas distribuidas | Grandes volúmenes de datos |
+| Neo4j | NoSQL | Grafos | Relaciones y recomendaciones |
 
-Para seleccionar un SGBD debemos tener en cuenta:
+No existe un gestor que sea el mejor para todas las aplicaciones. La elección depende de las necesidades del proyecto. Por ejemplo:
+- Una tienda online con clientes, productos y pedidos puede utilizar MariaDB o PostgreSQL.
+- Una aplicación que almacena documentos con estructuras variables puede utilizar MongoDB.
+- Una plataforma que necesita acelerar consultas frecuentes puede utilizar Redis.
+- Una aplicación que analiza relaciones entre usuarios puede utilizar Neo4j.
 
-- **Tipo de información:** si los datos están estructurados o tienen una estructura flexible.
-- **Relaciones:** si existen muchas relaciones entre los datos.
-- **Volumen:** cantidad de información que se necesita almacenar.
-- **Rendimiento:** velocidad necesaria para realizar consultas.
-- **Escalabilidad:** posibilidad de aumentar la capacidad del sistema.
-- **Seguridad:** mecanismos de autenticación y autorización.
-- **Compatibilidad:** integración con el lenguaje y las tecnologías utilizadas.
-- **Coste:** licencia, mantenimiento e infraestructura.
-- **Administración:** conocimientos y recursos necesarios para mantenerlo.
+### 8. Criterios para seleccionar un SGBD en un entorno web
+Antes de elegir un gestor de bases de datos debemos analizar las características de la aplicación y las necesidades de la organización. Los principales criterios son:
 
-No existe un SGBD que sea siempre la mejor opción. La elección debe responder a las necesidades concretas del proyecto.
+**1. Modelo de datos**
+Debemos determinar si la información está estructurada y relacionada mediante tablas o si resulta más conveniente utilizar documentos, grafos u otros modelos.
 
-### 7. MariaDB en nuestro entorno Ubuntu Server
+**2. Rendimiento**
+Es necesario valorar la velocidad de lectura y escritura, la cantidad de consultas simultáneas y el volumen de información que se gestionará.
 
-Durante la UP1 instalamos Ubuntu Server, Apache, PHP y MariaDB. En este RA utilizaremos esa misma máquina para trabajar con bases de datos desde aplicaciones PHP.
+**3. Escalabilidad**
+El gestor debe permitir adaptarse al crecimiento de la aplicación y al aumento de usuarios y datos.
 
-Antes de continuar, podemos comprobar que MariaDB está instalado y funcionando.
+**4. Seguridad**
+Debe ofrecer mecanismos de autenticación, permisos, control de acceso y protección de la información.
 
-**1. Comprobar la versión de MariaDB**
+**5. Disponibilidad y recuperación**
+Es importante que permita realizar copias de seguridad y recuperar la información ante fallos.
 
-```bash
-mariadb --version
-```
+**6. Compatibilidad**
+Debemos comprobar que el gestor puede integrarse con el lenguaje de programación, el servidor web y las herramientas utilizadas.
 
-Este comando muestra la versión del cliente de MariaDB instalado.
+**7. Coste y licencia**
+Hay que valorar si el gestor es de código abierto, si dispone de versiones comerciales y qué costes de mantenimiento puede generar.
 
-**2. Comprobar el estado del servicio**
+**8. Administración**
+También debemos considerar la facilidad de instalación, configuración, supervisión y mantenimiento.
+
+### 9. MariaDB en nuestro entorno de trabajo
+Durante este RA utilizaremos MariaDB como sistema gestor de bases de datos para desarrollar aplicaciones web con PHP. Nuestro entorno de trabajo ya está instalado desde la UP1:
+- Ubuntu Server.
+- Apache Server.
+- PHP.
+- MariaDB.
+
+No será necesario instalar nuevamente estos componentes.
+
+**Comprobar el funcionamiento de MariaDB**
+Desde el terminal de Ubuntu Server, comprueba el estado del servicio:
 
 ```bash
 sudo systemctl status mariadb
 ```
 
-Si el servicio está funcionando, aparecerá el estado `active (running)`.
-
-También podemos comprobar Apache:
+Si el servicio está detenido, puedes iniciarlo mediante:
 
 ```bash
-sudo systemctl status apache2
+sudo systemctl start mariadb
 ```
 
-**3. Acceder a MariaDB**
-
-En Ubuntu Server podemos acceder mediante:
+Para acceder al cliente de MariaDB:
 
 ```bash
 sudo mariadb
 ```
 
-Si el acceso se realiza correctamente, aparecerá el indicador de MariaDB:
+Una vez dentro del cliente, puedes consultar la versión instalada:
 
-```text
-MariaDB [(none)]>
+```sql
+SELECT VERSION();
 ```
 
-**4. Consultar las bases de datos existentes**
-
-Desde el indicador de MariaDB ejecutamos:
+Para visualizar las bases de datos existentes:
 
 ```sql
 SHOW DATABASES;
 ```
 
-Este comando muestra las bases de datos disponibles para el usuario con el que hemos iniciado sesión.
-
-**5. Crear una base de datos para nuestro proyecto**
-
-Durante los siguientes criterios desarrollaremos progresivamente una aplicación web para gestionar una tienda informática.
-
-Creamos su base de datos:
-
-```sql
-CREATE DATABASE tienda_informatica
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
-```
-
-Seleccionamos la base de datos:
-
-```sql
-USE tienda_informatica;
-```
-
-Comprobamos que está creada:
-
-```sql
-SHOW DATABASES;
-```
-
-A partir de este momento utilizaremos `tienda_informatica` como base de datos de trabajo para los siguientes criterios del RA6.
-
-Para salir de MariaDB:
+Para salir del cliente:
 
 ```sql
 EXIT;
 ```
 
-### 8. Acceso y administración básica de MariaDB
-
-Un SGBD no solamente permite almacenar información. También debe controlar quién puede acceder a ella y qué operaciones puede realizar cada usuario.
-
-En MariaDB podemos crear cuentas específicas para cada aplicación.
-
-**1. Crear un usuario para la aplicación web**
-
-Accedemos a MariaDB:
-
-```bash
-sudo mariadb
-```
-
-Creamos un usuario llamado `webapp`:
-
-```sql
-CREATE USER 'webapp'@'localhost'
-IDENTIFIED BY 'ClaveSegura_2026';
-```
-
-Este usuario podrá conectarse desde el propio servidor.
-
-**2. Asignar permisos sobre la base de datos**
-
-```sql
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON tienda_informatica.*
-TO 'webapp'@'localhost';
-```
-
-Los permisos concedidos permiten:
-
-| Permiso | Operación |
-|---|---|
-| SELECT | Consultar información |
-| INSERT | Insertar registros |
-| UPDATE | Modificar registros |
-| DELETE | Eliminar registros |
-
-No concedemos permisos administrativos innecesarios a la aplicación.
-
-**3. Comprobar los permisos**
-
-```sql
-SHOW GRANTS FOR 'webapp'@'localhost';
-```
-
-**4. Salir de MariaDB y comprobar el acceso**
-
-```sql
-EXIT;
-```
-
-Ahora podemos intentar acceder con el usuario creado:
-
-```bash
-mariadb -u webapp -p tienda_informatica
-```
-
-El sistema solicitará la contraseña.
-
-Si el acceso funciona, podremos consultar la base de datos seleccionada:
-
-```sql
-SELECT DATABASE();
-```
-
-El resultado debe indicar:
-
-```text
-tienda_informatica
-```
-
-Este procedimiento permite comprobar que MariaDB está preparado para trabajar con una aplicación web.
-
-En los siguientes criterios utilizaremos PHP para establecer la conexión, crear tablas y realizar operaciones sobre la información almacenada.
-
-### 9. Integración de los SGBD en las aplicaciones web
-
-En una aplicación web, el SGBD trabaja junto al servidor web y al lenguaje de programación del servidor.
-
-En nuestro caso, la comunicación se realizará mediante PHP y MariaDB.
-
-El funcionamiento general será el siguiente:
-
-1. El usuario accede a una página desde su navegador.
-2. Apache recibe la petición HTTP.
-3. Apache ejecuta el código PHP correspondiente.
-4. PHP se conecta a MariaDB.
-5. La aplicación realiza una consulta SQL.
-6. MariaDB devuelve los resultados.
-7. PHP procesa los datos y genera una respuesta HTML.
-8. Apache envía la respuesta al navegador.
-
-Por ejemplo, si un cliente quiere consultar el catálogo de productos, PHP tendrá que recuperar los registros correspondientes desde MariaDB.
-
-La comunicación entre PHP y MariaDB se puede realizar mediante diferentes mecanismos. En este módulo utilizaremos principalmente **PDO (PHP Data Objects)**, una extensión de PHP que permite trabajar con bases de datos mediante una interfaz común.
-
-En los siguientes criterios del RA6 desarrollaremos progresivamente esta integración:
-
-| Criterio | Trabajo que realizaremos |
-|---|---|
-| a) | Identificar los principales sistemas gestores de bases de datos. |
-| b) | Comprobar la integración del SGBD con PHP. |
-| c) | Configurar la conexión entre PHP y MariaDB. |
-| d) | Crear bases de datos y tablas desde PHP. |
-| e) | Consultar y modificar la información almacenada. |
-| f) | Aplicar medidas de seguridad en el acceso a la base de datos. |
-| g) | Comprobar el funcionamiento y rendimiento de la aplicación. |
-
-La aplicación `tienda_informatica` será el proyecto de referencia que iremos ampliando durante el RA6.
-
-### 10. Actividades propuestas
-
-Las siguientes actividades sirven para practicar los contenidos del criterio. Se realizarán durante las sesiones de clase y **no será necesario entregarlas en Aules**.
-
-#### Actividad 1. Identificación y comparación de SGBD
-
-Busca información sobre los siguientes sistemas gestores:
-
-- MariaDB.
-- MySQL.
-- PostgreSQL.
-- Microsoft SQL Server.
-- MongoDB.
-- Redis.
-
-Elabora una tabla en tu cuaderno indicando para cada uno:
-
-1. Si es relacional o NoSQL.
-2. Qué tipo de información almacena.
-3. Si utiliza SQL.
-4. Una característica destacada.
-5. Un posible uso en una aplicación web.
-
-Finalmente, responde:
-
-- ¿Qué diferencias principales existen entre MariaDB y MongoDB?
-- ¿Por qué SQLite no necesita un servidor independiente?
-- ¿En qué situaciones podría resultar interesante utilizar Redis?
-- ¿Qué ventajas puede ofrecer un SGBD relacional en una aplicación que gestiona clientes, productos y pedidos?
-
-#### Actividad 2. Preparación de MariaDB en Ubuntu Server
-
-Utilizando la máquina virtual de Ubuntu Server configurada en la UP1, realiza las siguientes operaciones:
-
-1. Comprueba la versión de MariaDB instalada.
-2. Comprueba que el servicio está funcionando.
-3. Accede al gestor de bases de datos.
-4. Consulta las bases de datos existentes.
-5. Crea una base de datos llamada `tienda_informatica`.
-6. Crea un usuario llamado `webapp`.
-7. Asigna al usuario los permisos de consulta, inserción, modificación y eliminación sobre `tienda_informatica`.
-8. Comprueba los permisos concedidos.
-9. Accede a la base de datos utilizando el usuario `webapp`.
-
-Al finalizar, comprueba que puedes acceder a `tienda_informatica` sin utilizar el usuario administrador.
-
-#### Actividad 3. Proyecto: diseño de la base de datos de una tienda informática
-
-Durante los diferentes criterios del RA6 desarrollaremos progresivamente una aplicación web para gestionar una tienda informática.
-
-En esta primera actividad todavía no programaremos la aplicación. Nos centraremos en identificar qué información debe almacenarse y cómo organizarla.
-
-La tienda necesita gestionar:
-
-- Clientes que realizan compras.
-- Productos disponibles en el catálogo.
-- Categorías a las que pertenecen los productos.
-- Proveedores que suministran los productos.
-- Pedidos realizados por los clientes.
-- Productos incluidos en cada pedido.
-
-Realiza en tu cuaderno las siguientes tareas:
-
-**1. Identificación de entidades**
-
-Identifica las tablas que consideras necesarias para almacenar toda la información anterior.
-
-Como mínimo, deberán aparecer:
-
-- `clientes`
-- `productos`
-- `categorias`
-- `proveedores`
-- `pedidos`
-- `detalle_pedido`
-
-**2. Identificación de campos**
-
-Propón los campos que debería contener cada tabla.
-
-Por ejemplo, la tabla `productos` podría incluir:
-
-| Campo | Descripción |
-|---|---|
-| id | Identificador del producto |
-| nombre | Nombre del producto |
-| descripcion | Descripción del producto |
-| precio | Precio de venta |
-| stock | Unidades disponibles |
-| categoria_id | Categoría a la que pertenece |
-| proveedor_id | Proveedor que lo suministra |
-
-**3. Identificación de relaciones**
-
-Indica qué relaciones existen entre las tablas.
-
-Por ejemplo:
-
-- Un cliente puede realizar varios pedidos.
-- Un pedido pertenece a un único cliente.
-- Un pedido puede contener varios productos.
-- Un producto puede aparecer en diferentes pedidos.
-- Una categoría puede contener diferentes productos.
-- Un proveedor puede suministrar diferentes productos.
-
-**4. Elección del SGBD**
-
-Justifica por qué utilizarías MariaDB para gestionar la información de esta tienda informática en lugar de un sistema NoSQL como MongoDB.
-
-**5. Evolución del proyecto durante el RA6**
-
-El diseño realizado será el punto de partida de los siguientes criterios:
-
-| Criterio | Evolución del proyecto |
-|---|---|
-| a) | Identificar y seleccionar MariaDB como SGBD. |
-| b) | Comprobar que PHP puede comunicarse con MariaDB. |
-| c) | Configurar desde PHP la conexión con `tienda_informatica`. |
-| d) | Crear las tablas y relaciones de la base de datos. |
-| e) | Desarrollar operaciones para registrar clientes, productos y pedidos, y consultar y modificar sus datos. |
-| f) | Proteger el acceso a la base de datos y a la información de los clientes. |
-| g) | Realizar pruebas de funcionamiento y analizar el rendimiento de las consultas. |
-
-Al finalizar el RA6 tendremos el diseño y la funcionalidad básica de una aplicación web de gestión de una tienda informática, desarrollada con PHP y MariaDB.
-
--->
+**¿Por qué utilizaremos MariaDB?**
+MariaDB es una buena opción para nuestro entorno de aprendizaje porque:
+- Es de código abierto.
+- Funciona en Ubuntu Server.
+- Utiliza SQL.
+- Se integra con PHP.
+- Permite gestionar información estructurada mediante tablas relacionadas.
+- Es adecuado para desarrollar aplicaciones web como TecnoMarket.
+
+A lo largo del RA6 utilizaremos MariaDB para almacenar la información de productos, clientes y pedidos de nuestra tienda informática.

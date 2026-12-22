@@ -158,6 +158,7 @@ export default defineConfig({
                 { slug: '06-5-seguridad', label: 'UP6.5. Seguridad en el acceso a bases de datos desde PHP - CE6.f)' },
                 { slug: '06-6-crud', label: 'UP6.6. Consulta, inserción, modificación y eliminación de datos con PHP - CE6.e)' },
                 { slug: '06-7-pruebas', label: 'UP6.7. Verificación, pruebas y optimización del acceso a bases de datos - CE6.g)' },
+                { slug: '06-8-proyecto', label: 'Proyecto RA6: Integración de una tienda informática online con PHP y MariaDB' },
               ],
             },
             {
